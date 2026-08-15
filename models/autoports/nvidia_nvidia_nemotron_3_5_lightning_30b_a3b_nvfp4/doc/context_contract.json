@@ -1,0 +1,41 @@
+{
+  "model": "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4",
+  "stage": "functional-decoder",
+  "hf_advertised_context": 1048576,
+  "hf_advertised_context_source": "config.max_position_embeddings",
+  "supported_context": 1048576,
+  "capability_reduction": "none",
+  "layer_kinds": {
+    "attention": {
+      "context_state": "paged KV cache (block_size 64, bf16)",
+      "kv_cache_bytes_per_layer_at_1M": 1073741824,
+      "kv_cache_math": "1048576 tokens x 2 KV heads x 128 head_dim x 2 B (bf16) x 2 (K+V) = 1.0 GiB per layer; 6 attention layers = 6.0 GiB full-model, well inside device DRAM -> no hard physical limit at the advertised context",
+      "decode_tested_context": 1048576,
+      "decode_evidence": "tests/test_long_context.py::test_attention_advertised_1m_decode_and_offset_chunk decodes at position 1048575 (PCC 0.99997) over a fully populated 16384-block permuted paged cache with clustered KV (doc/functional_decoder/pytest_long_context.log)",
+      "decode_numerics_note": "flash-decode needs an explicit SDPA k_chunk_size (min(512, largest pow2 dividing page_table_cols*block_size)); the default small K chunks accumulate rescale error at long context (PCC 0.83 at 1M before the fix; investigation in work_log.md step 12)",
+      "prefill_one_shot_tested": 32768,
+      "prefill_contiguous_chunked_tested": 1048576,
+      "prefill_contiguous_evidence": "tests/test_long_context.py::test_attention_advertised_1m_contiguous_prefill runs the full advertised 1,048,576 tokens as 32 x 32K chunked-SDPA chunks with self-computed KV; exact sampled-row PCC at depths 0 / 229K / 492K / 754K / 1,015K = 0.9999985 / 0.9999987 / 0.9999932 / 0.9999833 / 0.9999716; 5m16s total incl. references (doc/functional_decoder/pytest_long_1m_contiguous.log)",
+      "prefill_chunk_at_advertised_offset": "continuation chunk (511 tokens, non-block-aligned) at 512-aligned chunk_start 1048064 attending the full 1M injected cache via chunked SDPA (PCC 0.9986); chunk starts must be 512-aligned for the accurate k_chunk (op requires chunk_start % k_chunk == 0)",
+      "prefill_note": "prefill is chunked (chunked_scaled_dot_product_attention against the paged cache) and was executed to the full advertised context; no reduction. Single-layer device time for the full 1M loop is ~4 min (O(S^2), ~9e15 FLOP at ~12 TFLOP/s measured)."
+    },
+    "mamba": {
+      "context_state": "constant-size recurrent state (fp32 64x128x64 SSM + conv tail) -> no context-length memory growth",
+      "prefill_tested_context": 1048576,
+      "prefill_evidence": "tests/test_long_context.py::test_mamba_advertised_1m_chunked runs the full advertised 1,048,576-token prefill as 32 x 32K chunks with device-side state carry, each chunk PCC-checked against a linear-memory fp32 reference (doc/functional_decoder/pytest_long_1m.log)",
+      "decode_note": "decode is position-independent (recurrent state); covered by decode tests after prefill at every tested length"
+    },
+    "moe": {
+      "context_state": "none (strictly per-token compute: router, experts, shared expert have no cross-token coupling)",
+      "prefill_tested_context": 32768,
+      "prefill_evidence": "tests/test_long_context.py::test_moe_long_32k (internal 256-token expert chunking bounds activation memory at any length)"
+    }
+  },
+  "mode_switches": "none (no sliding window; all 6 attention layers are full causal NoPE attention)",
+  "cache_positions": "attention: int32 cur_pos tensor + per-user paged block tables (randomly permuted physical blocks in all tests); mamba: per-user state slots written by prefill (ttnn.fill_cache) and updated in-place by traced decode (ttnn.copy)",
+  "notes": [
+    "block_size 64; non-block-aligned logical lengths are padded internally and sliced back (tested at S in {32,128,129,333,1000} and a 511-token continuation chunk)",
+    "tested on branch agentic-research/hous/multigoal-claude (source build, Blackhole p300c 1x1 mesh); the stage checkpoint commit SHA is appended to doc/functional_decoder/work_log.md when the checkpoint commit is created after stage review",
+    "long-context logs: doc/functional_decoder/pytest_long_context.log (final consolidated run); investigation history in pytest_long_32k.log, pytest_long_128k.log, pytest_long_1m.log, pytest_long_1m_attention.log"
+  ]
+}

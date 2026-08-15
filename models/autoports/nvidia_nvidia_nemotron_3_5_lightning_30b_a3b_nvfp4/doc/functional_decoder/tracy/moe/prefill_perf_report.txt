@@ -1,0 +1,283 @@
+Detected CSV format: v2.1 (with device arch and worker core count)
+Using architecture from CSV: blackhole
+Architecture: blackhole, Worker cores: 110
+Sorting CSV by 'HOST START TS' column...
+Using operations after 'PERF_PREFILL'.
+Using operations until 'PERF_PREFILL_END'.
+Detected data from 1 devices. Merging device data...
+Warning: SparseMatmulDeviceOperation rows without numeric nnz were found. Their DRAM/FLOP utilization is omitted; pass --active-experts K to model K active experts per input batch group.
+
+🚀 Performance Report 🚀
+========================
+
+ID   Total %  Bound  OP Code                                                       Device   Device Time  Op-to-Op Gap  Cores  DRAM      DRAM %  FLOPs        FLOPs %  Math Fidelity
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+243    0.0 %         LayerNormDeviceOperation                                            1        89 μs                   64                                                 BF16, BF16 => BF16
+244    0.0 %         TypecastDeviceOperation                                             1        89 μs          1 μs    110                                                       BF16 => FP32
+245    0.0 %   SLOW  MatmulDeviceOperation 2048 x 2688 x 128                             1       109 μs          1 μs     64  225 GB/s  44.0 %  13.0 TFLOPs   14.7 %  HiFi4 FP32 x FP32 => FP32
+246    0.0 %         UnaryDeviceOperation                                                1         7 μs          1 μs    110                                                       FP32 => FP32
+247    0.0 %         BinaryNgDeviceOperation                                             1        39 μs          1 μs    110                                                 FP32, FP32 => FP32
+248    0.0 %         ReduceDeviceOperation                                               1         8 μs          1 μs     64                                                       FP32 => FP32
+249    0.0 %         BinaryNgDeviceOperation                                             1        14 μs          0 μs    110                                                 FP32, FP32 => FP32
+250    0.0 %         TypecastDeviceOperation                                             1         5 μs          0 μs    110                                                       FP32 => BF16
+251    0.0 %         TopKDeviceOperation                                                 1        26 μs          1 μs     64                                                       BF16 => BF16
+252    0.0 %         SliceDeviceOperation                                                1         2 μs          1 μs     64                                                       BF16 => BF16
+253    0.0 %         SliceDeviceOperation                                                1         2 μs          1 μs     64                                                   UINT16 => UINT16
+254    0.0 %         UnaryDeviceOperation                                                1         2 μs          0 μs    110                                                       BF16 => BF16
+255    0.0 %         TypecastDeviceOperation                                             1         6 μs          0 μs    110                                                       FP32 => BF16
+256    0.0 %         UnaryDeviceOperation                                                1         3 μs          0 μs    110                                                       BF16 => BF16
+257    0.0 %         UntilizeDeviceOperation                                             1         6 μs          1 μs     64                                                       BF16 => BF16
+258    0.0 %         UntilizeWithUnpaddingDeviceOperation                                1        10 μs          4 μs     64                                                   UINT16 => UINT16
+259    0.0 %         UntilizeWithUnpaddingDeviceOperation                                1        10 μs         17 μs     64                                                       BF16 => BF16
+260    0.0 %         ScatterDeviceOperation                                              1        50 μs          1 μs    110                                               BF16, UINT16 => BF16
+261    0.0 %         TilizeDeviceOperation                                               1         6 μs          1 μs     64                                                       BF16 => BF16
+262    0.0 %         TypecastDeviceOperation                                             1         5 μs          1 μs    110                                                       BF16 => FP32
+263    0.0 %         BinaryNgDeviceOperation                                             1         9 μs          1 μs    110                                                 FP32, FP32 => FP32
+264    0.0 %         ReduceDeviceOperation                                               1         8 μs          1 μs     64                                                       FP32 => FP32
+265    0.0 %         BinaryNgDeviceOperation                                             1         5 μs          0 μs    110                                                       FP32 => FP32
+266    0.0 %         BinaryNgDeviceOperation                                             1        14 μs         28 μs    110                                                 FP32, FP32 => FP32
+267    0.0 %         BinaryNgDeviceOperation                                             1         7 μs         35 μs    110                                                       FP32 => FP32
+268    0.0 %         SliceDeviceOperation                                                1         8 μs         43 μs    110                                                       BF16 => BF16
+269    0.0 %         SliceDeviceOperation                                                1         1 μs         12 μs     32                                                       FP32 => FP32
+270    0.0 %         ReduceDeviceOperation                                               1         2 μs         21 μs     32                                                       FP32 => FP32
+271    0.0 %         TransposeDeviceOperation                                            1         2 μs         44 μs    110                                                       FP32 => FP32
+272    0.0 %         UnaryDeviceOperation                                                1         1 μs         47 μs    110                                                       FP32 => FP32
+273    0.0 %         UntilizeWithUnpaddingDeviceOperation                                1         5 μs         15 μs      1                                                       FP32 => FP32
+274    0.0 %         TypecastDeviceOperation                                             1         1 μs         11 μs      8                                                       FP32 => BF16
+275    0.0 %         FillPadDeviceOperation                                              1         5 μs         22 μs     32                                                       FP32 => FP32
+276    0.0 %         TransposeDeviceOperation                                            1         2 μs         34 μs    110                                                       FP32 => FP32
+277    0.0 %         ReduceDeviceOperation                                               1         1 μs         11 μs      4                                                       FP32 => FP32
+278    0.0 %         TransposeDeviceOperation                                            1         2 μs         33 μs    110                                                       FP32 => FP32
+279    0.0 %         UnaryDeviceOperation                                                1         1 μs         29 μs    110                                                       FP32 => FP32
+280    0.0 %         UntilizeWithUnpaddingDeviceOperation                                1         3 μs          8 μs      1                                                       FP32 => FP32
+281    0.0 %         TypecastDeviceOperation                                             1         1 μs          8 μs      1                                                       FP32 => BF16
+282    0.1 %         UnaryDeviceOperation                                                1       605 μs         63 μs    110                                                       BF16 => BF16
+283    5.5 %         SparseMatmulDeviceOperation active=?/1024 x 32 x 2688 x 1856        1    50,653 μs          1 μs     20                                           LoFi BF16 x BF16 => BF16
+284    0.1 %         UnaryDeviceOperation                                                1       611 μs          0 μs    110                                                       BF16 => BF16
+285    0.1 %         BinaryNgDeviceOperation                                             1       810 μs          1 μs    110                                                 BF16, BF16 => BF16
+286    0.1 %         TransposeDeviceOperation                                            1       595 μs          0 μs    110                                                       BF16 => BF16
+287    0.1 %         UnaryDeviceOperation                                                1       881 μs          1 μs    110                                                       BF16 => BF16
+288    6.5 %         SparseMatmulDeviceOperation active=?/128 x 256 x 1856 x 2688        1    59,949 μs          1 μs     42                                           LoFi BF16 x BF16 => BF16
+289    0.0 %         TypecastDeviceOperation                                             1         2 μs          1 μs     32                                                       FP32 => BF16
+290    0.0 %         ReshapeViewDeviceOperation                                          1        35 μs          0 μs    110                                                       BF16 => BF16
+291    0.0 %         TransposeDeviceOperation                                            1        43 μs          0 μs    110                                                       BF16 => BF16
+292    0.1 %         BinaryNgDeviceOperation                                             1       962 μs          1 μs    110                                                 BF16, BF16 => BF16
+293    0.1 %         FastReduceNCDeviceOperation                                         1       511 μs          1 μs    110                                                       BF16 => BF16
+294    0.0 %         SliceDeviceOperation                                                1         8 μs          1 μs    110                                                       BF16 => BF16
+295    0.0 %         SliceDeviceOperation                                                1         2 μs          1 μs     32                                                       FP32 => FP32
+296    0.0 %         ReduceDeviceOperation                                               1         3 μs          1 μs     32                                                       FP32 => FP32
+297    0.0 %         TransposeDeviceOperation                                            1         2 μs          0 μs    110                                                       FP32 => FP32
+298    0.0 %         UnaryDeviceOperation                                                1         2 μs          0 μs    110                                                       FP32 => FP32
+299    0.0 %         UntilizeWithUnpaddingDeviceOperation                                1         5 μs          2 μs      1                                                       FP32 => FP32
+300    0.0 %         TypecastDeviceOperation                                             1         2 μs          1 μs      8                                                       FP32 => BF16
+301    0.0 %         FillPadDeviceOperation                                              1         5 μs          1 μs     32                                                       FP32 => FP32
+302    0.0 %         TransposeDeviceOperation                                            1         2 μs          1 μs    110                                                       FP32 => FP32
+303    0.0 %         ReduceDeviceOperation                                               1         2 μs          1 μs      4                                                       FP32 => FP32
+304    0.0 %         TransposeDeviceOperation                                            1         3 μs          1 μs    110                                                       FP32 => FP32
+305    0.0 %         UnaryDeviceOperation                                                1         2 μs          1 μs    110                                                       FP32 => FP32
+306    0.0 %         UntilizeWithUnpaddingDeviceOperation                                1         3 μs          2 μs      1                                                       FP32 => FP32
+307    0.0 %         TypecastDeviceOperation                                             1         1 μs          2 μs      1                                                       FP32 => BF16
+308    0.1 %         UnaryDeviceOperation                                                1       608 μs          1 μs    110                                                       BF16 => BF16
+309    5.5 %         SparseMatmulDeviceOperation active=?/1024 x 32 x 2688 x 1856        1    50,580 μs          1 μs     20                                           LoFi BF16 x BF16 => BF16
+310    0.1 %         UnaryDeviceOperation                                                1       615 μs          0 μs    110                                                       BF16 => BF16
+311    0.1 %         BinaryNgDeviceOperation                                             1       816 μs          1 μs    110                                                 BF16, BF16 => BF16
+312    0.1 %         TransposeDeviceOperation                                            1       592 μs          0 μs    110                                                       BF16 => BF16
+313    0.1 %         UnaryDeviceOperation                                                1       885 μs          1 μs    110                                                       BF16 => BF16
+314    6.5 %         SparseMatmulDeviceOperation active=?/128 x 256 x 1856 x 2688        1    59,943 μs          1 μs     42                                           LoFi BF16 x BF16 => BF16
+315    0.0 %         TypecastDeviceOperation                                             1         2 μs          1 μs     32                                                       FP32 => BF16
+316    0.0 %         ReshapeViewDeviceOperation                                          1        35 μs          0 μs    110                                                       BF16 => BF16
+317    0.0 %         TransposeDeviceOperation                                            1        43 μs          1 μs    110                                                       BF16 => BF16
+318    0.1 %         BinaryNgDeviceOperation                                             1       964 μs          1 μs    110                                                 BF16, BF16 => BF16
+319    0.1 %         FastReduceNCDeviceOperation                                         1       517 μs          1 μs    110                                                       BF16 => BF16
+320    0.0 %         SliceDeviceOperation                                                1         8 μs          1 μs    110                                                       BF16 => BF16
+321    0.0 %         SliceDeviceOperation                                                1         1 μs          1 μs     32                                                       FP32 => FP32
+322    0.0 %         ReduceDeviceOperation                                               1         2 μs          1 μs     32                                                       FP32 => FP32
+323    0.0 %         TransposeDeviceOperation                                            1         2 μs          0 μs    110                                                       FP32 => FP32
+324    0.0 %         UnaryDeviceOperation                                                1         2 μs          1 μs    110                                                       FP32 => FP32
+325    0.0 %         UntilizeWithUnpaddingDeviceOperation                                1         5 μs          2 μs      1                                                       FP32 => FP32
+326    0.0 %         TypecastDeviceOperation                                             1         2 μs          1 μs      8                                                       FP32 => BF16
+327    0.0 %         FillPadDeviceOperation                                              1         5 μs          1 μs     32                                                       FP32 => FP32
+328    0.0 %         TransposeDeviceOperation                                            1         2 μs          1 μs    110                                                       FP32 => FP32
+329    0.0 %         ReduceDeviceOperation                                               1         2 μs          1 μs      4                                                       FP32 => FP32
+330    0.0 %         TransposeDeviceOperation                                            1         3 μs          1 μs    110                                                       FP32 => FP32
+331    0.0 %         UnaryDeviceOperation                                                1         2 μs          1 μs    110                                                       FP32 => FP32
+332    0.0 %         UntilizeWithUnpaddingDeviceOperation                                1         3 μs          1 μs      1                                                       FP32 => FP32
+333    0.0 %         TypecastDeviceOperation                                             1         1 μs          1 μs      1                                                       FP32 => BF16
+334    0.1 %         UnaryDeviceOperation                                                1       613 μs          1 μs    110                                                       BF16 => BF16
+335    5.4 %         SparseMatmulDeviceOperation active=?/1024 x 32 x 2688 x 1856        1    49,638 μs          1 μs     20                                           LoFi BF16 x BF16 => BF16
+336    0.1 %         UnaryDeviceOperation                                                1       615 μs          0 μs    110                                                       BF16 => BF16
+337    0.1 %         BinaryNgDeviceOperation                                             1       823 μs          1 μs    110                                                 BF16, BF16 => BF16
+338    0.1 %         TransposeDeviceOperation                                            1       597 μs          1 μs    110                                                       BF16 => BF16
+339    0.1 %         UnaryDeviceOperation                                                1       885 μs          1 μs    110                                                       BF16 => BF16
+340    6.5 %         SparseMatmulDeviceOperation active=?/128 x 256 x 1856 x 2688        1    59,951 μs          1 μs     42                                           LoFi BF16 x BF16 => BF16
+341    0.0 %         TypecastDeviceOperation                                             1         2 μs          1 μs     32                                                       FP32 => BF16
+342    0.0 %         ReshapeViewDeviceOperation                                          1        35 μs          0 μs    110                                                       BF16 => BF16
+343    0.0 %         TransposeDeviceOperation                                            1        44 μs          1 μs    110                                                       BF16 => BF16
+344    0.1 %         BinaryNgDeviceOperation                                             1       954 μs          1 μs    110                                                 BF16, BF16 => BF16
+345    0.1 %         FastReduceNCDeviceOperation                                         1       521 μs          1 μs    110                                                       BF16 => BF16
+346    0.0 %         SliceDeviceOperation                                                1         8 μs          1 μs    110                                                       BF16 => BF16
+347    0.0 %         SliceDeviceOperation                                                1         1 μs          1 μs     32                                                       FP32 => FP32
+348    0.0 %         ReduceDeviceOperation                                               1         2 μs          1 μs     32                                                       FP32 => FP32
+349    0.0 %         TransposeDeviceOperation                                            1         2 μs          0 μs    110                                                       FP32 => FP32
+350    0.0 %         UnaryDeviceOperation                                                1         2 μs          1 μs    110                                                       FP32 => FP32
+351    0.0 %         UntilizeWithUnpaddingDeviceOperation                                1         5 μs          2 μs      1                                                       FP32 => FP32
+352    0.0 %         TypecastDeviceOperation                                             1         2 μs          1 μs      8                                                       FP32 => BF16
+353    0.0 %         FillPadDeviceOperation                                              1         5 μs          1 μs     32                                                       FP32 => FP32
+354    0.0 %         TransposeDeviceOperation                                            1         2 μs          1 μs    110                                                       FP32 => FP32
+355    0.0 %         ReduceDeviceOperation                                               1         2 μs          1 μs      4                                                       FP32 => FP32
+356    0.0 %         TransposeDeviceOperation                                            1         3 μs          1 μs    110                                                       FP32 => FP32
+357    0.0 %         UnaryDeviceOperation                                                1         2 μs          1 μs    110                                                       FP32 => FP32
+358    0.0 %         UntilizeWithUnpaddingDeviceOperation                                1         3 μs          1 μs      1                                                       FP32 => FP32
+359    0.0 %         TypecastDeviceOperation                                             1         1 μs          1 μs      1                                                       FP32 => BF16
+360    0.1 %         UnaryDeviceOperation                                                1       606 μs          1 μs    110                                                       BF16 => BF16
+361    5.4 %         SparseMatmulDeviceOperation active=?/1024 x 32 x 2688 x 1856        1    50,196 μs          1 μs     20                                           LoFi BF16 x BF16 => BF16
+362    0.1 %         UnaryDeviceOperation                                                1       617 μs          0 μs    110                                                       BF16 => BF16
+363    0.1 %         BinaryNgDeviceOperation                                             1       813 μs          1 μs    110                                                 BF16, BF16 => BF16
+364    0.1 %         TransposeDeviceOperation                                            1       597 μs          0 μs    110                                                       BF16 => BF16
+365    0.1 %         UnaryDeviceOperation                                                1       884 μs          1 μs    110                                                       BF16 => BF16
+366    6.5 %         SparseMatmulDeviceOperation active=?/128 x 256 x 1856 x 2688        1    59,946 μs          1 μs     42                                           LoFi BF16 x BF16 => BF16
+367    0.0 %         TypecastDeviceOperation                                             1         2 μs          1 μs     32                                                       FP32 => BF16
+368    0.0 %         ReshapeViewDeviceOperation                                          1        35 μs          0 μs    110                                                       BF16 => BF16
+369    0.0 %         TransposeDeviceOperation                                            1        45 μs          0 μs    110                                                       BF16 => BF16
+370    0.1 %         BinaryNgDeviceOperation                                             1       954 μs          1 μs    110                                                 BF16, BF16 => BF16
+371    0.1 %         FastReduceNCDeviceOperation                                         1       514 μs          1 μs    110                                                       BF16 => BF16
+372    0.0 %         SliceDeviceOperation                                                1         8 μs          1 μs    110                                                       BF16 => BF16
+373    0.0 %         SliceDeviceOperation                                                1         1 μs          1 μs     32                                                       FP32 => FP32
+374    0.0 %         ReduceDeviceOperation                                               1         2 μs          1 μs     32                                                       FP32 => FP32
+375    0.0 %         TransposeDeviceOperation                                            1         2 μs          0 μs    110                                                       FP32 => FP32
+376    0.0 %         UnaryDeviceOperation                                                1         2 μs          1 μs    110                                                       FP32 => FP32
+377    0.0 %         UntilizeWithUnpaddingDeviceOperation                                1         5 μs          1 μs      1                                                       FP32 => FP32
+378    0.0 %         TypecastDeviceOperation                                             1         2 μs          1 μs      8                                                       FP32 => BF16
+379    0.0 %         FillPadDeviceOperation                                              1         5 μs          1 μs     32                                                       FP32 => FP32
+380    0.0 %         TransposeDeviceOperation                                            1         2 μs          1 μs    110                                                       FP32 => FP32
+381    0.0 %         ReduceDeviceOperation                                               1         2 μs          1 μs      4                                                       FP32 => FP32
+382    0.0 %         TransposeDeviceOperation                                            1         3 μs          1 μs    110                                                       FP32 => FP32
+383    0.0 %         UnaryDeviceOperation                                                1         2 μs          1 μs    110                                                       FP32 => FP32
+384    0.0 %         UntilizeWithUnpaddingDeviceOperation                                1         3 μs          1 μs      1                                                       FP32 => FP32
+385    0.0 %         TypecastDeviceOperation                                             1         1 μs          1 μs      1                                                       FP32 => BF16
+386    0.1 %         UnaryDeviceOperation                                                1       610 μs          1 μs    110                                                       BF16 => BF16
+387    5.2 %         SparseMatmulDeviceOperation active=?/1024 x 32 x 2688 x 1856        1    48,281 μs          1 μs     20                                           LoFi BF16 x BF16 => BF16
+388    0.1 %         UnaryDeviceOperation                                                1       616 μs          0 μs    110                                                       BF16 => BF16
+389    0.1 %         BinaryNgDeviceOperation                                             1       817 μs          1 μs    110                                                 BF16, BF16 => BF16
+390    0.1 %         TransposeDeviceOperation                                            1       593 μs          0 μs    110                                                       BF16 => BF16
+391    0.1 %         UnaryDeviceOperation                                                1       884 μs          1 μs    110                                                       BF16 => BF16
+392    6.5 %         SparseMatmulDeviceOperation active=?/128 x 256 x 1856 x 2688        1    59,952 μs          1 μs     42                                           LoFi BF16 x BF16 => BF16
+393    0.0 %         TypecastDeviceOperation                                             1         2 μs          1 μs     32                                                       FP32 => BF16
+394    0.0 %         ReshapeViewDeviceOperation                                          1        35 μs          1 μs    110                                                       BF16 => BF16
+395    0.0 %         TransposeDeviceOperation                                            1        43 μs          1 μs    110                                                       BF16 => BF16
+396    0.1 %         BinaryNgDeviceOperation                                             1       961 μs          1 μs    110                                                 BF16, BF16 => BF16
+397    0.1 %         FastReduceNCDeviceOperation                                         1       506 μs          1 μs    110                                                       BF16 => BF16
+398    0.0 %         SliceDeviceOperation                                                1         8 μs          1 μs    110                                                       BF16 => BF16
+399    0.0 %         SliceDeviceOperation                                                1         1 μs          1 μs     32                                                       FP32 => FP32
+400    0.0 %         ReduceDeviceOperation                                               1         2 μs          1 μs     32                                                       FP32 => FP32
+401    0.0 %         TransposeDeviceOperation                                            1         2 μs          0 μs    110                                                       FP32 => FP32
+402    0.0 %         UnaryDeviceOperation                                                1         2 μs          1 μs    110                                                       FP32 => FP32
+403    0.0 %         UntilizeWithUnpaddingDeviceOperation                                1         5 μs          2 μs      1                                                       FP32 => FP32
+404    0.0 %         TypecastDeviceOperation                                             1         2 μs          1 μs      8                                                       FP32 => BF16
+405    0.0 %         FillPadDeviceOperation                                              1         5 μs          1 μs     32                                                       FP32 => FP32
+406    0.0 %         TransposeDeviceOperation                                            1         2 μs          1 μs    110                                                       FP32 => FP32
+407    0.0 %         ReduceDeviceOperation                                               1         2 μs          1 μs      4                                                       FP32 => FP32
+408    0.0 %         TransposeDeviceOperation                                            1         3 μs          1 μs    110                                                       FP32 => FP32
+409    0.0 %         UnaryDeviceOperation                                                1         2 μs          1 μs    110                                                       FP32 => FP32
+410    0.0 %         UntilizeWithUnpaddingDeviceOperation                                1         3 μs          2 μs      1                                                       FP32 => FP32
+411    0.0 %         TypecastDeviceOperation                                             1         1 μs          1 μs      1                                                       FP32 => BF16
+412    0.1 %         UnaryDeviceOperation                                                1       610 μs          1 μs    110                                                       BF16 => BF16
+413    5.5 %         SparseMatmulDeviceOperation active=?/1024 x 32 x 2688 x 1856        1    51,257 μs          1 μs     20                                           LoFi BF16 x BF16 => BF16
+414    0.1 %         UnaryDeviceOperation                                                1       614 μs          0 μs    110                                                       BF16 => BF16
+415    0.1 %         BinaryNgDeviceOperation                                             1       812 μs          1 μs    110                                                 BF16, BF16 => BF16
+416    0.1 %         TransposeDeviceOperation                                            1       595 μs          0 μs    110                                                       BF16 => BF16
+417    0.1 %         UnaryDeviceOperation                                                1       883 μs          1 μs    110                                                       BF16 => BF16
+418    6.5 %         SparseMatmulDeviceOperation active=?/128 x 256 x 1856 x 2688        1    59,946 μs          1 μs     42                                           LoFi BF16 x BF16 => BF16
+419    0.0 %         TypecastDeviceOperation                                             1         2 μs          1 μs     32                                                       FP32 => BF16
+420    0.0 %         ReshapeViewDeviceOperation                                          1        35 μs          1 μs    110                                                       BF16 => BF16
+421    0.0 %         TransposeDeviceOperation                                            1        43 μs          0 μs    110                                                       BF16 => BF16
+422    0.1 %         BinaryNgDeviceOperation                                             1       959 μs          1 μs    110                                                 BF16, BF16 => BF16
+423    0.1 %         FastReduceNCDeviceOperation                                         1       523 μs          1 μs    110                                                       BF16 => BF16
+424    0.0 %         SliceDeviceOperation                                                1         8 μs          1 μs    110                                                       BF16 => BF16
+425    0.0 %         SliceDeviceOperation                                                1         1 μs          1 μs     32                                                       FP32 => FP32
+426    0.0 %         ReduceDeviceOperation                                               1         2 μs          1 μs     32                                                       FP32 => FP32
+427    0.0 %         TransposeDeviceOperation                                            1         2 μs          0 μs    110                                                       FP32 => FP32
+428    0.0 %         UnaryDeviceOperation                                                1         2 μs          1 μs    110                                                       FP32 => FP32
+429    0.0 %         UntilizeWithUnpaddingDeviceOperation                                1         5 μs          1 μs      1                                                       FP32 => FP32
+430    0.0 %         TypecastDeviceOperation                                             1         2 μs          1 μs      8                                                       FP32 => BF16
+431    0.0 %         FillPadDeviceOperation                                              1         5 μs          1 μs     32                                                       FP32 => FP32
+432    0.0 %         TransposeDeviceOperation                                            1         2 μs          1 μs    110                                                       FP32 => FP32
+433    0.0 %         ReduceDeviceOperation                                               1         2 μs          1 μs      4                                                       FP32 => FP32
+434    0.0 %         TransposeDeviceOperation                                            1         3 μs          1 μs    110                                                       FP32 => FP32
+435    0.0 %         UnaryDeviceOperation                                                1         2 μs          1 μs    110                                                       FP32 => FP32
+436    0.0 %         UntilizeWithUnpaddingDeviceOperation                                1         3 μs          1 μs      1                                                       FP32 => FP32
+437    0.0 %         TypecastDeviceOperation                                             1         1 μs          1 μs      1                                                       FP32 => BF16
+438    0.1 %         UnaryDeviceOperation                                                1       610 μs          1 μs    110                                                       BF16 => BF16
+439    5.5 %         SparseMatmulDeviceOperation active=?/1024 x 32 x 2688 x 1856        1    50,375 μs          1 μs     20                                           LoFi BF16 x BF16 => BF16
+440    0.1 %         UnaryDeviceOperation                                                1       615 μs          0 μs    110                                                       BF16 => BF16
+441    0.1 %         BinaryNgDeviceOperation                                             1       813 μs          1 μs    110                                                 BF16, BF16 => BF16
+442    0.1 %         TransposeDeviceOperation                                            1       590 μs          0 μs    110                                                       BF16 => BF16
+443    0.1 %         UnaryDeviceOperation                                                1       880 μs          1 μs    110                                                       BF16 => BF16
+444    6.5 %         SparseMatmulDeviceOperation active=?/128 x 256 x 1856 x 2688        1    59,945 μs          1 μs     42                                           LoFi BF16 x BF16 => BF16
+445    0.0 %         TypecastDeviceOperation                                             1         2 μs          1 μs     32                                                       FP32 => BF16
+446    0.0 %         ReshapeViewDeviceOperation                                          1        35 μs          0 μs    110                                                       BF16 => BF16
+447    0.0 %         TransposeDeviceOperation                                            1        43 μs          0 μs    110                                                       BF16 => BF16
+448    0.1 %         BinaryNgDeviceOperation                                             1       959 μs          1 μs    110                                                 BF16, BF16 => BF16
+449    0.1 %         FastReduceNCDeviceOperation                                         1       510 μs          1 μs    110                                                       BF16 => BF16
+450    0.0 %         SliceDeviceOperation                                                1         8 μs          1 μs    110                                                       BF16 => BF16
+451    0.0 %         SliceDeviceOperation                                                1         1 μs          1 μs     32                                                       FP32 => FP32
+452    0.0 %         ReduceDeviceOperation                                               1         2 μs          1 μs     32                                                       FP32 => FP32
+453    0.0 %         TransposeDeviceOperation                                            1         2 μs          0 μs    110                                                       FP32 => FP32
+454    0.0 %         UnaryDeviceOperation                                                1         2 μs          0 μs    110                                                       FP32 => FP32
+455    0.0 %         UntilizeWithUnpaddingDeviceOperation                                1         5 μs          1 μs      1                                                       FP32 => FP32
+456    0.0 %         TypecastDeviceOperation                                             1         2 μs          1 μs      8                                                       FP32 => BF16
+457    0.0 %         FillPadDeviceOperation                                              1         5 μs          1 μs     32                                                       FP32 => FP32
+458    0.0 %         TransposeDeviceOperation                                            1         2 μs          1 μs    110                                                       FP32 => FP32
+459    0.0 %         ReduceDeviceOperation                                               1         2 μs          1 μs      4                                                       FP32 => FP32
+460    0.0 %         TransposeDeviceOperation                                            1         3 μs          1 μs    110                                                       FP32 => FP32
+461    0.0 %         UnaryDeviceOperation                                                1         2 μs          1 μs    110                                                       FP32 => FP32
+462    0.0 %         UntilizeWithUnpaddingDeviceOperation                                1         3 μs          1 μs      1                                                       FP32 => FP32
+463    0.0 %         TypecastDeviceOperation                                             1         1 μs          2 μs      1                                                       FP32 => BF16
+464    0.1 %         UnaryDeviceOperation                                                1       606 μs          1 μs    110                                                       BF16 => BF16
+465    5.4 %         SparseMatmulDeviceOperation active=?/1024 x 32 x 2688 x 1856        1    49,824 μs          1 μs     20                                           LoFi BF16 x BF16 => BF16
+466    0.1 %         UnaryDeviceOperation                                                1       614 μs          0 μs    110                                                       BF16 => BF16
+467    0.1 %         BinaryNgDeviceOperation                                             1       810 μs          1 μs    110                                                 BF16, BF16 => BF16
+468    0.1 %         TransposeDeviceOperation                                            1       594 μs          1 μs    110                                                       BF16 => BF16
+469    0.1 %         UnaryDeviceOperation                                                1       881 μs          1 μs    110                                                       BF16 => BF16
+470    6.5 %         SparseMatmulDeviceOperation active=?/128 x 256 x 1856 x 2688        1    59,940 μs          1 μs     42                                           LoFi BF16 x BF16 => BF16
+471    0.0 %         TypecastDeviceOperation                                             1         2 μs          1 μs     32                                                       FP32 => BF16
+472    0.0 %         ReshapeViewDeviceOperation                                          1        35 μs          0 μs    110                                                       BF16 => BF16
+473    0.0 %         TransposeDeviceOperation                                            1        46 μs          0 μs    110                                                       BF16 => BF16
+474    0.1 %         BinaryNgDeviceOperation                                             1       944 μs          1 μs    110                                                 BF16, BF16 => BF16
+475    0.1 %         FastReduceNCDeviceOperation                                         1       532 μs          1 μs    110                                                       BF16 => BF16
+476    0.0 %         ConcatDeviceOperation                                               1        57 μs          1 μs    110                                                 BF16, BF16 => BF16
+477    0.1 %   SLOW  MatmulDeviceOperation 2048 x 2688 x 3712                            1       532 μs          1 μs    110   87 GB/s  16.9 %  76.8 TFLOPs   50.5 %  HiFi4 BF16 x BF16 => BF16
+478    0.0 %         UnaryDeviceOperation                                                1        77 μs          1 μs    110                                                       BF16 => BF16
+479    0.0 %         BinaryNgDeviceOperation                                             1       105 μs          1 μs    110                                                 BF16, BF16 => BF16
+480    0.0 %   FLOP  MatmulDeviceOperation 2048 x 3712 x 2688                            1       411 μs          0 μs    110  112 GB/s  22.0 %  99.5 TFLOPs   65.5 %  HiFi4 BF16 x BF16 => BF16
+481    0.0 %         BinaryNgDeviceOperation                                             1        74 μs          1 μs    110                                                 BF16, BF16 => BF16
+482    0.0 %         BinaryNgDeviceOperation                                             1        74 μs          1 μs    110                                                 BF16, BF16 => BF16
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+     100.0 %         240 device ops, 0 host ops, 0 signposts                                 923,116 μs        630 μs           0 GB/s   0.0 %
+Warning: Unclassified operation 'TopKDeviceOperation' found. Please add to OPERATION_CATEGORIES for proper classification.
+Warning: Unclassified operation 'ScatterDeviceOperation' found. Please add to OPERATION_CATEGORIES for proper classification.
+
+📊 Stacked report 📊
+====================
+
+Total %  Op Code                                                      Device Time Sum  Op Count  Op Category  Min FLOPs  Max FLOPs  Mean FLOPs  Std FLOPs  Weighted Mean FLOPs
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+95.37 %  SparseMatmulDeviceOperation (in0:dram_interleaved)             880,375.33 μs        16      Compute
+ 1.84 %  UnaryDeviceOperation (in0:dram_interleaved)                     16,973.29 μs        44      Compute
+ 1.57 %  BinaryNgDeviceOperation (in0:dram_interleaved)                  14,513.30 μs        25      Compute
+ 0.56 %  TransposeDeviceOperation (in0:dram_interleaved)                  5,159.21 μs        40           TM
+ 0.45 %  FastReduceNCDeviceOperation (in0:dram_interleaved)               4,134.04 μs         8      Compute
+ 0.11 %  MatmulDeviceOperation (in0:dram_interleaved)                     1,051.39 μs         3      Compute    14.68 %    65.45 %     43.54 %    26.09 %              52.64 %
+ 0.03 %  ReshapeViewDeviceOperation (in0:dram_interleaved)                  277.27 μs         8           TM
+ 0.02 %  TypecastDeviceOperation (in0:dram_interleaved)                     148.42 μs        28           TM
+ 0.01 %  LayerNormDeviceOperation (in0:dram_interleaved)                     88.75 μs         1      Compute
+ 0.01 %  UntilizeWithUnpaddingDeviceOperation (in0:dram_interleaved)         81.46 μs        18           TM
+ 0.01 %  SliceDeviceOperation (in0:dram_interleaved)                         78.37 μs        18           TM
+ 0.01 %  ConcatDeviceOperation (in0:dram_interleaved)                        57.06 μs         1           TM
+ 0.01 %  ReduceDeviceOperation (in0:dram_interleaved)                        51.27 μs        18      Compute
+ 0.01 %  ScatterDeviceOperation (in0:dram_interleaved)                       49.73 μs         1        Other
+ 0.00 %  FillPadDeviceOperation (in0:dram_interleaved)                       40.24 μs         8           TM
+ 0.00 %  TopKDeviceOperation (in0:dram_interleaved)                          26.02 μs         1        Other
+ 0.00 %  UntilizeDeviceOperation (in0:dram_interleaved)                       5.62 μs         1           TM
+ 0.00 %  TilizeDeviceOperation (in0:dram_interleaved)                         5.55 μs         1           TM
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
