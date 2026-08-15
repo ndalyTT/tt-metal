@@ -219,3 +219,10 @@ python models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests
   with one padded 32-row group (traceable, data-dependent nnz read on device).
 - SSM state cache fp32 (matches HF mamba_ssm_cache_dtype), conv state bf16 rows 29..31 of a
   32-row slot; decode state write-back via ttnn.copy (trace-safe).
+
+## Checkpoint commits (branch agentic-research/hous/multigoal-claude, tt-metal repo — never pushed)
+
+- f818b9d1cc2 — full functional-decoder stage: implementation, tests, evidence, docs
+  (all suites re-verified green on this exact tree after pre-commit formatting:
+  40 passed / 1 skipped main+audit+long-reference; long-context suites as logged).
+- (this SHA-recording commit follows immediately after.)
