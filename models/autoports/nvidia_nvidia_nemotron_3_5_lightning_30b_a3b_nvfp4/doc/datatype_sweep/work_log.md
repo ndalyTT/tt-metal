@@ -350,5 +350,10 @@ doc/datatype_sweep/selected_precision_config.json and logs
   it as a strict speed win); bench_full_model A/B-flag comment clarifies
   the decoder policy still resolves from the precision config;
   context_contract.json trailing newline restored.
-- Checkpoint commit (stage-owned files only, never pushed): SHA recorded
-  below after commit.
+- Checkpoint commit (stage-owned files only, never pushed):
+  **75ab4ea5c3e47755bcbdd2692261903dd4fc4cb4** on branch
+  agentic-research/hous/multigoal-claude (repo: tt-metal; the only touched
+  repo — no vLLM work in this stage). Pre-commit hooks (black/isort/EOF)
+  reformatted several files on the first attempt; second attempt committed
+  clean. This SHA-record note is itself committed as a follow-up checkpoint
+  (SHA in the commit log).
