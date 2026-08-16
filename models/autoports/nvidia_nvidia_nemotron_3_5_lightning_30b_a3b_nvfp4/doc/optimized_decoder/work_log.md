@@ -289,8 +289,10 @@ Review transcript: stage-review subagent (rounds 1-3), 2026-08-16.
 
 ## Checkpoint commits (branch agentic-research/hous/multigoal-claude, tt-metal repo — never pushed)
 
-- optimized-decoder stage commit: implementation (tt/optimized_decoder.py), tests
+- b54c409ce37 — optimized-decoder stage: implementation (tt/optimized_decoder.py), tests
   (test_optimized_decoder.py, test_optimized_no_host_fallback.py, test_optimized_long.py,
   bench_optimized.py, repro_sparse_matmul_out_block.py, run_perf_collection_optimized.sh),
   evidence (doc/optimized_decoder/), context-contract update (doc/context_contract.json).
-- (the SHA-recording commit follows immediately after.)
+  Pre-commit formatters (black/isort/autoflake/whitespace) reformatted the staged files;
+  a 3-test post-format smoke run passed on the committed code.
+- (this SHA-recording commit follows immediately after.)
