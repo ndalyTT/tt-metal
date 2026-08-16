@@ -1,0 +1,47 @@
+{
+  "stage": "optimized-multichip-decoder",
+  "mesh": "QuietBox2 Blackhole 2x p300c, MeshShape(1,4) physical ring, FABRIC_1D_RING, Ring CCLs, 1 link per CCL (both 2-link settings corruption-pinned)",
+  "strategy": "stage-03 1D TP=4 kept (replicated activations, one all-reduce per layer); this stage: BFP8 CCL payloads, persistent decode AG output, width-sharded-L1 decode residual contract between layers, MoE combine-as-matmul, BF16+L1 router chain",
+  "workload": {"profile": "single_layer_decode", "prompt_len": 2048, "batch": 1, "traced_replays": 32},
+  "headline_batch1_ctx2048_traced": {
+    "attention": {"decode_us_before": 118, "decode_us_after": 106, "prefill_ms_before": 1.2, "prefill_ms_after": 1.0},
+    "mamba": {"decode_us_before": 309, "decode_us_after": 298, "prefill_ms_before": 8.3, "prefill_ms_after": 8.3},
+    "moe": {"decode_us_before": 413, "decode_us_after": 348, "prefill_ms_before": 92.6, "prefill_ms_after": 89.6}
+  },
+  "decode_accounting_per_device": {
+    "attention": {"roofline_ms_per_step": 0.0079, "device_ms_per_step": 0.092, "e2e_ms_per_step": 0.106},
+    "mamba": {"roofline_ms_per_step": 0.0137, "device_ms_per_step": 0.182, "e2e_ms_per_step": 0.298},
+    "moe": {"roofline_ms_per_step": 0.0244, "device_ms_per_step": 0.343, "e2e_ms_per_step": 0.348}
+  },
+  "full_stack_52_layer_estimate": {
+    "decode_ms_per_token_stage03": 17.3,
+    "decode_ms_per_token_stage04": 15.5,
+    "decode_speedup_vs_single_chip": 1.39,
+    "prefill_s2048_s_stage03": 2.33,
+    "prefill_s2048_s_stage04": 2.26
+  },
+  "pcc_final_default": {
+    "real_weights_bar": 0.995,
+    "attention": {"prefill": 0.99997, "decode_min": 0.99999},
+    "mamba": {"prefill": 0.99972, "decode_min": 0.99951},
+    "moe": {"prefill": 0.99914, "decode_min": 0.999, "delta_attribution": "router-fp32 control bit-identical; delta vs stage-03 0.9993/0.9992 comes from BFP8 payload/combine dtype"},
+    "long_context": {"decode_1m": 0.99985, "chunk_511_at_1048064": 0.99835, "one_shot_32k": 0.99999, "mamba_128k_carry": 0.9896}
+  },
+  "named_limitations": [
+    "decode all-reduce floor ~18 us/layer at BFP8 on 1 fabric link; every 2-link CCL setting measured corrupt on this platform (rs@2-in-composite: every call; ag@2: real-path replicated-contract violation incl. inf) - repro scripts kept",
+    "per-device MoE up sparse_matmul capped at 15 cores (480/dev = 15 N tiles, structural 1D-grid limit)",
+    "replicated router chain ~80 us incl. single-core TopK ~25 us (padding to 256/512 measured slower: 49.9/89.4 us); does not shrink under TP",
+    "mamba decode launch-bound: ~55 ops/step, ~116 us dispatch gap over ~182 us device time",
+    "ttnn.sparse_matmul dense-E output contract forces ~21x overcomputed relu^2 (33 us) and one dense combine pass (~22 us, was two passes + permute)",
+    "fused matmul_reduce_scatter_async loses to separate matmul+rs at the prefill wo shape (369 vs 362-366 us) because the fused matmul forfeits RS-worker grid rows",
+    "mamba persistent state must stay in DRAM: L1-resident state OOMs the 32K-chunk prefill (exact allocator failure recorded); costs ~1 us/step decode",
+    "watcher cannot instrument fabric ACTIVE_ETH kernels (kernel-config buffer 25600 B); evidence collected with TT_METAL_WATCHER_DISABLE_ETH=1"
+  ],
+  "artifacts": {
+    "before": ["baseline_attention.log", "baseline_mamba.log", "baseline_moe.log"],
+    "after": ["final_default_bench.log", "realweight_final_policy.log"],
+    "correctness": ["pytest_main.log", "pytest_no_host_fallback.log", "pytest_watcher.log", "pytest_long.log"],
+    "tracy": "tracy/<kind>/{prefill,decode}_perf_report.{txt,csv} + ops_{prefill,decode}.csv + provenance.txt",
+    "probes": "tests/probe_stage04_ops.py (topk, mm_rs, rs2_ag1, ccl_bfp8_pf)"
+  }
+}

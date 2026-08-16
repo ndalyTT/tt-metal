@@ -1,0 +1,265 @@
+Detected CSV format: v2.1 (with device arch and worker core count)
+Using architecture from CSV: blackhole
+Architecture: blackhole, Worker cores: 110
+Sorting CSV by 'HOST START TS' column...
+Using operations after 'PERF_DECODE'.
+Using operations until 'PERF_DECODE_END'.
+Detected data from 4 devices. Merging device data...
+
+🚀 Performance Report 🚀
+========================
+
+ID   Total %  Bound  OP Code                                 Device   Device Time  Op-to-Op Gap  Cores  DRAM      DRAM %  FLOPs        FLOPs %  Math Fidelity
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+242    1.6 %   SLOW  MatmulDeviceOperation 32 x 2688 x 1280        1        16 μs                   40  109 GB/s  21.3 %  13.9 TFLOPs    6.3 %  LoFi BF16 x BFP4 => BF16
+243    0.5 %         NLPCreateQKVHeadsDecodeDeviceOperation        1         4 μs          1 μs      1                                                      BF16 => BF16
+247    0.2 %         InterleavedToShardedDeviceOperation           1         0 μs          2 μs      1                                                      BF16 => BF16
+251    0.2 %         SliceDeviceOperation                          1         2 μs          1 μs     84                                                      BFP8 => BFP8
+258    1.2 %         LayerNormDeviceOperation                      0         6 μs          5 μs     28                                                BF16, BF16 => BF16
+259    0.3 %         ShardedToInterleavedDeviceOperation           0         1 μs          1 μs     28                                                      BF16 => BF16
+261    0.5 %         NLPCreateQKVHeadsDecodeDeviceOperation        0         4 μs          1 μs      1                                                      BF16 => BF16
+265    0.2 %         InterleavedToShardedDeviceOperation           0         0 μs          2 μs      1                                                      BF16 => BF16
+267    0.2 %         ShardedToInterleavedDeviceOperation           0         1 μs          1 μs      8                                                      BF16 => BF16
+270    2.0 %         AllGatherAsyncDeviceOperation                 0        18 μs          1 μs      6                                                BFP8, BFP8 => BFP8
+271    0.3 %         FastReduceNCDeviceOperation                   0         2 μs          1 μs     84                                                      BFP8 => BFP8
+273    0.2 %         InterleavedToShardedDeviceOperation           0         1 μs          1 μs     28                                                      BFP8 => BFP8
+274    0.2 %         BinaryNgDeviceOperation                       0         1 μs          1 μs    110                                                BF16, BFP8 => BF16
+276    1.2 %         LayerNormDeviceOperation                      3         6 μs          5 μs     28                                                BF16, BF16 => BF16
+277    0.2 %         ShardedToInterleavedDeviceOperation           3         1 μs          1 μs     28                                                      BF16 => BF16
+280    0.4 %         PagedUpdateCacheDeviceOperation               3         3 μs          1 μs      1                                                BFP8, BF16 => BFP8
+282    3.0 %         SdpaDecodeDeviceOperation                     3        22 μs          7 μs    110                                                BF16, BFP8 => BF16
+286    0.8 %   SLOW  MatmulDeviceOperation 32 x 1024 x 2688        3         7 μs          1 μs     42  190 GB/s  37.1 %  24.3 TFLOPs   10.5 %  LoFi BF16 x BFP4 => BFP8
+289    0.3 %         FastReduceNCDeviceOperation                   3         2 μs          1 μs     84                                                      BFP8 => BFP8
+290    0.2 %         SliceDeviceOperation                          3         2 μs          1 μs     84                                                      BFP8 => BFP8
+291    0.2 %         InterleavedToShardedDeviceOperation           3         1 μs          1 μs     28                                                      BFP8 => BFP8
+296    1.7 %   SLOW  MatmulDeviceOperation 32 x 2688 x 1280        2        16 μs          1 μs     40  109 GB/s  21.3 %  14.0 TFLOPs    6.3 %  LoFi BF16 x BFP4 => BF16
+299    0.4 %         PagedUpdateCacheDeviceOperation               2         3 μs          1 μs      1                                                BFP8, BF16 => BFP8
+301    0.2 %         InterleavedToShardedDeviceOperation           2         0 μs          2 μs      1                                                      BF16 => BF16
+310    0.2 %         BinaryNgDeviceOperation                       2         1 μs          1 μs    110                                                BF16, BFP8 => BF16
+313    0.2 %         ShardedToInterleavedDeviceOperation           1         1 μs          1 μs     28                                                      BF16 => BF16
+316    0.4 %         PagedUpdateCacheDeviceOperation               1         3 μs          2 μs      1                                                BFP8, BF16 => BFP8
+318    3.0 %         SdpaDecodeDeviceOperation                     1        22 μs          7 μs    110                                                BF16, BFP8 => BF16
+321    0.2 %         ShardedToInterleavedDeviceOperation           1         1 μs          1 μs      8                                                      BF16 => BF16
+330    1.1 %         LayerNormDeviceOperation                      0         6 μs          4 μs     28                                                BF16, BF16 => BF16
+331    0.3 %         ShardedToInterleavedDeviceOperation           0         1 μs          1 μs     28                                                      BF16 => BF16
+334    0.4 %         PagedUpdateCacheDeviceOperation               0         3 μs          2 μs      1                                                BFP8, BF16 => BFP8
+337    0.2 %         InterleavedToShardedDeviceOperation           0         0 μs          2 μs      1                                                      BF16 => BF16
+338    0.2 %         NLPConcatHeadsDecodeDeviceOperation           0         1 μs          1 μs      8                                                      BF16 => BF16
+342    1.9 %         AllGatherAsyncDeviceOperation                 0        17 μs          1 μs      6                                                BFP8, BFP8 => BFP8
+343    0.3 %         FastReduceNCDeviceOperation                   0         2 μs          0 μs     84                                                      BFP8 => BFP8
+344    0.2 %         SliceDeviceOperation                          0         2 μs          1 μs     84                                                      BFP8 => BFP8
+345    0.2 %         InterleavedToShardedDeviceOperation           0         1 μs          1 μs     28                                                      BFP8 => BFP8
+346    0.2 %         BinaryNgDeviceOperation                       0         1 μs          1 μs    110                                                BF16, BFP8 => BF16
+356    0.2 %         NLPConcatHeadsDecodeDeviceOperation           3         1 μs          1 μs      8                                                      BF16 => BF16
+358    0.8 %   SLOW  MatmulDeviceOperation 32 x 1024 x 2688        3         7 μs          1 μs     42  190 GB/s  37.2 %  24.4 TFLOPs   10.5 %  LoFi BF16 x BFP4 => BFP8
+359    0.2 %         SliceDeviceOperation                          3         2 μs          1 μs     84                                                      BFP8 => BFP8
+362    0.2 %         SliceDeviceOperation                          3         2 μs          1 μs     84                                                      BFP8 => BFP8
+363    0.2 %         InterleavedToShardedDeviceOperation           3         1 μs          1 μs     28                                                      BFP8 => BFP8
+373    0.2 %         InterleavedToShardedDeviceOperation           2         0 μs          2 μs      1                                                      BF16 => BF16
+387    0.5 %         NLPCreateQKVHeadsDecodeDeviceOperation        1         4 μs          1 μs      1                                                      BF16 => BF16
+389    0.4 %         PagedUpdateCacheDeviceOperation               1         3 μs          1 μs      1                                                BFP8, BF16 => BFP8
+390    3.0 %         SdpaDecodeDeviceOperation                     1        22 μs          7 μs    110                                                BF16, BFP8 => BF16
+391    0.2 %         InterleavedToShardedDeviceOperation           1         0 μs          2 μs      1                                                      BF16 => BF16
+395    0.2 %         SliceDeviceOperation                          1         2 μs          1 μs     84                                                      BFP8 => BFP8
+400    0.2 %         BinaryNgDeviceOperation                       1         1 μs          1 μs    110                                                BF16, BFP8 => BF16
+402    1.1 %         LayerNormDeviceOperation                      0         6 μs          4 μs     28                                                BF16, BF16 => BF16
+403    0.2 %         ShardedToInterleavedDeviceOperation           0         1 μs          1 μs     28                                                      BF16 => BF16
+407    0.4 %         PagedUpdateCacheDeviceOperation               0         3 μs          1 μs      1                                                BFP8, BF16 => BFP8
+414    2.0 %         AllGatherAsyncDeviceOperation                 0        18 μs          1 μs      6                                                BFP8, BFP8 => BFP8
+419    0.6 %         InterleavedToShardedDeviceOperation           3         1 μs          5 μs     28                                                      BF16 => BF16
+421    0.3 %         ShardedToInterleavedDeviceOperation           3         1 μs          1 μs     28                                                      BF16 => BF16
+433    0.3 %         FastReduceNCDeviceOperation                   3         2 μs          1 μs     84                                                      BFP8 => BFP8
+435    0.2 %         InterleavedToShardedDeviceOperation           3         1 μs          1 μs     28                                                      BFP8 => BFP8
+444    3.0 %         SdpaDecodeDeviceOperation                     2        22 μs          7 μs    110                                                BF16, BFP8 => BF16
+459    0.5 %         NLPCreateQKVHeadsDecodeDeviceOperation        1         4 μs          1 μs      1                                                      BF16 => BF16
+460    0.4 %         PagedUpdateCacheDeviceOperation               1         3 μs          1 μs      1                                                BFP8, BF16 => BFP8
+464    0.2 %         NLPConcatHeadsDecodeDeviceOperation           1         1 μs          1 μs      8                                                      BF16 => BF16
+466    0.8 %   SLOW  MatmulDeviceOperation 32 x 1024 x 2688        1         7 μs          1 μs     42  191 GB/s  37.4 %  24.5 TFLOPs   10.5 %  LoFi BF16 x BFP4 => BFP8
+472    0.2 %         BinaryNgDeviceOperation                       1         1 μs          1 μs    110                                                BF16, BFP8 => BF16
+473    0.6 %         InterleavedToShardedDeviceOperation           0         1 μs          5 μs     28                                                      BF16 => BF16
+485    0.2 %         SliceDeviceOperation                          0         2 μs          1 μs     84                                                      BFP8 => BFP8
+486    2.0 %         AllGatherAsyncDeviceOperation                 0        18 μs          1 μs      6                                                BFP8, BFP8 => BFP8
+487    0.3 %         FastReduceNCDeviceOperation                   0         2 μs          0 μs     84                                                      BFP8 => BFP8
+491    0.6 %         InterleavedToShardedDeviceOperation           3         1 μs          5 μs     28                                                      BF16 => BF16
+502    0.8 %   SLOW  MatmulDeviceOperation 32 x 1024 x 2688        3         7 μs          1 μs     42  191 GB/s  37.3 %  24.4 TFLOPs   10.5 %  LoFi BF16 x BFP4 => BFP8
+508    0.2 %         BinaryNgDeviceOperation                       3         1 μs          1 μs    110                                                BF16, BFP8 => BF16
+513    0.5 %         NLPCreateQKVHeadsDecodeDeviceOperation        2         4 μs          1 μs      1                                                      BF16 => BF16
+515    0.4 %         PagedUpdateCacheDeviceOperation               2         3 μs          1 μs      1                                                BFP8, BF16 => BFP8
+518    0.2 %         NLPConcatHeadsDecodeDeviceOperation           2         1 μs          1 μs      8                                                      BF16 => BF16
+519    0.2 %         ShardedToInterleavedDeviceOperation           2         1 μs          1 μs      8                                                      BF16 => BF16
+520    0.8 %   SLOW  MatmulDeviceOperation 32 x 1024 x 2688        2         7 μs          1 μs     42  191 GB/s  37.2 %  24.4 TFLOPs   10.5 %  LoFi BF16 x BFP4 => BFP8
+530    1.7 %   SLOW  MatmulDeviceOperation 32 x 2688 x 1280        1        16 μs          1 μs     40  109 GB/s  21.3 %  14.0 TFLOPs    6.3 %  LoFi BF16 x BFP4 => BF16
+531    0.5 %         NLPCreateQKVHeadsDecodeDeviceOperation        1         4 μs          1 μs      1                                                      BF16 => BF16
+535    0.2 %         InterleavedToShardedDeviceOperation           1         0 μs          2 μs      1                                                      BF16 => BF16
+541    0.3 %         FastReduceNCDeviceOperation                   1         2 μs          1 μs     84                                                      BFP8 => BFP8
+542    0.2 %         SliceDeviceOperation                          1         2 μs          1 μs     84                                                      BFP8 => BFP8
+546    1.1 %         LayerNormDeviceOperation                      0         6 μs          4 μs     28                                                BF16, BF16 => BF16
+547    0.2 %         ShardedToInterleavedDeviceOperation           0         1 μs          1 μs     28                                                      BF16 => BF16
+548    1.7 %   SLOW  MatmulDeviceOperation 32 x 2688 x 1280        0        16 μs          1 μs     40  109 GB/s  21.3 %  14.0 TFLOPs    6.3 %  LoFi BF16 x BFP4 => BF16
+554    0.2 %         NLPConcatHeadsDecodeDeviceOperation           0         1 μs          1 μs      8                                                      BF16 => BF16
+555    0.2 %         ShardedToInterleavedDeviceOperation           0         1 μs          1 μs      8                                                      BF16 => BF16
+557    0.2 %         SliceDeviceOperation                          0         2 μs          1 μs     84                                                      BFP8 => BFP8
+558    2.0 %         AllGatherAsyncDeviceOperation                 0        18 μs          1 μs      6                                                BFP8, BFP8 => BFP8
+564    1.1 %         LayerNormDeviceOperation                      3         6 μs          4 μs     28                                                BF16, BF16 => BF16
+568    0.4 %         PagedUpdateCacheDeviceOperation               3         3 μs          1 μs      1                                                BFP8, BF16 => BFP8
+570    3.0 %         SdpaDecodeDeviceOperation                     3        22 μs          7 μs    110                                                BF16, BFP8 => BF16
+587    0.4 %         PagedUpdateCacheDeviceOperation               2         3 μs          1 μs      1                                                BFP8, BF16 => BFP8
+596    0.2 %         SliceDeviceOperation                          2         2 μs          1 μs     84                                                      BFP8 => BFP8
+609    0.2 %         ShardedToInterleavedDeviceOperation           1         1 μs          1 μs      8                                                      BF16 => BF16
+610    0.8 %   SLOW  MatmulDeviceOperation 32 x 1024 x 2688        1         7 μs          1 μs     42  190 GB/s  37.2 %  24.4 TFLOPs   10.5 %  LoFi BF16 x BFP4 => BFP8
+618    1.1 %         LayerNormDeviceOperation                      0         6 μs          4 μs     28                                                BF16, BF16 => BF16
+620    1.7 %   SLOW  MatmulDeviceOperation 32 x 2688 x 1280        0        16 μs          1 μs     40  109 GB/s  21.3 %  14.0 TFLOPs    6.3 %  LoFi BF16 x BFP4 => BF16
+622    0.4 %         PagedUpdateCacheDeviceOperation               0         3 μs          2 μs      1                                                BFP8, BF16 => BFP8
+623    0.4 %         PagedUpdateCacheDeviceOperation               0         3 μs          1 μs      1                                                BFP8, BF16 => BFP8
+626    0.2 %         NLPConcatHeadsDecodeDeviceOperation           0         1 μs          1 μs      8                                                      BF16 => BF16
+627    0.2 %         ShardedToInterleavedDeviceOperation           0         1 μs          1 μs      8                                                      BF16 => BF16
+629    0.2 %         SliceDeviceOperation                          0         2 μs          1 μs     84                                                      BFP8 => BFP8
+630    1.9 %         AllGatherAsyncDeviceOperation                 0        17 μs          1 μs      6                                                BFP8, BFP8 => BFP8
+632    0.2 %         SliceDeviceOperation                          0         2 μs          1 μs     84                                                      BFP8 => BFP8
+635    0.6 %         InterleavedToShardedDeviceOperation           3         1 μs          5 μs     28                                                      BF16 => BF16
+639    0.5 %         NLPCreateQKVHeadsDecodeDeviceOperation        3         4 μs          1 μs      1                                                      BF16 => BF16
+642    3.0 %         SdpaDecodeDeviceOperation                     3        22 μs          7 μs    110                                                BF16, BFP8 => BF16
+646    0.8 %   SLOW  MatmulDeviceOperation 32 x 1024 x 2688        3         7 μs          1 μs     42  191 GB/s  37.2 %  24.4 TFLOPs   10.5 %  LoFi BF16 x BFP4 => BFP8
+647    0.2 %         SliceDeviceOperation                          3         2 μs          1 μs     84                                                      BFP8 => BFP8
+651    0.2 %         InterleavedToShardedDeviceOperation           3         1 μs          1 μs     28                                                      BFP8 => BFP8
+660    3.0 %         SdpaDecodeDeviceOperation                     2        22 μs          7 μs    110                                                BF16, BFP8 => BF16
+667    0.3 %         FastReduceNCDeviceOperation                   2         2 μs          1 μs     84                                                      BFP8 => BFP8
+671    0.6 %         InterleavedToShardedDeviceOperation           1         1 μs          5 μs     28                                                      BF16 => BF16
+688    0.2 %         BinaryNgDeviceOperation                       1         1 μs          1 μs    110                                                BF16, BFP8 => BF16
+689    0.6 %         InterleavedToShardedDeviceOperation           0         1 μs          5 μs     28                                                      BF16 => BF16
+692    1.7 %   SLOW  MatmulDeviceOperation 32 x 2688 x 1280        0        16 μs          1 μs     40  109 GB/s  21.3 %  14.0 TFLOPs    6.3 %  LoFi BF16 x BFP4 => BF16
+694    0.4 %         PagedUpdateCacheDeviceOperation               0         3 μs          2 μs      1                                                BFP8, BF16 => BFP8
+698    0.2 %         NLPConcatHeadsDecodeDeviceOperation           0         1 μs          1 μs      8                                                      BF16 => BF16
+699    0.2 %         ShardedToInterleavedDeviceOperation           0         1 μs          1 μs      8                                                      BF16 => BF16
+702    1.9 %         AllGatherAsyncDeviceOperation                 0        17 μs          1 μs      6                                                BFP8, BFP8 => BFP8
+703    0.3 %         FastReduceNCDeviceOperation                   0         2 μs          1 μs     84                                                      BFP8 => BFP8
+705    0.2 %         InterleavedToShardedDeviceOperation           0         1 μs          1 μs     28                                                      BFP8 => BFP8
+707    0.6 %         InterleavedToShardedDeviceOperation           3         1 μs          5 μs     28                                                      BF16 => BF16
+718    0.8 %   SLOW  MatmulDeviceOperation 32 x 1024 x 2688        3         7 μs          1 μs     42  191 GB/s  37.3 %  24.5 TFLOPs   10.5 %  LoFi BF16 x BFP4 => BFP8
+731    0.4 %         PagedUpdateCacheDeviceOperation               2         3 μs          1 μs      1                                                BFP8, BF16 => BFP8
+740    0.2 %         SliceDeviceOperation                          2         2 μs          1 μs     84                                                      BFP8 => BFP8
+745    0.2 %         ShardedToInterleavedDeviceOperation           1         1 μs          1 μs     28                                                      BF16 => BF16
+747    0.5 %         NLPCreateQKVHeadsDecodeDeviceOperation        1         4 μs          1 μs      1                                                      BF16 => BF16
+750    3.0 %         SdpaDecodeDeviceOperation                     1        22 μs          7 μs    110                                                BF16, BFP8 => BF16
+758    0.2 %         SliceDeviceOperation                          1         2 μs          1 μs     84                                                      BFP8 => BFP8
+759    0.2 %         InterleavedToShardedDeviceOperation           1         1 μs          1 μs     28                                                      BFP8 => BFP8
+760    0.2 %         BinaryNgDeviceOperation                       1         1 μs          1 μs    110                                                BF16, BFP8 => BF16
+762    1.1 %         LayerNormDeviceOperation                      0         6 μs          4 μs     28                                                BF16, BF16 => BF16
+764    1.7 %   SLOW  MatmulDeviceOperation 32 x 2688 x 1280        0        16 μs          1 μs     40  109 GB/s  21.2 %  13.9 TFLOPs    6.3 %  LoFi BF16 x BFP4 => BF16
+766    0.4 %         PagedUpdateCacheDeviceOperation               0         3 μs          1 μs      1                                                BFP8, BF16 => BFP8
+769    0.2 %         InterleavedToShardedDeviceOperation           0         0 μs          2 μs      1                                                      BF16 => BF16
+774    1.9 %         AllGatherAsyncDeviceOperation                 0        17 μs          1 μs      6                                                BFP8, BFP8 => BFP8
+779    0.6 %         InterleavedToShardedDeviceOperation           3         1 μs          5 μs     28                                                      BF16 => BF16
+782    1.7 %   SLOW  MatmulDeviceOperation 32 x 2688 x 1280        3        16 μs          1 μs     40  109 GB/s  21.3 %  14.0 TFLOPs    6.3 %  LoFi BF16 x BFP4 => BF16
+788    0.2 %         NLPConcatHeadsDecodeDeviceOperation           3         1 μs          1 μs      8                                                      BF16 => BF16
+789    0.2 %         ShardedToInterleavedDeviceOperation           3         1 μs          1 μs      8                                                      BF16 => BF16
+791    0.2 %         SliceDeviceOperation                          3         2 μs          1 μs     84                                                      BFP8 => BFP8
+803    0.4 %         PagedUpdateCacheDeviceOperation               2         3 μs          1 μs      1                                                BFP8, BF16 => BFP8
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+     100.0 %         144 device ops, 0 host ops, 0 signposts                734 μs        233 μs          34 GB/s   6.6 %
+
+💡 Advice 💡
+============
+
+High Op-to-Op Gap
+----------------
+282    3.0 %         SdpaDecodeDeviceOperation                     3        22 μs          7 μs    110                                                BF16, BFP8 => BF16
+318    3.0 %         SdpaDecodeDeviceOperation                     1        22 μs          7 μs    110                                                BF16, BFP8 => BF16
+390    3.0 %         SdpaDecodeDeviceOperation                     1        22 μs          7 μs    110                                                BF16, BFP8 => BF16
+444    3.0 %         SdpaDecodeDeviceOperation                     2        22 μs          7 μs    110                                                BF16, BFP8 => BF16
+570    3.0 %         SdpaDecodeDeviceOperation                     3        22 μs          7 μs    110                                                BF16, BFP8 => BF16
+642    3.0 %         SdpaDecodeDeviceOperation                     3        22 μs          7 μs    110                                                BF16, BFP8 => BF16
+660    3.0 %         SdpaDecodeDeviceOperation                     2        22 μs          7 μs    110                                                BF16, BFP8 => BF16
+750    3.0 %         SdpaDecodeDeviceOperation                     1        22 μs          7 μs    110                                                BF16, BFP8 => BF16
+
+These ops have a >6 μs gap since the previous operation. Running with tracing could save 8 μs (0.9% of overall time)
+Alternatively ensure device is not waiting for the host. Experts can try moving runtime args in the kernels to compile-time args.
+
+Matmul Optimization
+-------------------
+242    1.6 %   SLOW  MatmulDeviceOperation 32 x 2688 x 1280        1        16 μs                   40  109 GB/s  21.3 %  13.9 TFLOPs    6.3 %  LoFi BF16 x BFP4 => BF16
+- Output subblock 1x1 is small, try out_subblock_h * out_subblock_w >= 2 if possible
+- Use HiFi2 or HiFi4 with BF16 activations for improved accuracy
+
+286    0.8 %   SLOW  MatmulDeviceOperation 32 x 1024 x 2688        3         7 μs          1 μs     42  190 GB/s  37.1 %  24.3 TFLOPs   10.5 %  LoFi BF16 x BFP4 => BFP8
+- in0_block_w=8 and output subblock 1x2 look good 🤷
+- Use HiFi2 or HiFi4 with BF16 activations for improved accuracy
+
+296    1.7 %   SLOW  MatmulDeviceOperation 32 x 2688 x 1280        2        16 μs          1 μs     40  109 GB/s  21.3 %  14.0 TFLOPs    6.3 %  LoFi BF16 x BFP4 => BF16
+- Output subblock 1x1 is small, try out_subblock_h * out_subblock_w >= 2 if possible
+- Use HiFi2 or HiFi4 with BF16 activations for improved accuracy
+
+358    0.8 %   SLOW  MatmulDeviceOperation 32 x 1024 x 2688        3         7 μs          1 μs     42  190 GB/s  37.2 %  24.4 TFLOPs   10.5 %  LoFi BF16 x BFP4 => BFP8
+- in0_block_w=8 and output subblock 1x2 look good 🤷
+- Use HiFi2 or HiFi4 with BF16 activations for improved accuracy
+
+466    0.8 %   SLOW  MatmulDeviceOperation 32 x 1024 x 2688        1         7 μs          1 μs     42  191 GB/s  37.4 %  24.5 TFLOPs   10.5 %  LoFi BF16 x BFP4 => BFP8
+- in0_block_w=8 and output subblock 1x2 look good 🤷
+- Use HiFi2 or HiFi4 with BF16 activations for improved accuracy
+
+502    0.8 %   SLOW  MatmulDeviceOperation 32 x 1024 x 2688        3         7 μs          1 μs     42  191 GB/s  37.3 %  24.4 TFLOPs   10.5 %  LoFi BF16 x BFP4 => BFP8
+- in0_block_w=8 and output subblock 1x2 look good 🤷
+- Use HiFi2 or HiFi4 with BF16 activations for improved accuracy
+
+520    0.8 %   SLOW  MatmulDeviceOperation 32 x 1024 x 2688        2         7 μs          1 μs     42  191 GB/s  37.2 %  24.4 TFLOPs   10.5 %  LoFi BF16 x BFP4 => BFP8
+- in0_block_w=8 and output subblock 1x2 look good 🤷
+- Use HiFi2 or HiFi4 with BF16 activations for improved accuracy
+
+530    1.7 %   SLOW  MatmulDeviceOperation 32 x 2688 x 1280        1        16 μs          1 μs     40  109 GB/s  21.3 %  14.0 TFLOPs    6.3 %  LoFi BF16 x BFP4 => BF16
+- Output subblock 1x1 is small, try out_subblock_h * out_subblock_w >= 2 if possible
+- Use HiFi2 or HiFi4 with BF16 activations for improved accuracy
+
+548    1.7 %   SLOW  MatmulDeviceOperation 32 x 2688 x 1280        0        16 μs          1 μs     40  109 GB/s  21.3 %  14.0 TFLOPs    6.3 %  LoFi BF16 x BFP4 => BF16
+- Output subblock 1x1 is small, try out_subblock_h * out_subblock_w >= 2 if possible
+- Use HiFi2 or HiFi4 with BF16 activations for improved accuracy
+
+610    0.8 %   SLOW  MatmulDeviceOperation 32 x 1024 x 2688        1         7 μs          1 μs     42  190 GB/s  37.2 %  24.4 TFLOPs   10.5 %  LoFi BF16 x BFP4 => BFP8
+- in0_block_w=8 and output subblock 1x2 look good 🤷
+- Use HiFi2 or HiFi4 with BF16 activations for improved accuracy
+
+620    1.7 %   SLOW  MatmulDeviceOperation 32 x 2688 x 1280        0        16 μs          1 μs     40  109 GB/s  21.3 %  14.0 TFLOPs    6.3 %  LoFi BF16 x BFP4 => BF16
+- Output subblock 1x1 is small, try out_subblock_h * out_subblock_w >= 2 if possible
+- Use HiFi2 or HiFi4 with BF16 activations for improved accuracy
+
+646    0.8 %   SLOW  MatmulDeviceOperation 32 x 1024 x 2688        3         7 μs          1 μs     42  191 GB/s  37.2 %  24.4 TFLOPs   10.5 %  LoFi BF16 x BFP4 => BFP8
+- in0_block_w=8 and output subblock 1x2 look good 🤷
+- Use HiFi2 or HiFi4 with BF16 activations for improved accuracy
+
+692    1.7 %   SLOW  MatmulDeviceOperation 32 x 2688 x 1280        0        16 μs          1 μs     40  109 GB/s  21.3 %  14.0 TFLOPs    6.3 %  LoFi BF16 x BFP4 => BF16
+- Output subblock 1x1 is small, try out_subblock_h * out_subblock_w >= 2 if possible
+- Use HiFi2 or HiFi4 with BF16 activations for improved accuracy
+
+718    0.8 %   SLOW  MatmulDeviceOperation 32 x 1024 x 2688        3         7 μs          1 μs     42  191 GB/s  37.3 %  24.5 TFLOPs   10.5 %  LoFi BF16 x BFP4 => BFP8
+- in0_block_w=8 and output subblock 1x2 look good 🤷
+- Use HiFi2 or HiFi4 with BF16 activations for improved accuracy
+
+764    1.7 %   SLOW  MatmulDeviceOperation 32 x 2688 x 1280        0        16 μs          1 μs     40  109 GB/s  21.2 %  13.9 TFLOPs    6.3 %  LoFi BF16 x BFP4 => BF16
+- Output subblock 1x1 is small, try out_subblock_h * out_subblock_w >= 2 if possible
+- Use HiFi2 or HiFi4 with BF16 activations for improved accuracy
+
+782    1.7 %   SLOW  MatmulDeviceOperation 32 x 2688 x 1280        3        16 μs          1 μs     40  109 GB/s  21.3 %  14.0 TFLOPs    6.3 %  LoFi BF16 x BFP4 => BF16
+- Output subblock 1x1 is small, try out_subblock_h * out_subblock_w >= 2 if possible
+- Use HiFi2 or HiFi4 with BF16 activations for improved accuracy
+
+Warning: Unclassified operation 'NLPCreateQKVHeadsDecodeDeviceOperation' found. Please add to OPERATION_CATEGORIES for proper classification.
+Warning: Unclassified operation 'AllGatherAsyncDeviceOperation' found. Please add to OPERATION_CATEGORIES for proper classification.
+
+📊 Stacked report 📊
+====================
+
+Total %  Op Code                                                      Device Time Sum  Op Count  Op Category  Min FLOPs  Max FLOPs  Mean FLOPs  Std FLOPs  Weighted Mean FLOPs
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+25.08 %  MatmulDeviceOperation (in0:l1_interleaved)                         183.95 μs        16      Compute     6.29 %    10.55 %      8.41 %     2.17 %               7.63 %
+23.89 %  SdpaDecodeDeviceOperation (in0:height_sharded)                     175.22 μs         8      Compute
+19.31 %  AllGatherAsyncDeviceOperation (in0:l1_interleaved)                 141.64 μs         8        Other
+ 6.94 %  LayerNormDeviceOperation (in0:width_sharded)                        50.94 μs         8      Compute
+ 5.96 %  PagedUpdateCacheDeviceOperation (in0:dram_interleaved)              43.69 μs        16           DM
+ 3.92 %  NLPCreateQKVHeadsDecodeDeviceOperation (in0:l1_interleaved)         28.78 μs         8        Other
+ 3.39 %  SliceDeviceOperation (in0:l1_interleaved)                           24.87 μs        16           TM
+ 2.87 %  ShardedToInterleavedDeviceOperation (in0:width_sharded)             21.03 μs        16           DM
+ 2.47 %  FastReduceNCDeviceOperation (in0:l1_interleaved)                    18.13 μs         8      Compute
+ 2.08 %  InterleavedToShardedDeviceOperation (in0:l1_interleaved)            15.28 μs        16           DM
+ 1.54 %  BinaryNgDeviceOperation (in0:width_sharded)                         11.30 μs         8      Compute
+ 1.40 %  NLPConcatHeadsDecodeDeviceOperation (in0:height_sharded)            10.23 μs         8           TM
+ 1.15 %  InterleavedToShardedDeviceOperation (in0:dram_interleaved)           8.47 μs         8           DM
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------

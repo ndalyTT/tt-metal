@@ -101,6 +101,15 @@ class OptPolicy:
     moe_down_npad: int = 88  # pad down output width to this many tiles (0=off):
     # 88 = 11x8 core grid with per_core_N=1 (avoids the buggy wide out_block)
     router_bf16: bool = False
+    # -- stage-04 (optimized multichip) knobs; defaults preserve stage-02/03
+    # behavior so earlier single-chip evidence stays valid.
+    moe_combine_matmul: bool = False  # routed-expert combine as one matmul
+    # (A @ view(down)) instead of the dense-over-E multiply + expert-sum pair
+    moe_combine_lofi: bool = False  # LoFi vs HiFi2 for the combine matmul
+    moe_combine_ibw: int = 16  # in0_block_w for the combine matmul (K=E tiles)
+    router_l1: bool = False  # anchor router logits (and the inheriting
+    # sigmoid/topk/scatter chain) in L1 instead of DRAM interleaved
+    mamba_state_l1: bool = False  # persistent conv/SSM state in L1 (batch<=8)
 
     def __post_init__(self):
         if self.attn_w_dtype is None:
@@ -138,6 +147,13 @@ def _ck(mesh_device, fidelity, fp32acc):
         fp32_dest_acc_en=fp32acc,
         packer_l1_acc=True,
     )
+
+
+def _ar_payload_dtype(pol, default):
+    """Decode output-projection dtype: BFP8 when the multichip policy carries a
+    BFP8 all-reduce payload (the projection writes the payload dtype directly,
+    so no extra typecast op sits in front of the collective)."""
+    return ttnn.bfloat8_b if getattr(pol, "ccl_bfp8_decode", False) else default
 
 
 def _to_dev(mesh_device, torch_tensor, dtype=ttnn.bfloat16, layout=ttnn.TILE_LAYOUT, memory_config=None, cache=None):
@@ -959,12 +975,13 @@ class _MambaMixer:
         y = ttnn.add(y, ttnn.multiply(xs_row, self.D_row))
 
         z = self._gated_norm(y, ttnn.reshape(gate, (1, 1, Bt, self.inter)), (1, 1, Bt, self.inter))
+        out_dtype = _ar_payload_dtype(self.pol, self.dtype)
         if self.pol.dense_style == "1d":
             out = ttnn.linear(
                 z,
                 self.out_proj,
                 compute_kernel_config=self.proj_ck,
-                dtype=self.dtype,
+                dtype=out_dtype,
                 program_config=self.out_proj_pc_1d,
                 memory_config=ttnn.L1_MEMORY_CONFIG,
             )
@@ -974,7 +991,7 @@ class _MambaMixer:
             z,
             self.out_proj_ds,
             compute_kernel_config=self.proj_ck,
-            dtype=self.dtype,
+            dtype=out_dtype,
             program_config=self.out_proj_pc,
             memory_config=self.out_proj_out_cfg,
         )
@@ -1220,13 +1237,14 @@ class _AttentionMixer:
         )
         attn = ttnn.to_memory_config(attn, self.sdpa_out_mem_cfg)
         attn = ttnn.experimental.nlp_concat_heads_decode(attn, num_heads=self.n_heads)  # width-sharded, 32 cores
+        out_dtype = _ar_payload_dtype(self.pol, self.dtype)
         if self.pol.attn_1d or self.pol.dense_style == "1d":
             attn = ttnn.to_memory_config(attn, ttnn.L1_MEMORY_CONFIG)
             out = ttnn.linear(
                 attn,
                 self.wo,
                 compute_kernel_config=self.proj_ck,
-                dtype=self.dtype,
+                dtype=out_dtype,
                 program_config=self.wo_pc_1d,
                 memory_config=ttnn.L1_MEMORY_CONFIG,
             )
@@ -1235,7 +1253,7 @@ class _AttentionMixer:
                 attn,
                 self.wo_ds,
                 compute_kernel_config=self.proj_ck,
-                dtype=self.dtype,
+                dtype=out_dtype,
                 program_config=self.wo_pc,
                 memory_config=self.wo_out_cfg,
             )
@@ -1351,6 +1369,48 @@ class _MoEMixer:
             self.batch_mask = _to_dev(mesh_device, mask, ttnn.float32)
         else:
             self.batch_mask = None
+        if self.pol.moe_combine_matmul:
+            self._init_combine_consts()
+
+    def _init_combine_consts(self):
+        """Constants for the combine-as-matmul path (`moe_combine_matmul`).
+
+        The routed combine `sum_e w[t,e] * down[e,t,:]` is one matmul
+        `A @ view(down, (1, 1, E*32, hidden_pad))` with
+        `A[t, e*32+s] = w[t,e] * (s == t)`: a single pass over the dense-E
+        `down` tensor instead of the broadcast-multiply + expert-sum pair.
+        `A` is built per step as `(w @ R) * IdMask` from two constants.
+        Inactive-expert `down` blocks hold garbage, but BFP8/BFP4 encode no
+        NaN/Inf, so `w == 0` rows contribute exactly zero (the same argument
+        the previous multiply-by-zero combine relied on).
+        """
+        import torch
+
+        E, T = self.E, TILE
+        R = torch.zeros(E, E * T)
+        for e in range(E):
+            R[e, e * T : (e + 1) * T] = 1.0
+        ident = torch.eye(T).repeat(1, E)  # (T, E*T): 1 at [t, e*T + t]
+        rep = ttnn.ReplicateTensorToMesh(self.mesh)
+        self.combine_R = ttnn.as_tensor(
+            R.reshape(1, 1, E, E * T),
+            dtype=self.dtype,
+            layout=ttnn.TILE_LAYOUT,
+            device=self.mesh,
+            memory_config=ttnn.DRAM_MEMORY_CONFIG,
+            mesh_mapper=rep,
+        )
+        self.combine_mask = ttnn.as_tensor(
+            ident.reshape(1, 1, T, E * T),
+            dtype=self.dtype,
+            layout=ttnn.TILE_LAYOUT,
+            device=self.mesh,
+            memory_config=ttnn.DRAM_MEMORY_CONFIG,
+            mesh_mapper=rep,
+        )
+        self.combine_wrep_pc = _mcast1d_cfg(self.mesh, TILE, E, E * T)
+        self.combine_pc = _mcast1d_cfg(self.mesh, TILE, E * T, self.hidden_pad, in0_block_w=self.pol.moe_combine_ibw)
+        self.combine_ck = self.lofi if self.pol.moe_combine_lofi else self.hifi2
 
     # -- program configs -----------------------------------------------------
 
@@ -1407,6 +1467,12 @@ class _MoEMixer:
             compute_kernel_config=self.hifi4,
             dtype=ttnn.float32,
             program_config=self.gate_pc if T == TILE else None,
+            # Anchor the decode router chain in L1: downstream sigmoid/add/
+            # topk/scatter small ops inherit this placement (tt-perf-report
+            # advice; DRAM-interleaved through stage 03). Decode-size routes
+            # only: at prefill T the L1-resident chain measured +1.9 ms
+            # (91.5 vs 89.6 ms, S=2048, 2 runs each).
+            memory_config=ttnn.L1_MEMORY_CONFIG if (self.pol.router_l1 and T == TILE) else None,
         )
         scores = ttnn.sigmoid(logits)
         choice = ttnn.add(scores, self.gate_bias)
@@ -1489,9 +1555,32 @@ class _MoEMixer:
         )
         down = ttnn.reshape(down, (1, self.E, T, self.hidden_pad))
 
-        w_e = ttnn.permute(ttnn.reshape(ttnn.typecast(weights, self.dtype), (1, T, self.E, 1)), (0, 2, 1, 3))
-        routed = ttnn.multiply(down, w_e)  # (1,E,T,hidden_pad)
-        routed = ttnn.sum(routed, dim=1, keepdim=True)  # (1,1,T,hidden_pad)
+        if self.pol.moe_combine_matmul and G == 1 and T == TILE:
+            # Combine as one matmul (see _init_combine_consts): one pass over
+            # the dense-E down tensor instead of multiply + expert-sum.
+            wt = ttnn.typecast(weights, self.dtype)  # (1,1,T,E)
+            wrep = ttnn.matmul(
+                wt,
+                self.combine_R,
+                compute_kernel_config=self.hifi2,
+                dtype=self.dtype,
+                program_config=self.combine_wrep_pc,
+                memory_config=ttnn.L1_MEMORY_CONFIG,
+            )  # (1,1,T,E*T): wrep[t, e*T+s] = w[t,e]
+            A = ttnn.multiply(wrep, self.combine_mask, memory_config=ttnn.L1_MEMORY_CONFIG)
+            downv = ttnn.reshape(down, (1, 1, self.E * T, self.hidden_pad))
+            routed = ttnn.matmul(
+                A,
+                downv,
+                compute_kernel_config=self.combine_ck,
+                dtype=ad,
+                program_config=self.combine_pc,
+                memory_config=mem,
+            )  # (1,1,T,hidden_pad)
+        else:
+            w_e = ttnn.permute(ttnn.reshape(ttnn.typecast(weights, self.dtype), (1, T, self.E, 1)), (0, 2, 1, 3))
+            routed = ttnn.multiply(down, w_e)  # (1,E,T,hidden_pad)
+            routed = ttnn.sum(routed, dim=1, keepdim=True)  # (1,1,T,hidden_pad)
         if self.hidden_pad != self.hidden:
             routed = ttnn.slice(routed, (0, 0, 0, 0), (1, 1, T, self.hidden))
         return routed

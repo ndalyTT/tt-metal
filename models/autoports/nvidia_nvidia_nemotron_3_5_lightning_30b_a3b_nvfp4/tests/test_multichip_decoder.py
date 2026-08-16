@@ -449,8 +449,10 @@ def test_chunked_prefill(mesh, cfg, kind):
 
 def test_stacked_kinds_layout_contract(mesh, cfg):
     """mamba -> moe -> attention chained device-side: each layer's replicated
-    DRAM-interleaved output feeds the next layer with no host hop or reshard;
-    the chain matches the CPU reference composition of the three blocks."""
+    output feeds the next layer with no host hop or reshard (decode carries
+    the stage-04 width-sharded L1 residual contract between layers; prefill
+    stays DRAM-interleaved); the chain matches the CPU reference composition
+    of the three blocks."""
     torch.manual_seed(6)
     S, steps = 160, 2
     sds = {k: load_state_dict(k, real_weights=False) for k in KINDS}

@@ -25,7 +25,7 @@ Design (1D tensor parallel, replicated residual, one collective per layer):
   prefill = ``reduce_scatter_minimal_async(dim=3)`` + ``all_gather_async``
   **pinned to 1 link** (478 us at S=2048): the 2-link composite is faster
   (293 us) but intermittently corrupts devices 1/3 on this platform — see
-  ``tests/repro_rs_ag_links2_corruption.py`` and the ``prefill_ar_links``
+  ``tests/repro_rs_ag_links2_corruption.py`` and the ``prefill_rs_links``
   comment below. Do not restore 2 links without that repro passing.
 - Attention: 8 Q heads + 1 KV head per device (each of the 2 GQA KV heads is
   duplicated on a device pair); the paged KV cache stores only the local KV
@@ -44,6 +44,20 @@ The mixers subclass the single-chip optimized mixers and inherit their
 prefill/decode forwards unchanged — only construction differs (local dims +
 mesh-sharded weights). This keeps the multichip math bit-identical in
 structure to the audited stage-02 path.
+
+Stage 04 (optimized multichip decoder) tightens the same path in place —
+see ``doc/optimized_multichip_decoder/``:
+
+- All-reduce payloads are BFP8 (decode payload written directly by the
+  output projections; prefill typecast once before rs+ag).
+- The decode all-gather writes into a persistent output tensor.
+- The decode inter-layer residual contract is replicated **width-sharded
+  L1** (``resid_cores`` grid): ``decode_forward`` returns the sharded
+  residual and accepts either layout at entry, so stacked layers skip both
+  boundary conversions. Prefill I/O stays replicated DRAM-interleaved.
+- MoE: routed-expert combine is a single matmul over the dense-E down
+  output (``moe_combine_matmul``), and the router gate matmul uses BF16
+  weights (fp32 logits; top-k selections verified identical).
 """
 
 from dataclasses import dataclass
@@ -89,6 +103,32 @@ class MultichipPolicy(OptPolicy):
 
     moe_up_dec: tuple = (0, 84)
     moe_up_pf: tuple = (0, 42)
+    # -- stage-04 (optimized multichip) selected policy. Every default below
+    # is the measured winner from doc/optimized_multichip_decoder/work_log.md;
+    # the bench harness sweeps candidates via --policy.
+    moe_combine_matmul: bool = True  # combine routed experts as one matmul:
+    # decode 413 -> 367 us, prefill 92.6 -> 89.6 ms, PCC unchanged (step 2)
+    router_bf16: bool = True  # BF16 gate weights: 367 -> 360 us, identical
+    # top-k selections on synthetic + real weights (steps 3b, 9)
+    router_l1: bool = True  # router chain anchored in L1: 355 -> 347 us,
+    # PCC identical (work_log step 13)
+    mamba_state_l1: bool = False  # persistent conv/SSM state in L1: measured
+    # ~1 us decode gain but the pinned mid-arena state OOMs the 32K-chunk
+    # prefill L1 budget (150994944 B intermediate, bank shortfall 86 KB —
+    # work_log step 12); rejected, DRAM state kept
+    ccl_bfp8_decode: bool = True  # BFP8 decode all-reduce payload, written
+    # directly by the output projections: attn 118 -> 111 us, mamba -> 302
+    ccl_bfp8_prefill: bool = True  # BFP8 prefill all-reduce payload:
+    # attn prefill 1.2 -> 1.0 ms
+    ar_persistent: bool = True  # persistent_output_tensor for the decode AG
+    resid_sharded_io: bool = True  # layer decode I/O stays width-sharded L1
+    # (inter-layer residual contract; entry accepts either layout)
+    prefill_rs_links: int = 1  # rs@2 inside the composite corrupts every call
+    # (probe_stage04_ops --probe rs2_ag1); pinned to 1
+    prefill_ag_links: int = 1  # ag@2 passed the isolated probe but corrupts
+    # the replicated layer contract in the real path (maxdiff 0.03/2.9/inf
+    # across kinds, work_log step 8) — pinned to 1; do not raise either link
+    # count without both the repro and the full bench passing
 
 
 def open_multichip_mesh(trace_region_size=64 * 1024 * 1024):
@@ -396,8 +436,19 @@ class _MambaMixerTP(_MambaMixer):
         self.e31_col_b = _repl(mesh_device, e31.reshape(1, 1, TILE, 1).repeat(max_batch_size, 1, 1, 1), dtype)
 
         # Per-user persistent state, local slices (updated independently per device).
-        self.conv_state = _repl(mesh_device, torch.zeros(max_batch_size, 1, TILE, self.conv_dim), dtype)
-        self.ssm_state = _repl(mesh_device, torch.zeros(max_batch_size, self.groups, self.gw, self.state), ttnn.float32)
+        # L1 placement (policy) keeps the per-step decayed-mul/add/typecast
+        # traffic off DRAM; sized for small batches only (fp32 state is
+        # 512 KB/user/device).
+        state_mem = ttnn.L1_MEMORY_CONFIG if (self.pol.mamba_state_l1 and max_batch_size <= 8) else None
+        self.conv_state = _repl(
+            mesh_device, torch.zeros(max_batch_size, 1, TILE, self.conv_dim), dtype, memory_config=state_mem
+        )
+        self.ssm_state = _repl(
+            mesh_device,
+            torch.zeros(max_batch_size, self.groups, self.gw, self.state),
+            ttnn.float32,
+            memory_config=state_mem,
+        )
 
 
 class _AttentionMixerTP(_AttentionMixer):
@@ -579,6 +630,8 @@ class _MoEMixerTP(_MoEMixer):
             self.batch_mask = _repl(mesh_device, mask, ttnn.float32)
         else:
             self.batch_mask = None
+        if self.pol.moe_combine_matmul:
+            self._init_combine_consts()  # replicated (constants are identical per device)
 
 
 # ---------------------------------------------------------------------------
@@ -646,11 +699,14 @@ class MultichipDecoder(LightweightModule):
         self.hifi2 = _ck(mesh_device, ttnn.MathFidelity.HiFi2, False)
         self.ccl = ccl or get_ccl_manager(mesh_device)
         self.decode_ar_links = 1
-        # num_links=2 reduce_scatter->all_gather composites intermittently
-        # corrupt (or NaN) devices 1/3 on this BH ring on every other call;
-        # num_links=1 measured stable over 32 repeated calls across shapes
-        # (doc/multichip_decoder/work_log.md step 6). Pinned to 1.
-        self.prefill_ar_links = 1
+        # Prefill links come from the policy (default 1/1): num_links=2
+        # reduce_scatter->all_gather composites intermittently corrupt (or
+        # NaN) devices 1/3 on this BH ring on every other call; num_links=1
+        # measured stable over 32 repeated calls across shapes
+        # (doc/multichip_decoder/work_log.md step 6, stage 03). Do not raise
+        # either link count without tests/repro_rs_ag_links2_corruption.py
+        # passing at that setting.
+        self._ar_bufs = {}
 
         self.resid_mem_cfg = _width_shard(mesh_device, TILE, self.hidden_size, policy.resid_cores)
         self.norm_pc = _sharded_norm_pc(mesh_device, self.hidden_size, policy.resid_cores)
@@ -670,13 +726,42 @@ class MultichipDecoder(LightweightModule):
         else:
             raise ValueError(f"Unsupported layer kind {self.kind!r} at layer {layer_idx}")
 
+        if policy.ar_persistent:
+            # The MoE mixer emits BFP8 partials regardless of the CCL policy;
+            # attention/mamba emit the payload dtype selected by the policy.
+            pay = ttnn.bfloat8_b if self.kind == "moe" else (ttnn.bfloat8_b if policy.ccl_bfp8_decode else dtype)
+            self._alloc_ar_buf(max_batch_size, pay)
+
     # -- collectives --------------------------------------------------------
+
+    def _alloc_ar_buf(self, rows, dtype):
+        """Preallocate the persistent decode all-gather output at init time
+        (allocating lazily would put a host `ttnn.as_tensor` inside the
+        runtime pass — caught by the no-host-fallback audit)."""
+        buf = ttnn.as_tensor(
+            torch.zeros(TP, 1, rows, self.hidden_size),
+            dtype=dtype,
+            layout=ttnn.TILE_LAYOUT,
+            device=self.mesh_device,
+            memory_config=ttnn.L1_MEMORY_CONFIG,
+            mesh_mapper=ttnn.ReplicateTensorToMesh(self.mesh_device),
+        )
+        self._ar_bufs[((1, 1, rows, self.hidden_size), dtype)] = buf
+
+    def _ar_out_buf(self, t):
+        """Preallocated persistent AG output for this payload, or None."""
+        return self._ar_bufs.get((tuple(t.shape), t.dtype))
 
     def _all_reduce_decode(self, t):
         """Latency path: stack the 4 K-partials on dim 0, reduce locally."""
+        pay = ttnn.bfloat8_b if self.policy.ccl_bfp8_decode else None
         if t.is_sharded():
-            t = ttnn.to_memory_config(t, ttnn.L1_MEMORY_CONFIG)
+            t = ttnn.to_memory_config(t, ttnn.L1_MEMORY_CONFIG, dtype=pay)
+        elif pay is not None and t.dtype != pay:
+            t = ttnn.typecast(t, pay)
         rows = t.shape[2]
+        buf = self._ar_out_buf(t) if self.policy.ar_persistent else None
+        kw = {"persistent_output_tensor": buf} if buf is not None else {}
         g = ttnn.experimental.all_gather_async(
             t,
             dim=0,
@@ -687,6 +772,7 @@ class MultichipDecoder(LightweightModule):
             num_links=self.decode_ar_links,
             memory_config=ttnn.L1_MEMORY_CONFIG,
             barrier_semaphore=self.ccl.get_barrier_semaphore(),
+            **kw,
         )
         r = ttnn.experimental.fast_reduce_nc(g, dims=[0], output=None, memory_config=ttnn.L1_MEMORY_CONFIG)
         if r.shape[2] != rows:
@@ -696,6 +782,8 @@ class MultichipDecoder(LightweightModule):
 
     def _all_reduce_prefill(self, t):
         """Bandwidth path: reduce-scatter + all-gather on the hidden dim."""
+        if self.policy.ccl_bfp8_prefill and t.dtype != ttnn.bfloat8_b:
+            t = ttnn.typecast(t, ttnn.bfloat8_b)
         rows = t.shape[2]
         rows_pad = ((rows + TILE - 1) // TILE) * TILE
         padded = rows_pad != rows
@@ -705,7 +793,7 @@ class MultichipDecoder(LightweightModule):
             t,
             dim=3,
             multi_device_global_semaphore=self.ccl.get_rs_ping_pong_semaphore(),
-            num_links=self.prefill_ar_links,
+            num_links=self.policy.prefill_rs_links,
             memory_config=ttnn.DRAM_MEMORY_CONFIG,
             topology=ttnn.Topology.Ring,
             cluster_axis=1,
@@ -718,7 +806,7 @@ class MultichipDecoder(LightweightModule):
             mesh_device=self.mesh_device,
             topology=ttnn.Topology.Ring,
             multi_device_global_semaphore=self.ccl.get_ag_ping_pong_semaphore(),
-            num_links=self.prefill_ar_links,
+            num_links=self.policy.prefill_ag_links,
             memory_config=ttnn.DRAM_MEMORY_CONFIG,
             barrier_semaphore=self.ccl.get_barrier_semaphore(),
         )
@@ -740,7 +828,11 @@ class MultichipDecoder(LightweightModule):
         return ttnn.add(residual, out)
 
     def decode_forward(self, hidden_states, *, cur_pos_tensor=None, page_table=None):
-        xs = ttnn.to_memory_config(hidden_states, self.resid_mem_cfg)
+        xs = (
+            hidden_states
+            if hidden_states.memory_config() == self.resid_mem_cfg
+            else ttnn.to_memory_config(hidden_states, self.resid_mem_cfg)
+        )
         normed = ttnn.rms_norm(
             xs,
             weight=self.norm_weight_rm,
@@ -753,6 +845,11 @@ class MultichipDecoder(LightweightModule):
         out = self._all_reduce_decode(out)
         out = ttnn.to_memory_config(out, self.resid_mem_cfg)
         res = ttnn.add(xs, out)
+        if self.policy.resid_sharded_io:
+            # Inter-layer residual contract: replicated width-sharded L1
+            # (resid_cores grid) — stacked layers skip both boundary
+            # conversions; entry accepts either layout.
+            return res
         return ttnn.to_memory_config(res, ttnn.DRAM_MEMORY_CONFIG)
 
     def forward(self, *args, mode="decode", **kwargs):
