@@ -291,8 +291,10 @@ re-cited here as the family baseline; `ccl_microbench.log`/`ccl_decode_variants.
   docs, tracy, probes)
 - bc6761ffeb8 — stage review round-1 fixes (README gate-row correction,
   router_hifi2 A/B + rejection, stage-03 blocker cross-cites)
-- (evidence-log force-add + clean-pass record + SHA line land in the final
-  follow-up commits, same pattern as stages 01-03)
+- 26fd12d9d6b — review round-2 clean-pass record + compact evidence logs
+  force-added past the *.log ignore
+- (this SHA-recording line lands in a final follow-up commit, same
+  pattern as stages 01-03)
 
 ## CCL row table (final path; OPT-009)
 
