@@ -141,6 +141,29 @@ final path, per the multichip skill).
      mamba 4x32K chunked state carry PCC 0.9897 flat (synthetic bar) —
      all at single-chip stage-02 levels.
 
+10. **Stage review round 1** (independent reviewer, verdict more-work-needed,
+    two P2 findings; both fixed):
+    - P2a: `ccl_microbench.log` / `ccl_decode_variants.log` were cited but
+      missing (the original `tee` writes failed on a not-yet-created doc dir).
+      Regenerated on hardware — all numbers reproduce (decode ag+reduce
+      39.4 µs w/ barrier, 34.5 L1 no-barrier; prefill rs+ag 478 @1 link /
+      293 @2 links; ag+reduce 588 @2 links). The rerun's correctness checks
+      additionally captured the 2-link corruption live (`correct=False` on
+      the links=2 rows — the every-other-call parity documented in step 6).
+    - P2b: stale "2 links" prose in the module docstring and one mesh_plan
+      paragraph contradicted the corruption-pinned `prefill_ar_links = 1`;
+      both now state 1 link with the pin and repro pointer.
+    - Reviewer "other concerns" addressed: mesh_plan mamba rows corrected to
+      the implemented logical 2576 packing (dt=16, implicit tile pad);
+      `get_ccl_manager` cache hardened against id-aliasing after
+      close/reopen (identity-validated strong ref).
+    - Noted, deliberately not changed: 68 inherited-from-stage-02
+      MemoryConfig-mismatch warnings (op self-corrects; same family in
+      stage-02 logs); bfp8 CCL payload candidate recorded for the full-model
+      stage (perf_summary named limitations); tracy decode windows are
+      untraced by profiler necessity while headline numbers come from traced
+      replays.
+
 ## Evidence checklist (filled as produced)
 
 - [x] Mesh/CCL characterization logs (`ccl_*.log`)

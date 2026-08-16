@@ -52,8 +52,9 @@ Ring — Ring selected.
 Every layer kind is tensor-parallel over the 4-chip ring with **replicated
 activations** at the layer boundary; each mixer output is a row-parallel
 partial reduced with a single all-reduce (decode: `all_gather(dim0)` +
-`fast_reduce_nc`; prefill: `reduce_scatter(dim3)` + `all_gather(dim3)`,
-2 links). The decoder layer public contract is **replicated DRAM-interleaved
+`fast_reduce_nc`; prefill: `reduce_scatter(dim3)` + `all_gather(dim3)` at
+**1 link** — the faster 2-link composite is corruption-pinned, see the CCL
+table above). The decoder layer public contract is **replicated DRAM-interleaved
 (1,1,B,2688)** in and out — identical for all three kinds, so stacked layers
 compose with no boundary conversion; the sharded → replicated reduction is
 inside the layer where the row-parallel projection requires it anyway.
@@ -70,8 +71,9 @@ inside the layer where the row-parallel projection requires it anyway.
 At 2688 hidden × batch ≤ 32, the all-reduce payload is one tile-row
 (172 KB gathered); reduce-scatter's bandwidth advantage is irrelevant and its
 extra op latency is not. For prefill (S ≥ 512 rows) the composite flips:
-RS+AG at 2 links is ~2× faster than AG+local-reduce (293 vs 588 µs at S=2048).
-Both are implemented; the decoder picks by mode.
+RS+AG beats AG+local-reduce (478 vs 588 µs at S=2048 at the stable 1-link
+setting; the 2-link 293 µs composite is corruption-pinned). Both are
+implemented; the decoder picks by mode.
 
 ## Per-kind sharding plan
 
@@ -101,13 +103,13 @@ no distributed norm needed. All SSD/state ops are per-head/per-group → local.
 
 | tensor | global | per-device | mapping / padding |
 |---|---|---|---|
-| in_proj (packed gate\|xBC\|dt) | 2688×10304 | 2688×2592 = [gate 1024 \| x 1024 \| B 2×128 \| C 2×128 \| **dt 16→pad 32**] | column-parallel with per-device repacking (global packing interleaves groups); dt block zero-padded 16→32 cols per device for tile alignment; padded dt lanes get A=0, dt_bias=0 and are killed by the zero rows of the local `expand_hp` selector |
+| in_proj (packed gate\|xBC\|dt) | 2688×10304 | 2688×**2576** (logical) = [gate 1024 \| x 1024 \| B 2×128 \| C 2×128 \| dt 16] | column-parallel with per-device repacking (global packing interleaves groups); the 16-col dt block is left logical (tile storage pads 2576→2592 implicitly); tile-pad lanes are killed by the zero pad rows of the local `expand_hp` selector |
 | conv1d taps/bias, conv_block32 | width 6144 | width 1536 = [x_d 1024 \| B_d 256 \| C_d 256] | depthwise → column-parallel with the same repack |
 | conv_state | (B,1,32,6144) | (B,1,32,1536) | local zeros |
 | ssm_state (transposed group-width) | (B,8,512,128) fp32 | (B,2,512,128) fp32 | local zeros; layout per group unchanged |
-| A, dt_bias | 64 | 16 (+16 zero pad) | per-head slice |
+| A, dt_bias | 64 | 16 (logical; tile pad zeros) | per-head slice |
 | D_row, gated-norm weight | 4096 | 1024 | per-head slice (contiguous) |
-| expand_hp selector | 64×4096 | 32(pad)×1024 | same values on every device (local heads → local cols) → replicated |
+| expand_hp selector | 64×4096 | 16×1024 (logical; tile-pad rows zero) | same values on every device (local heads → local cols) → replicated |
 | out_proj | 4096×2688 | 1024×2688 | row-parallel (groups contiguous → plain shard dim −2); partial → all-reduce |
 
 Local dims: heads 16, groups 2, inter 1024, conv_dim 1536, gw 512 (unchanged),

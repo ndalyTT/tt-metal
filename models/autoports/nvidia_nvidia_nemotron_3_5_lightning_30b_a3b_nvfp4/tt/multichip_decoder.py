@@ -23,7 +23,10 @@ Design (1D tensor parallel, replicated residual, one collective per layer):
   decode  = ``all_gather_async(dim=0)`` + ``fast_reduce_nc`` (latency path,
   measured 35-39 us for the 32x2688 bf16 payload);
   prefill = ``reduce_scatter_minimal_async(dim=3)`` + ``all_gather_async``
-  at 2 links (bandwidth path, 293 us at S=2048 vs 588 us for gather+reduce).
+  **pinned to 1 link** (478 us at S=2048): the 2-link composite is faster
+  (293 us) but intermittently corrupts devices 1/3 on this platform — see
+  ``tests/repro_rs_ag_links2_corruption.py`` and the ``prefill_ar_links``
+  comment below. Do not restore 2 links without that repro passing.
 - Attention: 8 Q heads + 1 KV head per device (each of the 2 GQA KV heads is
   duplicated on a device pair); the paged KV cache stores only the local KV
   head (per-device cache bytes halve).
@@ -98,11 +101,17 @@ _CCL_CACHE = {}
 
 
 def get_ccl_manager(mesh_device):
-    """One CCLManager (global semaphores) per mesh."""
+    """One CCLManager (global semaphores) per mesh.
+
+    The cache entry keeps a strong reference to the mesh it was created for
+    and is validated by identity, so a close/reopen that reuses the same
+    ``id()`` can never hand out semaphores belonging to a freed mesh.
+    """
     key = id(mesh_device)
-    if key not in _CCL_CACHE:
-        _CCL_CACHE[key] = CCLManager(mesh_device, num_links=1, topology=ttnn.Topology.Ring)
-    return _CCL_CACHE[key]
+    entry = _CCL_CACHE.get(key)
+    if entry is None or entry[0] is not mesh_device:
+        _CCL_CACHE[key] = (mesh_device, CCLManager(mesh_device, num_links=1, topology=ttnn.Topology.Ring))
+    return _CCL_CACHE[key][1]
 
 
 # ---------------------------------------------------------------------------
