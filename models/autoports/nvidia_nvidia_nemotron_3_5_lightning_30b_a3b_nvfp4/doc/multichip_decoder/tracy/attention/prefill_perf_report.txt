@@ -1,0 +1,74 @@
+Detected CSV format: v2.1 (with device arch and worker core count)
+Using architecture from CSV: blackhole
+Architecture: blackhole, Worker cores: 110
+Sorting CSV by 'HOST START TS' column...
+Using operations after 'PERF_PREFILL'.
+Using operations until 'PERF_PREFILL_END'.
+Detected data from 4 devices. Merging device data...
+
+🚀 Performance Report 🚀
+========================
+
+ID   Total %  Bound  OP Code                                   Device   Device Time  Op-to-Op Gap  Cores  DRAM      DRAM %  FLOPs         FLOPs %  Math Fidelity
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ 76    7.8 %         LayerNormDeviceOperation                        0        90 μs                   64                                                 BF16, BF16 => BF16
+ 79    7.1 %   SLOW  MatmulDeviceOperation 2048 x 2688 x 1280        1        81 μs          1 μs    100  222 GB/s  43.3 %  173.7 TFLOPs   31.4 %  LoFi BF16 x BFP4 => BF16
+ 83    2.5 %         NlpCreateHeadsDeviceOperation                   1        28 μs          1 μs     64                                                       BF16 => BF16
+ 89    0.3 %         TypecastDeviceOperation                         3         3 μs          0 μs    110                                                       BF16 => BFP8
+ 94    0.3 %         TypecastDeviceOperation                         2         3 μs          0 μs    110                                                       BF16 => BFP8
+ 96    1.5 %         PagedFillCacheDeviceOperation                   0         2 μs         15 μs     64                                                 BFP8, BFP8 => BFP8
+100    1.4 %         PagedFillCacheDeviceOperation                   0         2 μs         14 μs     64                                                 BFP8, BFP8 => BFP8
+105   21.1 %         SDPAOperation                                   3       195 μs         48 μs    110                                                 BF16, BF16 => BF16
+110    2.1 %         NLPConcatHeadsDeviceOperation                   2        24 μs          1 μs     64                                                       BF16 => BF16
+114    6.1 %   SLOW  MatmulDeviceOperation 2048 x 1024 x 2688        2        69 μs          1 μs    110  239 GB/s  46.7 %  162.6 TFLOPs   26.7 %  LoFi BF16 x BFP4 => BF16
+117   23.3 %         ReduceScatterMinimalAsyncDeviceOperation        0       241 μs         26 μs     10                                                       BF16 => BF16
+121   19.6 %         AllGatherAsyncDeviceOperation                   0       225 μs          0 μs     10                                                       BF16 => BF16
+126    6.8 %         BinaryNgDeviceOperation                         2        77 μs          1 μs    110                                                 BF16, BF16 => BF16
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+     100.0 %         13 device ops, 0 host ops, 0 signposts                1,042 μs        106 μs          33 GB/s   6.5 %
+
+💡 Advice 💡
+============
+
+High Op-to-Op Gap
+----------------
+ 96    1.5 %         PagedFillCacheDeviceOperation                   0         2 μs         15 μs     64                                                 BFP8, BFP8 => BFP8
+100    1.4 %         PagedFillCacheDeviceOperation                   0         2 μs         14 μs     64                                                 BFP8, BFP8 => BFP8
+105   21.1 %         SDPAOperation                                   3       195 μs         48 μs    110                                                 BF16, BF16 => BF16
+117   23.3 %         ReduceScatterMinimalAsyncDeviceOperation        0       241 μs         26 μs     10                                                       BF16 => BF16
+
+These ops have a >6 μs gap since the previous operation. Running with tracing could save 78 μs (6.8% of overall time)
+Alternatively ensure device is not waiting for the host. Experts can try moving runtime args in the kernels to compile-time args.
+
+Matmul Optimization
+-------------------
+ 79    7.1 %   SLOW  MatmulDeviceOperation 2048 x 2688 x 1280        1        81 μs          1 μs    100  222 GB/s  43.3 %  173.7 TFLOPs   31.4 %  LoFi BF16 x BFP4 => BF16
+- If possible place input 0 in L1 (currently in DEV_0_DRAM_INTERLEAVED)
+- in0_block_w=7 and output subblock 1x4 look good 🤷
+- Use HiFi2 or HiFi4 with BF16 activations for improved accuracy
+
+114    6.1 %   SLOW  MatmulDeviceOperation 2048 x 1024 x 2688        2        69 μs          1 μs    110  239 GB/s  46.7 %  162.6 TFLOPs   26.7 %  LoFi BF16 x BFP4 => BF16
+- If possible place input 0 in L1 (currently in DEV_0_DRAM_INTERLEAVED)
+- in0_block_w=8 and output subblock 1x4 look good 🤷
+- Use HiFi2 or HiFi4 with BF16 activations for improved accuracy
+
+Warning: Unclassified operation 'PagedFillCacheDeviceOperation' found. Please add to OPERATION_CATEGORIES for proper classification.
+Warning: Unclassified operation 'ReduceScatterMinimalAsyncDeviceOperation' found. Please add to OPERATION_CATEGORIES for proper classification.
+Warning: Unclassified operation 'AllGatherAsyncDeviceOperation' found. Please add to OPERATION_CATEGORIES for proper classification.
+
+📊 Stacked report 📊
+====================
+
+Total %  Op Code                                                          Device Time Sum  Op Count  Op Category  Min FLOPs  Max FLOPs  Mean FLOPs  Std FLOPs  Weighted Mean FLOPs
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+23.18 %  ReduceScatterMinimalAsyncDeviceOperation (in0:dram_interleaved)        241.49 μs         1        Other
+21.57 %  AllGatherAsyncDeviceOperation (in0:dram_interleaved)                   224.67 μs         1        Other
+18.70 %  SDPAOperation (in0:dram_interleaved)                                   194.80 μs         1      Compute
+14.44 %  MatmulDeviceOperation (in0:dram_interleaved)                           150.46 μs         2      Compute    26.73 %    31.42 %     29.07 %     3.32 %              29.26 %
+ 8.63 %  LayerNormDeviceOperation (in0:dram_interleaved)                         89.92 μs         1      Compute
+ 7.39 %  BinaryNgDeviceOperation (in0:dram_interleaved)                          77.03 μs         1      Compute
+ 2.70 %  NlpCreateHeadsDeviceOperation (in0:dram_interleaved)                    28.17 μs         1           TM
+ 2.29 %  NLPConcatHeadsDeviceOperation (in0:dram_interleaved)                    23.84 μs         1           TM
+ 0.65 %  TypecastDeviceOperation (in0:dram_interleaved)                           6.78 μs         2           TM
+ 0.44 %  PagedFillCacheDeviceOperation (in0:dram_interleaved)                     4.60 μs         2        Other
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------

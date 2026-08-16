@@ -1,10 +1,21 @@
 {
   "model": "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4",
-  "stage": "optimized-decoder (supersedes functional-decoder; same supported context)",
+  "stage": "multichip-decoder (supersedes optimized-decoder; same supported context, per-device memory shrinks under TP=4)",
   "hf_advertised_context": 1048576,
   "hf_advertised_context_source": "config.max_position_embeddings",
   "supported_context": 1048576,
   "capability_reduction": "none",
+  "multichip": {
+    "target_mesh": "QuietBox2 Blackhole: 2 x p300c = 4 chips, MeshShape(1,4) on the physical Ethernet ring, FABRIC_1D_RING, Ring CCLs",
+    "strategy": "1D TP=4, replicated residual, one all-reduce per layer (doc/multichip_decoder/mesh_plan.md)",
+    "per_device_kv_cache_bytes_per_layer_at_1M": 285212672,
+    "per_device_kv_cache_math": "1 local KV head (of 2, duplicated on device pairs) x 1048576 x 128 x 1.0625 B (bfp8_b) x 2 (K+V) = 0.27 GiB per layer per device; 6 attention layers = 1.6 GiB per device (was 3.2 GiB single-chip) -> capacity strictly improves",
+    "per_device_weight_bytes": "~1/4 of single-chip for all sharded projections/experts; replicated: router (2688x128 fp32), norms, small constants",
+    "per_device_mamba_state": "fp32 (B, 2 groups, 512, 128) SSM + conv tail width 1536 = 1/4 of single-chip; context-independent",
+    "reserved_trace_region": "64 MiB per device (open_multichip_mesh default), single-layer decode traces measured well below it",
+    "multichip_1M_evidence": "tests/test_multichip_long.py::test_attention_advertised_1m_decode_and_offset_chunk_bfp8_cache decodes at position 1048575 over a fully populated per-device 1M bfp8 paged cache and runs a non-aligned 511-token continuation chunk at chunk_start 1048064 on the 1x4 mesh (doc/multichip_decoder/pytest_long.log)",
+    "capability_reduction": "none (advertised context unchanged; per-device memory need shrinks under TP)"
+  },
   "layer_kinds": {
     "attention": {
       "context_state": "paged KV cache (block_size 64, bfp8 in the optimized decoder; bf16 in the functional decoder)",
@@ -40,6 +51,7 @@
     "block_size 64; non-block-aligned logical lengths are padded internally and sliced back (tested at S in {32,128,129,333,1000} and a 511-token continuation chunk)",
     "tested on branch agentic-research/hous/multigoal-claude (source build, Blackhole p300c 1x1 mesh); the stage checkpoint commit SHA is appended to doc/functional_decoder/work_log.md when the checkpoint commit is created after stage review",
     "long-context logs: doc/functional_decoder/pytest_long_context.log (final consolidated run); investigation history in pytest_long_32k.log, pytest_long_128k.log, pytest_long_1m.log, pytest_long_1m_attention.log",
-    "optimized-decoder stage (doc/optimized_decoder/): KV cache dtype bf16 -> bfp8 halves attention cache bytes at the same advertised 1,048,576 context; all other capability items (block size, non-aligned lengths, chunked prefill, state semantics) unchanged and re-tested against the optimized implementation"
+    "optimized-decoder stage (doc/optimized_decoder/): KV cache dtype bf16 -> bfp8 halves attention cache bytes at the same advertised 1,048,576 context; all other capability items (block size, non-aligned lengths, chunked prefill, state semantics) unchanged and re-tested against the optimized implementation",
+    "multichip-decoder stage (doc/multichip_decoder/): TP=4 on the 1x4 QuietBox2 Blackhole ring; per-device KV cache halves again (local KV head) and weights/mamba-state shrink ~4x; advertised context unchanged; non-aligned logical lengths re-tested on the mesh (S in {129, 333} and the 511-token continuation chunk); k_chunk=512 SDPA pin and 512-aligned chunk starts unchanged"
   ]
 }

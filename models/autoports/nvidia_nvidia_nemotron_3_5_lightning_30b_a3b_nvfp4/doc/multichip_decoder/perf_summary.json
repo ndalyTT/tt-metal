@@ -1,0 +1,33 @@
+{
+  "stage": "multichip-decoder",
+  "mesh": "QuietBox2 Blackhole 2x p300c, MeshShape(1,4) physical ring, FABRIC_1D_RING, Ring CCLs, 1 link per CCL",
+  "strategy": "1D TP=4, replicated residual, one all-reduce per layer (decode: all_gather+fast_reduce_nc; prefill: reduce_scatter+all_gather)",
+  "headline_batch1_ctx2048_traced": {
+    "attention": {"decode_us_single": 138, "decode_us_multi": 118, "prefill_ms_single": 2.1, "prefill_ms_multi": 1.1},
+    "mamba": {"decode_us_single": 373, "decode_us_multi": 309, "prefill_ms_single": 24.3, "prefill_ms_multi": 8.7},
+    "moe": {"decode_us_single": 530, "decode_us_multi": 413, "prefill_ms_single": 168.5, "prefill_ms_multi": 92.5}
+  },
+  "full_stack_52_layer_estimate": {
+    "decode_ms_per_token_single": 21.6,
+    "decode_ms_per_token_multi": 17.3,
+    "decode_speedup": 1.25,
+    "decode_efficiency_4chips": 0.31,
+    "prefill_s2048_s_single": 4.45,
+    "prefill_s2048_s_multi": 2.33,
+    "prefill_speedup": 1.9
+  },
+  "named_limitations": [
+    "decode all-reduce floor ~35 us/layer: all_gather latency on 1 fabric link dominates; reduce variant (fast_reduce_nc vs sum vs add-tree) is fully overlapped and irrelevant; 2-link composites are broken on this platform (repro_rs_ag_links2_corruption.py)",
+    "per-device MoE expert intermediate is 15 tiles (480) -> ttnn.sparse_matmul 1D grid caps at 15 cores for the up projection (62 GB/s); mitigated to ~45 us with full-K in0 blocks (decode, static nnz) and ibw=42 (prefill, dynamic nnz); ibw=84 on the dynamic-nnz path computes inf (device poisoned until reset)",
+    "replicated router chain (~120 us: fp32 gate matmul 4 cores, single-core TopK 25 us, scatter/untilize/typecast small ops) does not shrink under TP",
+    "mamba decode is launch-count-bound (~55 ops/step); op sizes shrink 4x but the per-op trace dispatch floor does not",
+    "watcher cannot instrument fabric ACTIVE_ETH kernels (program size 27920 > 25600 kernel-config buffer); watcher evidence collected with TT_METAL_WATCHER_DISABLE_ETH=1 (all worker/dispatch cores watched)",
+    "single-device submesh ops interleaved with mesh CCLs deadlock reduce_scatter_minimal_async (repro_submesh_ccl_hang.py); baseline comparisons run cross-process"
+  ],
+  "artifacts": {
+    "benches": ["bench_multichip_attention.log", "bench_multichip_mamba.log", "bench_multichip_moe.log", "bench_singlechip_attention.log", "bench_singlechip_mamba.log", "bench_singlechip_moe.log"],
+    "tracy": "tracy/<kind>/{prefill,decode}_perf_report.{txt,csv} + ops_{prefill,decode}.csv + provenance.txt",
+    "correctness": ["pytest_main.log", "pytest_long.log", "pytest_no_host_fallback.log", "pytest_watcher.log"],
+    "ccl_characterization": ["ccl_microbench.log", "ccl_decode_variants.log", "ccl_tune.log"]
+  }
+}
