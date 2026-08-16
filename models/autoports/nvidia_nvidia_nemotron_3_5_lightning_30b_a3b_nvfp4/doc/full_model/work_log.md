@@ -497,3 +497,13 @@ serving, TopK 124 µs sampler op, two staged platform repros for OPERATOR
 filing (repro_trace_prefill_hang.py, repro_topk8_hang.py).
 
 Stage checkpoint commit SHAs are appended below after the commit.
+
+## Checkpoint
+
+- repo: tt-metal, branch agentic-research/hous/multigoal-claude (local only, never pushed)
+- stage commit: 4d691f9d081 (full-model stage: tt/model.py, tt/generator.py,
+  tests, doc/full_model evidence, context_contract recompute, shared-harness
+  transformers>=5 compat fix)
+- pre-commit hooks reformatted the staged Python (black/isort/whitespace,
+  AST-preserving) and doc/full_model/triage/tt-triage.txt.gz is gzipped for
+  the 500 KB repo limit.
