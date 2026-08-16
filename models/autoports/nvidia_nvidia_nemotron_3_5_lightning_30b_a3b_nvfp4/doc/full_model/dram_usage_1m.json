@@ -1,0 +1,10 @@
+{
+ "num_banks": 8,
+ "total_bytes_per_bank": 3735470464,
+ "total_bytes_allocated_per_bank": 934064768,
+ "total_bytes_free_per_bank": 2801405696,
+ "largest_contiguous_bytes_free_per_bank": 2795565248,
+ "total_dram_bytes": 29883763712,
+ "total_allocated_bytes": 7472518144,
+ "total_free_bytes": 22411245568
+}

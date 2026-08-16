@@ -1,57 +1,71 @@
 {
-  "model": "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4",
-  "stage": "multichip-decoder (supersedes optimized-decoder; same supported context, per-device memory shrinks under TP=4)",
-  "hf_advertised_context": 1048576,
-  "hf_advertised_context_source": "config.max_position_embeddings",
-  "supported_context": 1048576,
-  "capability_reduction": "none",
-  "multichip": {
-    "target_mesh": "QuietBox2 Blackhole: 2 x p300c = 4 chips, MeshShape(1,4) on the physical Ethernet ring, FABRIC_1D_RING, Ring CCLs",
-    "strategy": "1D TP=4, replicated residual, one all-reduce per layer (doc/multichip_decoder/mesh_plan.md)",
-    "per_device_kv_cache_bytes_per_layer_at_1M": 285212672,
-    "per_device_kv_cache_math": "1 local KV head (of 2, duplicated on device pairs) x 1048576 x 128 x 1.0625 B (bfp8_b) x 2 (K+V) = 0.27 GiB per layer per device; 6 attention layers = 1.6 GiB per device (was 3.2 GiB single-chip) -> capacity strictly improves",
-    "per_device_weight_bytes": "~1/4 of single-chip for all sharded projections/experts; replicated: router (2688x128 fp32), norms, small constants",
-    "per_device_mamba_state": "fp32 (B, 2 groups, 512, 128) SSM + conv tail width 1536 = 1/4 of single-chip; context-independent",
-    "reserved_trace_region": "64 MiB per device (open_multichip_mesh default), single-layer decode traces measured well below it",
-    "multichip_1M_evidence": "tests/test_multichip_long.py::test_attention_advertised_1m_decode_and_offset_chunk_bfp8_cache decodes at position 1048575 over a fully populated per-device 1M bfp8 paged cache and runs a non-aligned 511-token continuation chunk at chunk_start 1048064 on the 1x4 mesh (doc/multichip_decoder/pytest_long.log)",
-    "capability_reduction": "none (advertised context unchanged; per-device memory need shrinks under TP)"
+ "model": "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4",
+ "stage": "full-model (supersedes multichip-decoder; advertised context unchanged, full 52-layer weight + KV capacity recomputed)",
+ "hf_advertised_context": 1048576,
+ "hf_advertised_context_source": "config.max_position_embeddings",
+ "supported_context": 1048576,
+ "capability_reduction": "none",
+ "full_model": {
+  "construction": "tt/model.py NemotronLightningModel default max_seq_len=1048576: 52 MultichipDecoder layers (23 mamba / 23 moe / 6 attention), replicated BF16 embedding table, final RMSNorm, vocab-sharded BFP4 LM head, Sampling1D split sampling; paged KV pool 16384 blocks x 64 = 1,048,576 tokens (batch-1 slot owns the whole pool)",
+  "per_device_dram_measured_at_1m": {
+   "total_bytes": 29883763712,
+   "allocated_bytes_full_model_plus_1m_kv": 7472518144,
+   "free_bytes": 22411245568,
+   "source": "ttnn.get_memory_view after construction; doc/full_model/dram_usage_1m.json (tests/test_full_model_long.py::test_capacity_at_advertised_context)"
   },
-  "layer_kinds": {
-    "attention": {
-      "context_state": "paged KV cache (block_size 64, bfp8 in the optimized decoder; bf16 in the functional decoder)",
-      "kv_cache_bytes_per_layer_at_1M": 570425344,
-      "kv_cache_math": "1048576 tokens x 2 KV heads x 128 head_dim x 1.0625 B (bfp8_b) x 2 (K+V) = 0.53 GiB per layer; 6 attention layers = 3.2 GiB full-model (was 6.0 GiB at bf16) -> capacity improves, no hard physical limit at the advertised context",
-      "decode_tested_context": 1048576,
-      "decode_evidence": "tests/test_long_context.py::test_attention_advertised_1m_decode_and_offset_chunk decodes at position 1048575 (PCC 0.99997) over a fully populated 16384-block permuted paged cache with clustered KV (doc/functional_decoder/pytest_long_context.log)",
-      "decode_numerics_note": "flash-decode needs an explicit SDPA k_chunk_size (min(512, largest pow2 dividing page_table_cols*block_size)); the default small K chunks accumulate rescale error at long context (PCC 0.83 at 1M before the fix; investigation in work_log.md step 12)",
-      "prefill_one_shot_tested": 32768,
-      "prefill_contiguous_chunked_tested": 1048576,
-      "prefill_contiguous_evidence": "tests/test_long_context.py::test_attention_advertised_1m_contiguous_prefill runs the full advertised 1,048,576 tokens as 32 x 32K chunked-SDPA chunks with self-computed KV; exact sampled-row PCC at depths 0 / 229K / 492K / 754K / 1,015K = 0.9999985 / 0.9999987 / 0.9999932 / 0.9999833 / 0.9999716; 5m16s total incl. references (doc/functional_decoder/pytest_long_1m_contiguous.log)",
-      "prefill_chunk_at_advertised_offset": "continuation chunk (511 tokens, non-block-aligned) at 512-aligned chunk_start 1048064 attending the full 1M injected cache via chunked SDPA (PCC 0.9986); chunk starts must be 512-aligned for the accurate k_chunk (op requires chunk_start % k_chunk == 0)",
-      "prefill_note": "prefill is chunked (chunked_scaled_dot_product_attention against the paged cache) and was executed to the full advertised context; no reduction. Single-layer device time for the full 1M loop is ~4 min (O(S^2), ~9e15 FLOP at ~12 TFLOP/s measured).",
-      "optimized_decode_evidence": "tests/test_optimized_long.py::test_attention_advertised_1m_decode_and_offset_chunk_bfp8_cache decodes at position 1048575 over a fully populated 1M-block bfp8 paged cache (PCC 0.99986) and runs a non-aligned 511-token continuation chunk at chunk_start 1048064 (PCC 0.99841); one-shot 32K prefill PCC 0.99999 (doc/optimized_decoder/pytest_long.log)"
-    },
-    "mamba": {
-      "context_state": "constant-size recurrent state (fp32 64x128x64 SSM + conv tail) -> no context-length memory growth",
-      "prefill_tested_context": 1048576,
-      "prefill_evidence": "tests/test_long_context.py::test_mamba_advertised_1m_chunked runs the full advertised 1,048,576-token prefill as 32 x 32K chunks with device-side state carry, each chunk PCC-checked against a linear-memory fp32 reference (doc/functional_decoder/pytest_long_1m.log)",
-      "decode_note": "decode is position-independent (recurrent state); covered by decode tests after prefill at every tested length",
-      "optimized_evidence": "tests/test_optimized_long.py::test_mamba_128k_chunked_state_carry: 4 x 32K chunked prefill with the optimized transposed group-width fp32 SSM state carried on device; synthetic weights measure PCC 0.9897 flat across all chunks (no drift; 0.98 synthetic diagnostic bar - the shipped BFP4 projection weights quantize random synthetic weights to ~0.99, see SYNTH_BAR in tests/test_optimized_decoder.py), while real-checkpoint mamba acceptance stays at the 0.995 bar (test_real_weights: prefill 0.99971, decode >= 0.99829). State size/semantics unchanged (doc/optimized_decoder/pytest_long.log, pytest_main.log)"
-    },
-    "moe": {
-      "context_state": "none (strictly per-token compute: router, experts, shared expert have no cross-token coupling)",
-      "prefill_tested_context": 32768,
-      "prefill_evidence": "tests/test_long_context.py::test_moe_long_32k (internal 256-token expert chunking bounds activation memory at any length)",
-      "optimized_note": "strictly per-token compute unchanged; expert weights BFP4 with intermediate width padded 1856->1920 and down output 2688->2816 (zero padding, outputs sliced back; no capability change)"
-    }
+  "capacity_math": "weights+states ~5.7 GiB/device (MoE experts BFP4 ~4.4 GiB dominate; embedding BF16 0.66 GiB replicated; LM head BFP4 ~44 MiB/device) + 1M-token paged KV 1.71 GiB/device (6 attn layers x 2 x 16384 blocks x 64 x 128 x 1.0625 B, 1 local KV head) = 7.0 GiB of 27.8 GiB per device -> advertised 1,048,576 context fits with ~3x headroom; capability_reduction none",
+  "advertised_context_evidence": "tests/test_full_model_long.py: full-1M construction + decode at positions 1048570..1048574 over the 16384-block page table (mechanical capacity/position proof; numerical 1M-decode accuracy is stage-03/04 per-layer evidence, PCC 0.99985 at position 1048575 over a fully populated per-device bfp8 cache); 33,001-token non-aligned prompt through the public generate() path (2x16384-chunk + 233 tail, deterministic across runs)",
+  "batch_contract": "batch-1 is the primary latency path (full pool per user); the KV pool is slot-partitioned for B>1 (per-user context = pool/B rounded to 512-token multiples). Tested: B=4 mixed-length slots and B=32 prefill+decode smoke (tests/test_full_model_batch.py). Hard physical bound at B=32 x 1M/user would need 32 x 16384 blocks x 104448 B = 54.8e9 B (51.0 GiB) of KV per device > the 22.41e9 B (20.9 GiB) free -> largest feasible uniform per-user context at B=32 ~= (22.41e9 free + 1.71e9 current pool) / 32 / 104448 B/block ~= 7,200 blocks ~= 460K tokens/user; batch-1 keeps the full advertised 1,048,576",
+  "prefill_chunk_note": "internal prefill chunk 16384 (512- and 64-aligned; public prompt lengths unaffected). 32768 chunks CB-clash against the 52-layer model's resident L1 (doc/full_model/work_log.md step 10) - an internal-chunking choice, not a context reduction",
+  "practical_limits": "Long-prompt prefill throughput: the eager MoE prefill issues T/32 sparse slice groups per layer per chunk (stage-04 moe_seq_chunk=32, selected at S=2048), making >100K-token prompts impractically slow (measured: 163,840 of 1,048,001 tokens in 3.9 h before the run was stopped; doc/full_model/prefill_1m_public_path.md). Correctness and capacity are unaffected; optimized-full-model stage owns retuning moe_seq_chunk for large T and/or tracing prefill chunks."
+ },
+ "multichip": {
+  "target_mesh": "QuietBox2 Blackhole: 2 x p300c = 4 chips, MeshShape(1,4) on the physical Ethernet ring, FABRIC_1D_RING, Ring CCLs",
+  "strategy": "1D TP=4, replicated residual, one all-reduce per layer (doc/multichip_decoder/mesh_plan.md)",
+  "per_device_kv_cache_bytes_per_layer_at_1M": 285212672,
+  "per_device_kv_cache_math": "1 local KV head (of 2, duplicated on device pairs) x 1048576 x 128 x 1.0625 B (bfp8_b) x 2 (K+V) = 0.27 GiB per layer per device; 6 attention layers = 1.6 GiB per device (was 3.2 GiB single-chip) -> capacity strictly improves",
+  "per_device_weight_bytes": "~1/4 of single-chip for all sharded projections/experts; replicated: router (2688x128 fp32), norms, small constants",
+  "per_device_mamba_state": "fp32 (B, 2 groups, 512, 128) SSM + conv tail width 1536 = 1/4 of single-chip; context-independent",
+  "reserved_trace_region": "64 MiB per device (open_multichip_mesh default), single-layer decode traces measured well below it",
+  "multichip_1M_evidence": "tests/test_multichip_long.py::test_attention_advertised_1m_decode_and_offset_chunk_bfp8_cache decodes at position 1048575 over a fully populated per-device 1M bfp8 paged cache and runs a non-aligned 511-token continuation chunk at chunk_start 1048064 on the 1x4 mesh (doc/multichip_decoder/pytest_long.log)",
+  "capability_reduction": "none (advertised context unchanged; per-device memory need shrinks under TP)"
+ },
+ "layer_kinds": {
+  "attention": {
+   "context_state": "paged KV cache (block_size 64, bfp8 in the optimized decoder; bf16 in the functional decoder)",
+   "kv_cache_bytes_per_layer_at_1M": 570425344,
+   "kv_cache_math": "1048576 tokens x 2 KV heads x 128 head_dim x 1.0625 B (bfp8_b) x 2 (K+V) = 0.53 GiB per layer; 6 attention layers = 3.2 GiB full-model (was 6.0 GiB at bf16) -> capacity improves, no hard physical limit at the advertised context",
+   "decode_tested_context": 1048576,
+   "decode_evidence": "tests/test_long_context.py::test_attention_advertised_1m_decode_and_offset_chunk decodes at position 1048575 (PCC 0.99997) over a fully populated 16384-block permuted paged cache with clustered KV (doc/functional_decoder/pytest_long_context.log)",
+   "decode_numerics_note": "flash-decode needs an explicit SDPA k_chunk_size (min(512, largest pow2 dividing page_table_cols*block_size)); the default small K chunks accumulate rescale error at long context (PCC 0.83 at 1M before the fix; investigation in work_log.md step 12)",
+   "prefill_one_shot_tested": 32768,
+   "prefill_contiguous_chunked_tested": 1048576,
+   "prefill_contiguous_evidence": "tests/test_long_context.py::test_attention_advertised_1m_contiguous_prefill runs the full advertised 1,048,576 tokens as 32 x 32K chunked-SDPA chunks with self-computed KV; exact sampled-row PCC at depths 0 / 229K / 492K / 754K / 1,015K = 0.9999985 / 0.9999987 / 0.9999932 / 0.9999833 / 0.9999716; 5m16s total incl. references (doc/functional_decoder/pytest_long_1m_contiguous.log)",
+   "prefill_chunk_at_advertised_offset": "continuation chunk (511 tokens, non-block-aligned) at 512-aligned chunk_start 1048064 attending the full 1M injected cache via chunked SDPA (PCC 0.9986); chunk starts must be 512-aligned for the accurate k_chunk (op requires chunk_start % k_chunk == 0)",
+   "prefill_note": "prefill is chunked (chunked_scaled_dot_product_attention against the paged cache) and was executed to the full advertised context; no reduction. Single-layer device time for the full 1M loop is ~4 min (O(S^2), ~9e15 FLOP at ~12 TFLOP/s measured).",
+   "optimized_decode_evidence": "tests/test_optimized_long.py::test_attention_advertised_1m_decode_and_offset_chunk_bfp8_cache decodes at position 1048575 over a fully populated 1M-block bfp8 paged cache (PCC 0.99986) and runs a non-aligned 511-token continuation chunk at chunk_start 1048064 (PCC 0.99841); one-shot 32K prefill PCC 0.99999 (doc/optimized_decoder/pytest_long.log)"
   },
-  "mode_switches": "none (no sliding window; all 6 attention layers are full causal NoPE attention)",
-  "cache_positions": "attention: int32 cur_pos tensor + per-user paged block tables (randomly permuted physical blocks in all tests); mamba: per-user state slots written by prefill (ttnn.fill_cache) and updated in-place by traced decode (ttnn.copy)",
-  "notes": [
-    "block_size 64; non-block-aligned logical lengths are padded internally and sliced back (tested at S in {32,128,129,333,1000} and a 511-token continuation chunk)",
-    "tested on branch agentic-research/hous/multigoal-claude (source build, Blackhole p300c 1x1 mesh); the stage checkpoint commit SHA is appended to doc/functional_decoder/work_log.md when the checkpoint commit is created after stage review",
-    "long-context logs: doc/functional_decoder/pytest_long_context.log (final consolidated run); investigation history in pytest_long_32k.log, pytest_long_128k.log, pytest_long_1m.log, pytest_long_1m_attention.log",
-    "optimized-decoder stage (doc/optimized_decoder/): KV cache dtype bf16 -> bfp8 halves attention cache bytes at the same advertised 1,048,576 context; all other capability items (block size, non-aligned lengths, chunked prefill, state semantics) unchanged and re-tested against the optimized implementation",
-    "multichip-decoder stage (doc/multichip_decoder/): TP=4 on the 1x4 QuietBox2 Blackhole ring; per-device KV cache halves again (local KV head) and weights/mamba-state shrink ~4x; advertised context unchanged; non-aligned logical lengths re-tested on the mesh (S in {129, 333} and the 511-token continuation chunk); k_chunk=512 SDPA pin and 512-aligned chunk starts unchanged"
-  ]
+  "mamba": {
+   "context_state": "constant-size recurrent state (fp32 64x128x64 SSM + conv tail) -> no context-length memory growth",
+   "prefill_tested_context": 1048576,
+   "prefill_evidence": "tests/test_long_context.py::test_mamba_advertised_1m_chunked runs the full advertised 1,048,576-token prefill as 32 x 32K chunks with device-side state carry, each chunk PCC-checked against a linear-memory fp32 reference (doc/functional_decoder/pytest_long_1m.log)",
+   "decode_note": "decode is position-independent (recurrent state); covered by decode tests after prefill at every tested length",
+   "optimized_evidence": "tests/test_optimized_long.py::test_mamba_128k_chunked_state_carry: 4 x 32K chunked prefill with the optimized transposed group-width fp32 SSM state carried on device; synthetic weights measure PCC 0.9897 flat across all chunks (no drift; 0.98 synthetic diagnostic bar - the shipped BFP4 projection weights quantize random synthetic weights to ~0.99, see SYNTH_BAR in tests/test_optimized_decoder.py), while real-checkpoint mamba acceptance stays at the 0.995 bar (test_real_weights: prefill 0.99971, decode >= 0.99829). State size/semantics unchanged (doc/optimized_decoder/pytest_long.log, pytest_main.log)"
+  },
+  "moe": {
+   "context_state": "none (strictly per-token compute: router, experts, shared expert have no cross-token coupling)",
+   "prefill_tested_context": 32768,
+   "prefill_evidence": "tests/test_long_context.py::test_moe_long_32k (internal 256-token expert chunking bounds activation memory at any length)",
+   "optimized_note": "strictly per-token compute unchanged; expert weights BFP4 with intermediate width padded 1856->1920 and down output 2688->2816 (zero padding, outputs sliced back; no capability change)"
+  }
+ },
+ "mode_switches": "none (no sliding window; all 6 attention layers are full causal NoPE attention)",
+ "cache_positions": "attention: int32 cur_pos tensor + per-user paged block tables (randomly permuted physical blocks in all tests); mamba: per-user state slots written by prefill (ttnn.fill_cache) and updated in-place by traced decode (ttnn.copy)",
+ "notes": [
+  "block_size 64; non-block-aligned logical lengths are padded internally and sliced back (tested at S in {32,128,129,333,1000} and a 511-token continuation chunk)",
+  "tested on branch agentic-research/hous/multigoal-claude (source build, Blackhole p300c 1x1 mesh); the stage checkpoint commit SHA is appended to doc/functional_decoder/work_log.md when the checkpoint commit is created after stage review",
+  "long-context logs: doc/functional_decoder/pytest_long_context.log (final consolidated run); investigation history in pytest_long_32k.log, pytest_long_128k.log, pytest_long_1m.log, pytest_long_1m_attention.log",
+  "optimized-decoder stage (doc/optimized_decoder/): KV cache dtype bf16 -> bfp8 halves attention cache bytes at the same advertised 1,048,576 context; all other capability items (block size, non-aligned lengths, chunked prefill, state semantics) unchanged and re-tested against the optimized implementation",
+  "multichip-decoder stage (doc/multichip_decoder/): TP=4 on the 1x4 QuietBox2 Blackhole ring; per-device KV cache halves again (local KV head) and weights/mamba-state shrink ~4x; advertised context unchanged; non-aligned logical lengths re-tested on the mesh (S in {129, 333} and the 511-token continuation chunk); k_chunk=512 SDPA pin and 512-aligned chunk starts unchanged"
+ ]
 }

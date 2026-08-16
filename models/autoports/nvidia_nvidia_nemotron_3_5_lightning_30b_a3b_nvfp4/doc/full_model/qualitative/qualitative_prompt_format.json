@@ -1,0 +1,13 @@
+{
+ "hf_model_id": "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4",
+ "reference_checkpoint": "/home/ttuser/nemo35lightning/hf_dequant_bf16 (bf16 dequant of the NVFP4 snapshot; DEQUANT_PROVENANCE.json)",
+ "tokenizer_class": "TokenizersBackend",
+ "chat_template_present": true,
+ "prompt_mode": "chat",
+ "rendering": "tokenizer.apply_chat_template(add_generation_prompt=True)",
+ "generation": {
+  "strategy": "greedy",
+  "max_new_tokens": 128
+ },
+ "prompt_source": "models/common/readiness_check/vllm_prompts.txt"
+}

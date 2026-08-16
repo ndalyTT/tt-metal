@@ -1,0 +1,61 @@
+{
+ "verdict": "pass",
+ "generator_code": "final delivered code (BFP4 LM head default, trace-recapture lifecycle, 16384 prefill chunk)",
+ "basis": "All prompts rendered with the checkpoint chat template (chat/instruct mode). TT greedy outputs are coherent English, correctly follow each instruction, and match the HF bf16-dequant control's characteristic 'thinking process' style on every prompt. No repetition loops, doubled tokens, wrong-language drift, prompt echo, or control-token leakage. TT diverges from HF in exact wording after a shared prefix (greedy under BFP4/BFP8 quantized weights), consistent with the teacher-forcing evidence (top1 95%, top5 100%).",
+ "per_prompt": [
+  {
+   "prompt_id": 0,
+   "prompt": "Write a haiku about machine learning.",
+   "hf_len": 128,
+   "tt_len": 128,
+   "prefix_token_agreement": 44,
+   "hf_head": "Here's a thinking process:\n\n1.  **Analyze the Request:**\n   - User wants a haiku",
+   "tt_head": "Here's a thinking process:\n\n1.  **Analyze the Request:**\n   - User wants a haiku"
+  },
+  {
+   "prompt_id": 1,
+   "prompt": "Explain the difference between supervised and unsupervised l",
+   "hf_len": 128,
+   "tt_len": 128,
+   "prefix_token_agreement": 12,
+   "hf_head": "Here's a thinking process:\n\n1.  **Analyze User Request:**\n   - **Topic:** Differ",
+   "tt_head": "Here's a thinking process:\n\n1.  **Analyze the User's Request:**\n   - **Topic:** "
+  },
+  {
+   "prompt_id": 2,
+   "prompt": "Complete this story: Once upon a time, in a faraway kingdom,",
+   "hf_len": 128,
+   "tt_len": 128,
+   "prefix_token_agreement": 12,
+   "hf_head": "Here's a thinking process:\n\n1.  **Analyze User Input:**\n   - User wants me to co",
+   "tt_head": "Here's a thinking process:\n\n1.  **Analyze the User's Request:**\n   - User wants "
+  },
+  {
+   "prompt_id": 3,
+   "prompt": "What are the three laws of thermodynamics?",
+   "hf_len": 128,
+   "tt_len": 128,
+   "prefix_token_agreement": 38,
+   "hf_head": "Here's a thinking process:\n\n1.  **Analyze User Input:** User asks \"What are the ",
+   "tt_head": "Here's a thinking process:\n\n1.  **Analyze User Input:** User asks \"What are the "
+  },
+  {
+   "prompt_id": 4,
+   "prompt": "Translate the following to French: \"Hello, how are you today",
+   "hf_len": 128,
+   "tt_len": 128,
+   "prefix_token_agreement": 22,
+   "hf_head": "Here's a thinking process:\n\n1.  **Analyze the Request:** The user wants to trans",
+   "tt_head": "Here's a thinking process:\n\n1.  **Analyze the Request:** The user wants to trans"
+  },
+  {
+   "prompt_id": 5,
+   "prompt": "Write a Python function to calculate the Fibonacci sequence.",
+   "hf_len": 128,
+   "tt_len": 128,
+   "prefix_token_agreement": 10,
+   "hf_head": "Here's a thinking process:\n\n1.  **Understand User Request**: The user wants a Py",
+   "tt_head": "Here's a thinking process:\n\n1.  **Analyze the User's Request:**\n   - **Goal:** W"
+  }
+ ]
+}

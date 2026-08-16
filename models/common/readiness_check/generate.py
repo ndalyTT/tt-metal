@@ -127,6 +127,12 @@ def _chat_or_plain_prompt_tokens(tokenizer, prompt_text: str, *, chat_template: 
             add_generation_prompt=True,
             tokenize=True,
         )
+        # transformers >= 5 returns a BatchEncoding dict here; older versions
+        # return the token-id list directly.
+        if hasattr(prompt_tokens, "keys") and "input_ids" in prompt_tokens:
+            prompt_tokens = prompt_tokens["input_ids"]
+            if prompt_tokens and isinstance(prompt_tokens[0], (list, tuple)):
+                prompt_tokens = prompt_tokens[0]
     else:
         prompt_tokens = tokenizer.encode(prompt_text, add_special_tokens=True)
 
