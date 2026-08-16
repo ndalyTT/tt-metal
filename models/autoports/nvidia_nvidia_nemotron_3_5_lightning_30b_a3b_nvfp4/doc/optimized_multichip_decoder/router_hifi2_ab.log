@@ -1,0 +1,12 @@
+== moe router_hifi2 real-weights ==
+[bench-mc] prefill S=333 pcc=0.9989702800922786 PASS
+[bench-mc] decode step=0 pcc=0.9989961881512267 PASS
+[bench-mc] decode step=1 pcc=0.99943909728329 PASS
+[bench-mc] warmed prefill S=2048: 86.0 ms (23822 tok/s/layer)
+[bench-mc] traced decode: 347 us/step over 32 replays
+== moe router_hifi2 synthetic ==
+[bench-mc] prefill S=333 pcc=0.9993992370168445 PASS
+[bench-mc] decode step=0 pcc=0.999539869864269 PASS
+[bench-mc] decode step=1 pcc=0.9995244443300888 PASS
+[bench-mc] warmed prefill S=2048: 89.5 ms (22886 tok/s/layer)
+[bench-mc] traced decode: 348 us/step over 32 replays

@@ -1,0 +1,31 @@
+== real-weights attention ==
+[bench-mc] prefill S=333 pcc=0.9999697340276417 PASS
+[bench-mc] decode step=0 pcc=0.9999888358890561 PASS
+[bench-mc] decode step=1 pcc=0.9999925753295141 PASS
+[bench-mc] warmed prefill S=2048: 1.0 ms (2075528 tok/s/layer)
+[bench-mc] traced decode: 106 us/step over 32 replays
+== real-weights mamba ==
+[bench-mc] prefill S=333 pcc=0.9997170379016375 PASS
+[bench-mc] decode step=0 pcc=0.9995142838859638 PASS
+[bench-mc] decode step=1 pcc=0.9998588460726859 PASS
+[bench-mc] warmed prefill S=2048: 8.3 ms (247205 tok/s/layer)
+[bench-mc] traced decode: 297 us/step over 32 replays
+== real-weights moe ==
+Traceback (most recent call last):
+AssertionError: device 2 output differs from device 0 by inf (contract: replicated)
+[bench-mc] prefill S=333 pcc=0.9991444543611648 PASS
+[bench-mc] decode step=0 pcc=0.9989961881512267 PASS
+[bench-mc] decode step=1 pcc=0.9994425575516919 PASS
+[bench-mc] warmed prefill S=2048: 85.9 ms (23830 tok/s/layer)
+[bench-mc] traced decode: 354 us/step over 32 replays
+== real moe router_fp32 (attribution) ==
+[bench-mc] prefill S=333 pcc=0.9991444543611648 PASS
+[bench-mc] decode step=0 pcc=0.9989961881512267 PASS
+[bench-mc] decode step=1 pcc=0.9994425575516919 PASS
+[bench-mc] warmed prefill S=2048: 85.9 ms (23834 tok/s/layer)
+[bench-mc] traced decode: 361 us/step over 32 replays
+[bench-mc] prefill S=333 pcc=0.9991444543611648 PASS
+[bench-mc] decode step=0 pcc=0.9989961881512267 PASS
+[bench-mc] decode step=1 pcc=0.9994425575516919 PASS
+[bench-mc] warmed prefill S=2048: 86.0 ms (23824 tok/s/layer)
+[bench-mc] traced decode: 348 us/step over 32 replays

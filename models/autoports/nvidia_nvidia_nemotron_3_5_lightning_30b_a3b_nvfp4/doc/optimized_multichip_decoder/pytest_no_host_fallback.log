@@ -1,0 +1,127 @@
+2026-08-16 04:46:52.498 | DEBUG    | ttnn:<module>:79 - Initial ttnn.CONFIG:
+Config{cache_path=/home/ttuser/.cache/ttnn,model_cache_path=/home/ttuser/.cache/ttnn/models,tmp_dir=/tmp/ttnn,enable_model_cache=false,enable_fast_runtime_mode=true,throw_exception_on_fallback=false,enable_logging=false,enable_graph_report=false,enable_graph_python_stack_traces=false,enable_detailed_buffer_report=false,enable_detailed_tensor_report=false,enable_comparison_mode=false,comparison_mode_should_raise_exception=false,comparison_mode_pcc=0.9999,root_report_path=generated/ttnn/reports,report_name=std::nullopt,std::nullopt}
+[1m============================= test session starts ==============================[0m
+platform linux -- Python 3.12.13, pytest-9.0.3, pluggy-1.6.0 -- /home/ttuser/nemo35lightning/tt-metal/python_env/bin/python
+cachedir: .pytest_cache
+benchmark: 5.2.3 (defaults: timer=time.perf_counter disable_gc=False min_rounds=5 min_time=0.000005 max_time=1.0 calibration_precision=10 warmup=False warmup_iterations=100000)
+rootdir: /home/ttuser/nemo35lightning/tt-metal
+configfile: pytest.ini
+plugins: cov-7.0.0, anyio-4.14.2, split-0.11.0, timeout-2.4.0, benchmark-5.2.3, dash-2.15.0, github-actions-annotate-failures-0.3.0
+timeout: 900.0s
+timeout method: signal
+timeout func_only: False
+[1mcollecting ... [0mcollected 3 items
+
+models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/test_multichip_no_host_fallback.py::test_no_host_fallback_multichip[mamba] 2026-08-16 04:46:53.173 | info     |          Device | Opening user mode device driver (tt_cluster.cpp:228)
+2026-08-16 04:46:53.173 | info     |             UMD | Cluster constructor started. (cluster.cpp:348)
+2026-08-16 04:46:53.173 | info     |             UMD | Creating TopologyDiscovery for architecture: blackhole (topology_discovery.cpp:91)
+2026-08-16 04:46:53.173 | info     |             UMD | Starting topology discovery. (topology_discovery.cpp:110)
+2026-08-16 04:46:53.176 | info     |             UMD | Established firmware bundle version: 19.11.0 (topology_discovery.cpp:569)
+2026-08-16 04:46:53.176 | info     |             UMD | Firmware bundle version 19.11.0 on the system is newer than the latest fully tested version 19.5.0 for blackhole architecture. Newest features may not be supported. (topology_discovery.cpp:601)
+2026-08-16 04:46:53.185 | info     |             UMD | Completed topology discovery. (topology_discovery.cpp:114)
+2026-08-16 04:46:53.263 | info     |             UMD | Opening local chip ids/PCIe ids: {0, 1, 2, 3}/[0, 1, 2, 3] and remote chip ids {} (cluster.cpp:168)
+2026-08-16 04:46:53.263 | info     |             UMD | IOMMU: enabled (cluster.cpp:142)
+2026-08-16 04:46:53.263 | info     |             UMD | KMD version: 2.9.0 (cluster.cpp:145)
+2026-08-16 04:46:53.263 | info     |             UMD | Cluster constructor completed. (cluster.cpp:520)
+2026-08-16 04:46:53.264 | info     |             UMD | Starting devices in cluster (cluster.cpp:1024)
+2026-08-16 04:46:53.485 | info     |             UMD | Starting devices in cluster completed. (cluster.cpp:1032)
+2026-08-16 04:46:54.476 | info     |     Distributed | Using auto discovery to generate mesh graph. (metal_env.cpp:367)
+2026-08-16 04:46:54.476 | info     |     Distributed | Constructing control plane using auto-discovery (no mesh graph descriptor). (metal_env.cpp:429)
+2026-08-16 04:46:54.476 | warning  |          Always | Unknown motherboard 'B850M-C' for chip_id=2 (bus_id=0x3) — falling back to bus_id as tray_id. Add this motherboard and its bus IDs to mobo_to_bus_ids in physical_system_discovery.cpp. (physical_system_discovery.cpp:89)
+2026-08-16 04:46:54.476 | warning  |          Always | Unknown motherboard 'B850M-C' for chip_id=3 (bus_id=0x4) — falling back to bus_id as tray_id. Add this motherboard and its bus IDs to mobo_to_bus_ids in physical_system_discovery.cpp. (physical_system_discovery.cpp:89)
+2026-08-16 04:46:54.476 | warning  |          Always | Unknown motherboard 'B850M-C' for chip_id=0 (bus_id=0x1) — falling back to bus_id as tray_id. Add this motherboard and its bus IDs to mobo_to_bus_ids in physical_system_discovery.cpp. (physical_system_discovery.cpp:89)
+2026-08-16 04:46:54.476 | warning  |          Always | Unknown motherboard 'B850M-C' for chip_id=1 (bus_id=0x2) — falling back to bus_id as tray_id. Add this motherboard and its bus IDs to mobo_to_bus_ids in physical_system_discovery.cpp. (physical_system_discovery.cpp:89)
+2026-08-16 04:46:54.476 | warning  |          Always | Unknown motherboard 'B850M-C' for chip_id=3 (bus_id=0x4) — falling back to bus_id as tray_id. Add this motherboard and its bus IDs to mobo_to_bus_ids in physical_system_discovery.cpp. (physical_system_discovery.cpp:89)
+2026-08-16 04:46:54.476 | warning  |          Always | Unknown motherboard 'B850M-C' for chip_id=2 (bus_id=0x3) — falling back to bus_id as tray_id. Add this motherboard and its bus IDs to mobo_to_bus_ids in physical_system_discovery.cpp. (physical_system_discovery.cpp:89)
+2026-08-16 04:46:54.476 | warning  |          Always | Unknown motherboard 'B850M-C' for chip_id=0 (bus_id=0x1) — falling back to bus_id as tray_id. Add this motherboard and its bus IDs to mobo_to_bus_ids in physical_system_discovery.cpp. (physical_system_discovery.cpp:89)
+2026-08-16 04:46:54.476 | warning  |          Always | Unknown motherboard 'B850M-C' for chip_id=1 (bus_id=0x2) — falling back to bus_id as tray_id. Add this motherboard and its bus IDs to mobo_to_bus_ids in physical_system_discovery.cpp. (physical_system_discovery.cpp:89)
+2026-08-16 04:46:54.477 | info     |          Fabric | Logical multi-mesh adjacency: intermesh degree histogram {0:1}; intra-mesh degree histograms mesh0 {2:4} (topology_mapper_utils.cpp:2342)
+2026-08-16 04:46:54.477 | info     |          Fabric | Physical multi-mesh adjacency: intermesh degree histogram {0:1}; intra-mesh degree histograms mesh0 {2:4} (topology_mapper_utils.cpp:2350)
+2026-08-16 04:46:54.477 | DEBUG    | ttnn.device:__init__:152 - Using default dispatch core type for this system: DispatchCoreType.WORKER
+2026-08-16 04:46:54.477 | DEBUG    | ttnn.device:__init__:154 - Using default dispatch core axis for this system: DispatchCoreAxis.COL
+2026-08-16 04:46:54.483 | info     |    BuildKernels | Using pre-compiled firmware from: /home/ttuser/nemo35lightning/tt-metal/tt_metal/pre-compiled/13793420398762238087/ (build_env_manager.cpp:347)
+2026-08-16 04:46:54.483 | info     |    BuildKernels | Using pre-compiled firmware from: /home/ttuser/nemo35lightning/tt-metal/tt_metal/pre-compiled/13793420398762238087/ (build_env_manager.cpp:347)
+2026-08-16 04:46:54.483 | info     |    BuildKernels | Using pre-compiled firmware from: /home/ttuser/nemo35lightning/tt-metal/tt_metal/pre-compiled/13793420398762238087/ (build_env_manager.cpp:347)
+2026-08-16 04:46:54.483 | info     |    BuildKernels | Using pre-compiled firmware from: /home/ttuser/nemo35lightning/tt-metal/tt_metal/pre-compiled/13793420398762238087/ (build_env_manager.cpp:347)
+2026-08-16 04:46:54.516 | warning  |           Metal | Unable to set process priority to 0, error code: -1 (thread_pool.cpp:106)
+2026-08-16 04:46:54.516 | warning  |           Metal | Unable to set process priority to 0, error code: -1 (thread_pool.cpp:106)
+2026-08-16 04:46:54.517 | warning  |           Metal | Unable to set process priority to 0, error code: -1 (thread_pool.cpp:106)
+2026-08-16 04:46:54.517 | warning  |           Metal | Unable to set process priority to 0, error code: -1 (thread_pool.cpp:106)
+2026-08-16 04:46:54.518 | warning  |           Metal | Unable to set process priority to 0, error code: -1 (thread_pool.cpp:106)
+2026-08-16 04:46:54.518 | warning  |           Metal | Unable to set process priority to 0, error code: -1 (thread_pool.cpp:106)
+2026-08-16 04:46:54.519 | warning  |           Metal | Unable to set process priority to 0, error code: -1 (thread_pool.cpp:106)
+2026-08-16 04:46:54.519 | warning  |           Metal | Unable to set process priority to 0, error code: -1 (thread_pool.cpp:106)
+2026-08-16 04:46:54.520 | info     |           Metal | Initializing Fabric (fabric_firmware_initializer.cpp:288)
+2026-08-16 04:46:54.561 | info     |           Metal | Fabric initialized on Device 0 (device.cpp:429)
+2026-08-16 04:46:54.561 | info     |           Metal | Fabric initialized on Device 1 (device.cpp:429)
+2026-08-16 04:46:54.562 | info     |           Metal | Fabric initialized on Device 2 (device.cpp:429)
+2026-08-16 04:46:54.563 | info     |           Metal | Fabric initialized on Device 3 (device.cpp:429)
+2026-08-16 04:46:54.563 | info     |           Metal | Fabric initialized on 4 devices (fabric_firmware_initializer.cpp:435)
+2026-08-16 04:46:54.563 | info     |           Metal | Fabric Initialized with config FabricConfig::FABRIC_1D_RING (fabric_firmware_initializer.cpp:305)
+2026-08-16 04:46:54.609 | info     |           Metal | ShmResourceTracker: removed orphaned shm '/tt_device_154095682456576_memory' (shm_resource_tracker.cpp:282)
+2026-08-16 04:46:54.609 | info     |           Metal | ShmResourceTracker: removed orphaned shm '/tt_device_154095682456577_memory' (shm_resource_tracker.cpp:282)
+2026-08-16 04:46:54.609 | info     |           Metal | ShmResourceTracker: removed orphaned shm '/tt_device_154095682323840_memory' (shm_resource_tracker.cpp:282)
+2026-08-16 04:46:54.609 | info     |           Metal | ShmResourceTracker: removed orphaned shm '/tt_device_154095682323841_memory' (shm_resource_tracker.cpp:282)
+2026-08-16 04:46:55.189 | info     |           Metal | [Real-time profiler] Device 3 sync complete: 100 samples, frequency=1.349979 GHz, device_time_at_sync=3249717673750 cycles (realtime_profiler_manager.cpp:1127)
+2026-08-16 04:46:55.189 | info     |           Metal | [Real-time profiler] Device 2 sync complete: 100 samples, frequency=1.349979 GHz, device_time_at_sync=3245600682371 cycles (realtime_profiler_manager.cpp:1127)
+2026-08-16 04:46:55.190 | info     |           Metal | [Real-time profiler] Device 0 sync complete: 100 samples, frequency=1.349987 GHz, device_time_at_sync=3242635559216 cycles (realtime_profiler_manager.cpp:1127)
+2026-08-16 04:46:55.190 | info     |           Metal | [Real-time profiler] Device 1 sync complete: 100 samples, frequency=1.349984 GHz, device_time_at_sync=3246032222460 cycles (realtime_profiler_manager.cpp:1127)
+2026-08-16 04:46:57.031 | warning  |              Op | Mismatch between computed MemoryConfig(memory_layout=TensorMemoryLayout::WIDTH_SHARDED,buffer_type=BufferType::L1,shard_spec=ShardSpec{grid=[{"start":{"x":0,"y":0},"end":{"x":10,"y":1}, {"start":{"x":0,"y":2},"end":{"x":4,"y":2}], shape=[32, 96], orientation=ShardOrientation::ROW_MAJOR},nd_shard_spec={"shard_shape":[32, 96],"grid":[{"start":{"x":0,"y":0},"end":{"x":10,"y":1}}, {"start":{"x":0,"y":2},"end":{"x":4,"y":2}}],"orientation":"ShardOrientation::ROW_MAJOR","shard_distribution_strategy":"ShardDistributionStrategy::ROUND_ROBIN_1D"},created_with_nd_shard_spec=0) and provided MemoryConfig(memory_layout=TensorMemoryLayout::WIDTH_SHARDED,buffer_type=BufferType::L1,shard_spec=ShardSpec{grid=[{"start":{"x":0,"y":0},"end":{"x":3,"y":6}], shape=[32, 96], orientation=ShardOrientation::ROW_MAJOR},nd_shard_spec=std::nullopt,created_with_nd_shard_spec=0) mem config. Using computed config. (matmul_device_operation.cpp:828)
+2026-08-16 04:46:57.060 | warning  |              Op | Mismatch between computed MemoryConfig(memory_layout=TensorMemoryLayout::WIDTH_SHARDED,buffer_type=BufferType::L1,shard_spec=ShardSpec{grid=[{"start":{"x":0,"y":0},"end":{"x":10,"y":0}, {"start":{"x":0,"y":1},"end":{"x":2,"y":1}], shape=[32, 192], orientation=ShardOrientation::ROW_MAJOR},nd_shard_spec={"shard_shape":[32, 192],"grid":[{"start":{"x":0,"y":0},"end":{"x":10,"y":0}}, {"start":{"x":0,"y":1},"end":{"x":2,"y":1}}],"orientation":"ShardOrientation::ROW_MAJOR","shard_distribution_strategy":"ShardDistributionStrategy::ROUND_ROBIN_1D"},created_with_nd_shard_spec=0) and provided MemoryConfig(memory_layout=TensorMemoryLayout::WIDTH_SHARDED,buffer_type=BufferType::L1,shard_spec=ShardSpec{grid=[{"start":{"x":0,"y":0},"end":{"x":1,"y":7}], shape=[32, 192], orientation=ShardOrientation::ROW_MAJOR},nd_shard_spec=std::nullopt,created_with_nd_shard_spec=0) mem config. Using computed config. (matmul_device_operation.cpp:828)
+[32mPASSED[0m
+models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/test_multichip_no_host_fallback.py::test_no_host_fallback_multichip[attention] [32mPASSED[0m
+models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/test_multichip_no_host_fallback.py::test_no_host_fallback_multichip[moe] [32mPASSED[0m
+
+==================================== PASSES ====================================
+- generated xml file: /home/ttuser/nemo35lightning/tt-metal/generated/test_reports/most_recent_tests.xml -
+============================== slowest durations ===============================
+19.77s call     models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/test_multichip_no_host_fallback.py::test_no_host_fallback_multichip[moe]
+2.21s setup    models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/test_multichip_no_host_fallback.py::test_no_host_fallback_multichip[mamba]
+1.70s call     models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/test_multichip_no_host_fallback.py::test_no_host_fallback_multichip[mamba]
+0.59s call     models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/test_multichip_no_host_fallback.py::test_no_host_fallback_multichip[attention]
+0.20s setup    models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/test_multichip_no_host_fallback.py::test_no_host_fallback_multichip[attention]
+0.20s setup    models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/test_multichip_no_host_fallback.py::test_no_host_fallback_multichip[moe]
+0.13s teardown models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/test_multichip_no_host_fallback.py::test_no_host_fallback_multichip[moe]
+0.00s teardown models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/test_multichip_no_host_fallback.py::test_no_host_fallback_multichip[mamba]
+0.00s teardown models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/test_multichip_no_host_fallback.py::test_no_host_fallback_multichip[attention]
+[36m[1m=========================== short test summary info ============================[0m
+[32mPASSED[0m models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/test_multichip_no_host_fallback.py::[1mtest_no_host_fallback_multichip[mamba][0m
+[32mPASSED[0m models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/test_multichip_no_host_fallback.py::[1mtest_no_host_fallback_multichip[attention][0m
+[32mPASSED[0m models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/test_multichip_no_host_fallback.py::[1mtest_no_host_fallback_multichip[moe][0m
+[32m============================== [32m[1m3 passed[0m[32m in 24.82s[0m[32m ==============================[0m
+nanobind: leaked 3 instances!
+ - leaked instance 0x77cc47a38e88 of type "ttnn._ttnn.tensor.MemoryConfig"
+ - leaked instance 0x77cc47f653f8 of type "ttnn._ttnn.device.DispatchCoreConfig"
+ - leaked instance 0x77cc47e55158 of type "ttnn._ttnn.tensor.CoreRangeSet"
+nanobind: leaked 35 types!
+ - leaked type "DispatchCoreAxis"
+ - leaked type "ttnn._ttnn.device.SubDeviceManagerId"
+ - leaked type "MathFidelity"
+ - leaked type "ttnn._ttnn.operations.matmul.MatmulMultiCoreReuseMultiCast1DProgramConfig"
+ - leaked type "ttnn._ttnn.operations.matmul.MatmulInputs"
+ - leaked type "ttnn._ttnn.operations.matmul.MatmulMultiCoreReuseMultiCastBatchedDRAMShardedProgramConfig"
+ - leaked type "BufferType"
+ - leaked type "UnaryOpType"
+ - leaked type "Layout"
+ - leaked type "ttnn._ttnn.operations.matmul.MatmulMultiCoreReuseOptimizedProgramFactory"
+ - ... skipped remainder
+nanobind: leaked 305 functions!
+ - leaked function "reset_sub_device_stall_group"
+ - leaked function ""
+ - leaked function "__ne__"
+ - leaked function ""
+ - leaked function ""
+ - leaked function ""
+ - leaked function ""
+ - leaked function "IsProgramRealtimeProfilerActive"
+ - leaked function "get_tile"
+ - leaked function "buffer_num_pages"
+ - ... skipped remainder
+nanobind: this is likely caused by a reference counting issue in the binding code.
+See https://nanobind.readthedocs.io/en/latest/refleaks.html2026-08-16 04:47:19.652 | info     |    BuildKernels | JIT cache stats: 765/765 hits (100.0%) [765 cached, 354 build-once dedup, 0 merged artifacts, 0 merged genfiles] (build_cache_telemetry.cpp:207)
+2026-08-16 04:47:19.652 | info     |    BuildKernels | JIT telemetry: 3 registered TelemetryTokens (build_cache_telemetry.cpp:230)
+2026-08-16 04:47:19.667 | info     |          Device | Closing user mode device drivers (tt_cluster.cpp:512)
+2026-08-16 04:47:19.667 | info     |             UMD | Closing devices in cluster (cluster.cpp:1037)
+2026-08-16 04:47:20.218 | info     |             UMD | Closing devices in cluster completed. (cluster.cpp:1046)
+2026-08-16 04:47:20.218 | info     |             UMD | Cluster destructor started. (cluster.cpp:754)
+2026-08-16 04:47:20.218 | info     |             UMD | Cluster destructor completed. (cluster.cpp:757)

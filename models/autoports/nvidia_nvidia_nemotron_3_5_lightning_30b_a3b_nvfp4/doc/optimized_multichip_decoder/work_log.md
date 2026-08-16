@@ -273,6 +273,27 @@ re-cited here as the family baseline; `ccl_microbench.log`/`ccl_decode_variants.
       cross-cited from stage-03; the combine-ibw vs up-sparse-ibw role
       distinction noted under the CCL table.
 
+17. **Stage review round 2: verdict `clean-pass`** (same independent
+    review flow, delta review of 2e224362a92..bc6761ffeb8). Both P2s
+    verified closed against the raw CSV/logs; cross-cites verified against
+    the stage-03 work log; no new inconsistencies. Reviewer hard-check
+    gap (evidence `.log` files gitignored, matching stages 01-03) fixed
+    beyond precedent: the bench/pytest/A-B evidence logs are force-added
+    to the checkpoint commits so the raw before/after and battery logs
+    survive a workspace wipe. Raw tracy ops CSVs and the raw 1.1 MB
+    watcher.log stay untracked (repo 500 KB pre-commit limit); their
+    compact derivatives (perf_report .txt/.csv, provenance, and the
+    pytest_watcher.log summary) are tracked.
+
+## Checkpoint commits (branch agentic-research/hous/multigoal-claude, local only, never pushed)
+
+- 2e224362a92 — optimized multichip decoder stage (implementation, tests,
+  docs, tracy, probes)
+- bc6761ffeb8 — stage review round-1 fixes (README gate-row correction,
+  router_hifi2 A/B + rejection, stage-03 blocker cross-cites)
+- (evidence-log force-add + clean-pass record + SHA line land in the final
+  follow-up commits, same pattern as stages 01-03)
+
 ## CCL row table (final path; OPT-009)
 
 | CCL row | when | payload dtype | in/out memcfg | axis/dim | topology | links | persistent out | persistent intermediate | row time | decision |

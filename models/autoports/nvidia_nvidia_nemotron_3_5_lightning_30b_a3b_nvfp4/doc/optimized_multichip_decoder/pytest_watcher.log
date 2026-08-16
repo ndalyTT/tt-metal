@@ -1,0 +1,284 @@
+2026-08-16 04:47:22.088 | DEBUG    | ttnn:<module>:79 - Initial ttnn.CONFIG:
+Config{cache_path=/home/ttuser/.cache/ttnn,model_cache_path=/home/ttuser/.cache/ttnn/models,tmp_dir=/tmp/ttnn,enable_model_cache=false,enable_fast_runtime_mode=true,throw_exception_on_fallback=false,enable_logging=false,enable_graph_report=false,enable_graph_python_stack_traces=false,enable_detailed_buffer_report=false,enable_detailed_tensor_report=false,enable_comparison_mode=false,comparison_mode_should_raise_exception=false,comparison_mode_pcc=0.9999,root_report_path=generated/ttnn/reports,report_name=std::nullopt,std::nullopt}
+[1m============================= test session starts ==============================[0m
+platform linux -- Python 3.12.13, pytest-9.0.3, pluggy-1.6.0 -- /home/ttuser/nemo35lightning/tt-metal/python_env/bin/python
+cachedir: .pytest_cache
+benchmark: 5.2.3 (defaults: timer=time.perf_counter disable_gc=False min_rounds=5 min_time=0.000005 max_time=1.0 calibration_precision=10 warmup=False warmup_iterations=100000)
+rootdir: /home/ttuser/nemo35lightning/tt-metal
+configfile: pytest.ini
+plugins: cov-7.0.0, anyio-4.14.2, split-0.11.0, timeout-2.4.0, benchmark-5.2.3, dash-2.15.0, github-actions-annotate-failures-0.3.0
+timeout: 1200.0s
+timeout method: signal
+timeout func_only: False
+[1mcollecting ... [0mcollected 43 items / 31 deselected / 12 selected
+
+models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/test_multichip_decoder.py::test_batch32_decode[mamba] 2026-08-16 04:47:23.387 | info     |          Device | Opening user mode device driver (tt_cluster.cpp:228)
+2026-08-16 04:47:23.387 | info     |             UMD | Cluster constructor started. (cluster.cpp:348)
+2026-08-16 04:47:23.387 | info     |             UMD | Creating TopologyDiscovery for architecture: blackhole (topology_discovery.cpp:91)
+2026-08-16 04:47:23.387 | info     |             UMD | Starting topology discovery. (topology_discovery.cpp:110)
+2026-08-16 04:47:23.391 | info     |             UMD | Established firmware bundle version: 19.11.0 (topology_discovery.cpp:569)
+2026-08-16 04:47:23.391 | info     |             UMD | Firmware bundle version 19.11.0 on the system is newer than the latest fully tested version 19.5.0 for blackhole architecture. Newest features may not be supported. (topology_discovery.cpp:601)
+2026-08-16 04:47:23.399 | info     |             UMD | Completed topology discovery. (topology_discovery.cpp:114)
+2026-08-16 04:47:23.477 | info     |             UMD | Opening local chip ids/PCIe ids: {0, 1, 2, 3}/[0, 1, 2, 3] and remote chip ids {} (cluster.cpp:168)
+2026-08-16 04:47:23.477 | info     |             UMD | IOMMU: enabled (cluster.cpp:142)
+2026-08-16 04:47:23.477 | info     |             UMD | KMD version: 2.9.0 (cluster.cpp:145)
+2026-08-16 04:47:23.477 | info     |             UMD | Cluster constructor completed. (cluster.cpp:520)
+2026-08-16 04:47:23.478 | info     |             UMD | Starting devices in cluster (cluster.cpp:1024)
+2026-08-16 04:47:23.688 | info     |             UMD | Starting devices in cluster completed. (cluster.cpp:1032)
+2026-08-16 04:47:24.680 | info     |     Distributed | Using auto discovery to generate mesh graph. (metal_env.cpp:367)
+2026-08-16 04:47:24.680 | info     |     Distributed | Constructing control plane using auto-discovery (no mesh graph descriptor). (metal_env.cpp:429)
+2026-08-16 04:47:24.680 | warning  |          Always | Unknown motherboard 'B850M-C' for chip_id=2 (bus_id=0x3) — falling back to bus_id as tray_id. Add this motherboard and its bus IDs to mobo_to_bus_ids in physical_system_discovery.cpp. (physical_system_discovery.cpp:89)
+2026-08-16 04:47:24.680 | warning  |          Always | Unknown motherboard 'B850M-C' for chip_id=3 (bus_id=0x4) — falling back to bus_id as tray_id. Add this motherboard and its bus IDs to mobo_to_bus_ids in physical_system_discovery.cpp. (physical_system_discovery.cpp:89)
+2026-08-16 04:47:24.680 | warning  |          Always | Unknown motherboard 'B850M-C' for chip_id=0 (bus_id=0x1) — falling back to bus_id as tray_id. Add this motherboard and its bus IDs to mobo_to_bus_ids in physical_system_discovery.cpp. (physical_system_discovery.cpp:89)
+2026-08-16 04:47:24.680 | warning  |          Always | Unknown motherboard 'B850M-C' for chip_id=1 (bus_id=0x2) — falling back to bus_id as tray_id. Add this motherboard and its bus IDs to mobo_to_bus_ids in physical_system_discovery.cpp. (physical_system_discovery.cpp:89)
+2026-08-16 04:47:24.680 | warning  |          Always | Unknown motherboard 'B850M-C' for chip_id=3 (bus_id=0x4) — falling back to bus_id as tray_id. Add this motherboard and its bus IDs to mobo_to_bus_ids in physical_system_discovery.cpp. (physical_system_discovery.cpp:89)
+2026-08-16 04:47:24.680 | warning  |          Always | Unknown motherboard 'B850M-C' for chip_id=2 (bus_id=0x3) — falling back to bus_id as tray_id. Add this motherboard and its bus IDs to mobo_to_bus_ids in physical_system_discovery.cpp. (physical_system_discovery.cpp:89)
+2026-08-16 04:47:24.680 | warning  |          Always | Unknown motherboard 'B850M-C' for chip_id=0 (bus_id=0x1) — falling back to bus_id as tray_id. Add this motherboard and its bus IDs to mobo_to_bus_ids in physical_system_discovery.cpp. (physical_system_discovery.cpp:89)
+2026-08-16 04:47:24.680 | warning  |          Always | Unknown motherboard 'B850M-C' for chip_id=1 (bus_id=0x2) — falling back to bus_id as tray_id. Add this motherboard and its bus IDs to mobo_to_bus_ids in physical_system_discovery.cpp. (physical_system_discovery.cpp:89)
+2026-08-16 04:47:24.681 | info     |          Fabric | Logical multi-mesh adjacency: intermesh degree histogram {0:1}; intra-mesh degree histograms mesh0 {2:4} (topology_mapper_utils.cpp:2342)
+2026-08-16 04:47:24.681 | info     |          Fabric | Physical multi-mesh adjacency: intermesh degree histogram {0:1}; intra-mesh degree histograms mesh0 {2:4} (topology_mapper_utils.cpp:2350)
+2026-08-16 04:47:24.681 | DEBUG    | ttnn.device:__init__:152 - Using default dispatch core type for this system: DispatchCoreType.WORKER
+2026-08-16 04:47:24.681 | DEBUG    | ttnn.device:__init__:154 - Using default dispatch core axis for this system: DispatchCoreAxis.COL
+2026-08-16 04:47:24.739 | info     |       LLRuntime | Watcher log file: /home/ttuser/nemo35lightning/tt-metal/generated/watcher/watcher.log (watcher_server.cpp:286)
+2026-08-16 04:47:24.739 | info     |       LLRuntime | Watcher attached device 0 (watcher_server.cpp:132)
+2026-08-16 04:47:24.739 | info     |       LLRuntime | Watcher attached device 1 (watcher_server.cpp:132)
+2026-08-16 04:47:24.739 | info     |       LLRuntime | Watcher attached device 2 (watcher_server.cpp:132)
+2026-08-16 04:47:24.739 | info     |       LLRuntime | Watcher attached device 3 (watcher_server.cpp:132)
+2026-08-16 04:47:24.739 | info     |       LLRuntime | Watcher server initialized, disabled features: ETH (watcher_server.cpp:547)
+2026-08-16 04:47:24.739 | info     |           Metal | Watcher checking device 0 (watcher_device_reader.cpp:393)
+2026-08-16 04:47:24.741 | warning  |           Metal | Unable to set process priority to 0, error code: -1 (thread_pool.cpp:106)
+2026-08-16 04:47:24.741 | warning  |           Metal | Unable to set process priority to 0, error code: -1 (thread_pool.cpp:106)
+2026-08-16 04:47:24.742 | warning  |           Metal | Unable to set process priority to 0, error code: -1 (thread_pool.cpp:106)
+2026-08-16 04:47:24.742 | warning  |           Metal | Unable to set process priority to 0, error code: -1 (thread_pool.cpp:106)
+2026-08-16 04:47:24.743 | warning  |           Metal | Unable to set process priority to 0, error code: -1 (thread_pool.cpp:106)
+2026-08-16 04:47:24.743 | warning  |           Metal | Unable to set process priority to 0, error code: -1 (thread_pool.cpp:106)
+2026-08-16 04:47:24.744 | warning  |           Metal | Unable to set process priority to 0, error code: -1 (thread_pool.cpp:106)
+2026-08-16 04:47:24.744 | warning  |           Metal | Unable to set process priority to 0, error code: -1 (thread_pool.cpp:106)
+2026-08-16 04:47:24.745 | info     |           Metal | Initializing Fabric (fabric_firmware_initializer.cpp:288)
+2026-08-16 04:47:24.745 | info     |           Metal | Watcher checking device 1 (watcher_device_reader.cpp:393)
+2026-08-16 04:47:24.754 | info     |           Metal | Watcher checking device 2 (watcher_device_reader.cpp:393)
+2026-08-16 04:47:24.760 | info     |           Metal | Watcher checking device 3 (watcher_device_reader.cpp:393)
+2026-08-16 04:47:24.774 | info     |           Metal | Fabric initialized on Device 0 (device.cpp:429)
+2026-08-16 04:47:24.780 | info     |           Metal | Fabric initialized on Device 1 (device.cpp:429)
+2026-08-16 04:47:24.781 | info     |           Metal | Fabric initialized on Device 2 (device.cpp:429)
+2026-08-16 04:47:24.782 | info     |           Metal | Fabric initialized on Device 3 (device.cpp:429)
+2026-08-16 04:47:24.782 | info     |           Metal | Fabric initialized on 4 devices (fabric_firmware_initializer.cpp:435)
+2026-08-16 04:47:24.782 | info     |           Metal | Fabric Initialized with config FabricConfig::FABRIC_1D_RING (fabric_firmware_initializer.cpp:305)
+2026-08-16 04:47:24.954 | info     |           Metal | ShmResourceTracker: removed orphaned shm '/tt_device_154095682456576_memory' (shm_resource_tracker.cpp:282)
+2026-08-16 04:47:24.954 | info     |           Metal | ShmResourceTracker: removed orphaned shm '/tt_device_154095682456577_memory' (shm_resource_tracker.cpp:282)
+2026-08-16 04:47:24.954 | info     |           Metal | ShmResourceTracker: removed orphaned shm '/tt_device_154095682323840_memory' (shm_resource_tracker.cpp:282)
+2026-08-16 04:47:24.954 | info     |           Metal | ShmResourceTracker: removed orphaned shm '/tt_device_154095682323841_memory' (shm_resource_tracker.cpp:282)
+2026-08-16 04:47:25.534 | info     |           Metal | [Real-time profiler] Device 1 sync complete: 100 samples, frequency=1.349983 GHz, device_time_at_sync=3282415521960 cycles (realtime_profiler_manager.cpp:1127)
+2026-08-16 04:47:25.534 | info     |           Metal | [Real-time profiler] Device 3 sync complete: 100 samples, frequency=1.349980 GHz, device_time_at_sync=3286205655337 cycles (realtime_profiler_manager.cpp:1127)
+2026-08-16 04:47:25.535 | info     |           Metal | [Real-time profiler] Device 0 sync complete: 100 samples, frequency=1.349979 GHz, device_time_at_sync=3278944176906 cycles (realtime_profiler_manager.cpp:1127)
+2026-08-16 04:47:25.535 | info     |           Metal | [Real-time profiler] Device 2 sync complete: 100 samples, frequency=1.349992 GHz, device_time_at_sync=3281973922103 cycles (realtime_profiler_manager.cpp:1127)
+2026-08-16 04:47:33.263 | warning  |              Op | Mismatch between computed MemoryConfig(memory_layout=TensorMemoryLayout::WIDTH_SHARDED,buffer_type=BufferType::L1,shard_spec=ShardSpec{grid=[{"start":{"x":0,"y":0},"end":{"x":10,"y":1}, {"start":{"x":0,"y":2},"end":{"x":4,"y":2}], shape=[32, 96], orientation=ShardOrientation::ROW_MAJOR},nd_shard_spec={"shard_shape":[32, 96],"grid":[{"start":{"x":0,"y":0},"end":{"x":10,"y":1}}, {"start":{"x":0,"y":2},"end":{"x":4,"y":2}}],"orientation":"ShardOrientation::ROW_MAJOR","shard_distribution_strategy":"ShardDistributionStrategy::ROUND_ROBIN_1D"},created_with_nd_shard_spec=0) and provided MemoryConfig(memory_layout=TensorMemoryLayout::WIDTH_SHARDED,buffer_type=BufferType::L1,shard_spec=ShardSpec{grid=[{"start":{"x":0,"y":0},"end":{"x":3,"y":6}], shape=[32, 96], orientation=ShardOrientation::ROW_MAJOR},nd_shard_spec=std::nullopt,created_with_nd_shard_spec=0) mem config. Using computed config. (matmul_device_operation.cpp:828)
+2026-08-16 04:47:33.298 | warning  |              Op | Mismatch between computed MemoryConfig(memory_layout=TensorMemoryLayout::WIDTH_SHARDED,buffer_type=BufferType::L1,shard_spec=ShardSpec{grid=[{"start":{"x":0,"y":0},"end":{"x":10,"y":0}, {"start":{"x":0,"y":1},"end":{"x":2,"y":1}], shape=[32, 192], orientation=ShardOrientation::ROW_MAJOR},nd_shard_spec={"shard_shape":[32, 192],"grid":[{"start":{"x":0,"y":0},"end":{"x":10,"y":0}}, {"start":{"x":0,"y":1},"end":{"x":2,"y":1}}],"orientation":"ShardOrientation::ROW_MAJOR","shard_distribution_strategy":"ShardDistributionStrategy::ROUND_ROBIN_1D"},created_with_nd_shard_spec=0) and provided MemoryConfig(memory_layout=TensorMemoryLayout::WIDTH_SHARDED,buffer_type=BufferType::L1,shard_spec=ShardSpec{grid=[{"start":{"x":0,"y":0},"end":{"x":1,"y":7}], shape=[32, 192], orientation=ShardOrientation::ROW_MAJOR},nd_shard_spec=std::nullopt,created_with_nd_shard_spec=0) mem config. Using computed config. (matmul_device_operation.cpp:828)
+2026-08-16 04:47:33.540 | warning  |              Op | Mismatch between computed MemoryConfig(memory_layout=TensorMemoryLayout::WIDTH_SHARDED,buffer_type=BufferType::L1,shard_spec=ShardSpec{grid=[{"start":{"x":0,"y":0},"end":{"x":10,"y":1}, {"start":{"x":0,"y":2},"end":{"x":4,"y":2}], shape=[32, 96], orientation=ShardOrientation::ROW_MAJOR},nd_shard_spec={"shard_shape":[32, 96],"grid":[{"start":{"x":0,"y":0},"end":{"x":10,"y":1}}, {"start":{"x":0,"y":2},"end":{"x":4,"y":2}}],"orientation":"ShardOrientation::ROW_MAJOR","shard_distribution_strategy":"ShardDistributionStrategy::ROUND_ROBIN_1D"},created_with_nd_shard_spec=0) and provided MemoryConfig(memory_layout=TensorMemoryLayout::WIDTH_SHARDED,buffer_type=BufferType::L1,shard_spec=ShardSpec{grid=[{"start":{"x":0,"y":0},"end":{"x":3,"y":6}], shape=[32, 96], orientation=ShardOrientation::ROW_MAJOR},nd_shard_spec=std::nullopt,created_with_nd_shard_spec=0) mem config. Using computed config. (matmul_device_operation.cpp:828)
+2026-08-16 04:47:33.542 | warning  |              Op | Mismatch between computed MemoryConfig(memory_layout=TensorMemoryLayout::WIDTH_SHARDED,buffer_type=BufferType::L1,shard_spec=ShardSpec{grid=[{"start":{"x":0,"y":0},"end":{"x":10,"y":0}, {"start":{"x":0,"y":1},"end":{"x":2,"y":1}], shape=[32, 192], orientation=ShardOrientation::ROW_MAJOR},nd_shard_spec={"shard_shape":[32, 192],"grid":[{"start":{"x":0,"y":0},"end":{"x":10,"y":0}}, {"start":{"x":0,"y":1},"end":{"x":2,"y":1}}],"orientation":"ShardOrientation::ROW_MAJOR","shard_distribution_strategy":"ShardDistributionStrategy::ROUND_ROBIN_1D"},created_with_nd_shard_spec=0) and provided MemoryConfig(memory_layout=TensorMemoryLayout::WIDTH_SHARDED,buffer_type=BufferType::L1,shard_spec=ShardSpec{grid=[{"start":{"x":0,"y":0},"end":{"x":1,"y":7}], shape=[32, 192], orientation=ShardOrientation::ROW_MAJOR},nd_shard_spec=std::nullopt,created_with_nd_shard_spec=0) mem config. Using computed config. (matmul_device_operation.cpp:828)
+[mamba batch32 step=0] pcc=0.9897393274759062
+[mamba batch32 step=1] pcc=0.9898214714857341
+[32mPASSED[0m
+models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/test_multichip_decoder.py::test_batch32_decode[attention] 2026-08-16 04:47:34.860 | info     |           Metal | Watcher checking device 0 (watcher_device_reader.cpp:393)
+2026-08-16 04:47:34.866 | info     |           Metal | Watcher checking device 1 (watcher_device_reader.cpp:393)
+2026-08-16 04:47:34.871 | info     |           Metal | Watcher checking device 2 (watcher_device_reader.cpp:393)
+2026-08-16 04:47:34.877 | info     |           Metal | Watcher checking device 3 (watcher_device_reader.cpp:393)
+[attention batch32 step=0] pcc=0.9999764164997288
+[attention batch32 step=1] pcc=0.9999768273428844
+[32mPASSED[0m
+models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/test_multichip_decoder.py::test_batch32_decode[moe] 2026-08-16 04:47:44.889 | info     |           Metal | Watcher checking device 0 (watcher_device_reader.cpp:393)
+2026-08-16 04:47:44.894 | info     |           Metal | Watcher checking device 1 (watcher_device_reader.cpp:393)
+2026-08-16 04:47:44.900 | info     |           Metal | Watcher checking device 2 (watcher_device_reader.cpp:393)
+2026-08-16 04:47:44.905 | info     |           Metal | Watcher checking device 3 (watcher_device_reader.cpp:393)
+2026-08-16 04:47:54.916 | info     |           Metal | Watcher checking device 0 (watcher_device_reader.cpp:393)
+2026-08-16 04:47:54.922 | info     |           Metal | Watcher checking device 1 (watcher_device_reader.cpp:393)
+2026-08-16 04:47:54.927 | info     |           Metal | Watcher checking device 2 (watcher_device_reader.cpp:393)
+2026-08-16 04:47:54.933 | info     |           Metal | Watcher checking device 3 (watcher_device_reader.cpp:393)
+[transformers] You tried to access the `ExpertsInterface` with a `config._experts_implementation` set to `None`. This is expected if you use an Expert Module as a standalone Module. If this is not the case, something went wrong with the dispatch of `config._experts_implementation`
+2026-08-16 04:48:04.944 | info     |           Metal | Watcher checking device 0 (watcher_device_reader.cpp:393)
+2026-08-16 04:48:04.949 | info     |           Metal | Watcher checking device 1 (watcher_device_reader.cpp:393)
+2026-08-16 04:48:04.955 | info     |           Metal | Watcher checking device 2 (watcher_device_reader.cpp:393)
+2026-08-16 04:48:04.960 | info     |           Metal | Watcher checking device 3 (watcher_device_reader.cpp:393)
+[moe batch32 step=0] pcc=0.9994898411411082
+[moe batch32 step=1] pcc=0.9995074578706572
+[32mPASSED[0m
+models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/test_multichip_decoder.py::test_traced_decode[mamba] 2026-08-16 04:48:10.016 | warning  |              Op | Mismatch between computed MemoryConfig(memory_layout=TensorMemoryLayout::WIDTH_SHARDED,buffer_type=BufferType::L1,shard_spec=ShardSpec{grid=[{"start":{"x":0,"y":0},"end":{"x":10,"y":1}, {"start":{"x":0,"y":2},"end":{"x":4,"y":2}], shape=[32, 96], orientation=ShardOrientation::ROW_MAJOR},nd_shard_spec={"shard_shape":[32, 96],"grid":[{"start":{"x":0,"y":0},"end":{"x":10,"y":1}}, {"start":{"x":0,"y":2},"end":{"x":4,"y":2}}],"orientation":"ShardOrientation::ROW_MAJOR","shard_distribution_strategy":"ShardDistributionStrategy::ROUND_ROBIN_1D"},created_with_nd_shard_spec=0) and provided MemoryConfig(memory_layout=TensorMemoryLayout::WIDTH_SHARDED,buffer_type=BufferType::L1,shard_spec=ShardSpec{grid=[{"start":{"x":0,"y":0},"end":{"x":3,"y":6}], shape=[32, 96], orientation=ShardOrientation::ROW_MAJOR},nd_shard_spec=std::nullopt,created_with_nd_shard_spec=0) mem config. Using computed config. (matmul_device_operation.cpp:828)
+2026-08-16 04:48:10.036 | warning  |              Op | Mismatch between computed MemoryConfig(memory_layout=TensorMemoryLayout::WIDTH_SHARDED,buffer_type=BufferType::L1,shard_spec=ShardSpec{grid=[{"start":{"x":0,"y":0},"end":{"x":10,"y":0}, {"start":{"x":0,"y":1},"end":{"x":2,"y":1}], shape=[32, 192], orientation=ShardOrientation::ROW_MAJOR},nd_shard_spec={"shard_shape":[32, 192],"grid":[{"start":{"x":0,"y":0},"end":{"x":10,"y":0}}, {"start":{"x":0,"y":1},"end":{"x":2,"y":1}}],"orientation":"ShardOrientation::ROW_MAJOR","shard_distribution_strategy":"ShardDistributionStrategy::ROUND_ROBIN_1D"},created_with_nd_shard_spec=0) and provided MemoryConfig(memory_layout=TensorMemoryLayout::WIDTH_SHARDED,buffer_type=BufferType::L1,shard_spec=ShardSpec{grid=[{"start":{"x":0,"y":0},"end":{"x":1,"y":7}], shape=[32, 192], orientation=ShardOrientation::ROW_MAJOR},nd_shard_spec=std::nullopt,created_with_nd_shard_spec=0) mem config. Using computed config. (matmul_device_operation.cpp:828)
+2026-08-16 04:48:10.061 | warning  |              Op | Mismatch between computed MemoryConfig(memory_layout=TensorMemoryLayout::WIDTH_SHARDED,buffer_type=BufferType::L1,shard_spec=ShardSpec{grid=[{"start":{"x":0,"y":0},"end":{"x":10,"y":1}, {"start":{"x":0,"y":2},"end":{"x":4,"y":2}], shape=[32, 96], orientation=ShardOrientation::ROW_MAJOR},nd_shard_spec={"shard_shape":[32, 96],"grid":[{"start":{"x":0,"y":0},"end":{"x":10,"y":1}}, {"start":{"x":0,"y":2},"end":{"x":4,"y":2}}],"orientation":"ShardOrientation::ROW_MAJOR","shard_distribution_strategy":"ShardDistributionStrategy::ROUND_ROBIN_1D"},created_with_nd_shard_spec=0) and provided MemoryConfig(memory_layout=TensorMemoryLayout::WIDTH_SHARDED,buffer_type=BufferType::L1,shard_spec=ShardSpec{grid=[{"start":{"x":0,"y":0},"end":{"x":3,"y":6}], shape=[32, 96], orientation=ShardOrientation::ROW_MAJOR},nd_shard_spec=std::nullopt,created_with_nd_shard_spec=0) mem config. Using computed config. (matmul_device_operation.cpp:828)
+2026-08-16 04:48:10.065 | warning  |              Op | Mismatch between computed MemoryConfig(memory_layout=TensorMemoryLayout::WIDTH_SHARDED,buffer_type=BufferType::L1,shard_spec=ShardSpec{grid=[{"start":{"x":0,"y":0},"end":{"x":10,"y":0}, {"start":{"x":0,"y":1},"end":{"x":2,"y":1}], shape=[32, 192], orientation=ShardOrientation::ROW_MAJOR},nd_shard_spec={"shard_shape":[32, 192],"grid":[{"start":{"x":0,"y":0},"end":{"x":10,"y":0}}, {"start":{"x":0,"y":1},"end":{"x":2,"y":1}}],"orientation":"ShardOrientation::ROW_MAJOR","shard_distribution_strategy":"ShardDistributionStrategy::ROUND_ROBIN_1D"},created_with_nd_shard_spec=0) and provided MemoryConfig(memory_layout=TensorMemoryLayout::WIDTH_SHARDED,buffer_type=BufferType::L1,shard_spec=ShardSpec{grid=[{"start":{"x":0,"y":0},"end":{"x":1,"y":7}], shape=[32, 192], orientation=ShardOrientation::ROW_MAJOR},nd_shard_spec=std::nullopt,created_with_nd_shard_spec=0) mem config. Using computed config. (matmul_device_operation.cpp:828)
+[mamba traced step=1] pcc=0.9902739642715752
+[mamba traced step=2] pcc=0.9903527958174251
+[mamba traced step=3] pcc=0.9891475015071143
+[mamba traced step=4] pcc=0.9821919996915573
+[mamba traced step=5] pcc=0.990076954349048
+[mamba traced step=6] pcc=0.9901778488252148
+[mamba traced step=7] pcc=0.9914257014706748
+[32mPASSED[0m
+models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/test_multichip_decoder.py::test_traced_decode[attention] [attention traced step=1] pcc=0.9999874257689878
+[attention traced step=2] pcc=0.9999881364160811
+[attention traced step=3] pcc=0.9999884682733328
+[attention traced step=4] pcc=0.9999877561370375
+[attention traced step=5] pcc=0.9999883827965431
+[attention traced step=6] pcc=0.9999884981275263
+[attention traced step=7] pcc=0.9999872656591942
+[32mPASSED[0m
+models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/test_multichip_decoder.py::test_traced_decode[moe] 2026-08-16 04:48:14.971 | info     |           Metal | Watcher checking device 0 (watcher_device_reader.cpp:393)
+2026-08-16 04:48:14.978 | info     |           Metal | Watcher checking device 1 (watcher_device_reader.cpp:393)
+2026-08-16 04:48:14.983 | info     |           Metal | Watcher checking device 2 (watcher_device_reader.cpp:393)
+2026-08-16 04:48:14.989 | info     |           Metal | Watcher checking device 3 (watcher_device_reader.cpp:393)
+2026-08-16 04:48:25.000 | info     |           Metal | Watcher checking device 0 (watcher_device_reader.cpp:393)
+2026-08-16 04:48:25.006 | info     |           Metal | Watcher checking device 1 (watcher_device_reader.cpp:393)
+2026-08-16 04:48:25.012 | info     |           Metal | Watcher checking device 2 (watcher_device_reader.cpp:393)
+2026-08-16 04:48:25.017 | info     |           Metal | Watcher checking device 3 (watcher_device_reader.cpp:393)
+[moe traced step=1] pcc=0.9995342280278064
+[moe traced step=2] pcc=0.9995657306345265
+[moe traced step=3] pcc=0.9995433164848709
+[moe traced step=4] pcc=0.9994520546374367
+[moe traced step=5] pcc=0.9995564831221351
+[moe traced step=6] pcc=0.9980938216481648
+[moe traced step=7] pcc=0.9995297734388503
+[32mPASSED[0m
+models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/test_multichip_decoder.py::test_traced_stress[mamba] 2026-08-16 04:48:34.364 | warning  |              Op | Mismatch between computed MemoryConfig(memory_layout=TensorMemoryLayout::WIDTH_SHARDED,buffer_type=BufferType::L1,shard_spec=ShardSpec{grid=[{"start":{"x":0,"y":0},"end":{"x":10,"y":1}, {"start":{"x":0,"y":2},"end":{"x":4,"y":2}], shape=[32, 96], orientation=ShardOrientation::ROW_MAJOR},nd_shard_spec={"shard_shape":[32, 96],"grid":[{"start":{"x":0,"y":0},"end":{"x":10,"y":1}}, {"start":{"x":0,"y":2},"end":{"x":4,"y":2}}],"orientation":"ShardOrientation::ROW_MAJOR","shard_distribution_strategy":"ShardDistributionStrategy::ROUND_ROBIN_1D"},created_with_nd_shard_spec=0) and provided MemoryConfig(memory_layout=TensorMemoryLayout::WIDTH_SHARDED,buffer_type=BufferType::L1,shard_spec=ShardSpec{grid=[{"start":{"x":0,"y":0},"end":{"x":3,"y":6}], shape=[32, 96], orientation=ShardOrientation::ROW_MAJOR},nd_shard_spec=std::nullopt,created_with_nd_shard_spec=0) mem config. Using computed config. (matmul_device_operation.cpp:828)
+2026-08-16 04:48:34.365 | warning  |              Op | Mismatch between computed MemoryConfig(memory_layout=TensorMemoryLayout::WIDTH_SHARDED,buffer_type=BufferType::L1,shard_spec=ShardSpec{grid=[{"start":{"x":0,"y":0},"end":{"x":10,"y":0}, {"start":{"x":0,"y":1},"end":{"x":2,"y":1}], shape=[32, 192], orientation=ShardOrientation::ROW_MAJOR},nd_shard_spec={"shard_shape":[32, 192],"grid":[{"start":{"x":0,"y":0},"end":{"x":10,"y":0}}, {"start":{"x":0,"y":1},"end":{"x":2,"y":1}}],"orientation":"ShardOrientation::ROW_MAJOR","shard_distribution_strategy":"ShardDistributionStrategy::ROUND_ROBIN_1D"},created_with_nd_shard_spec=0) and provided MemoryConfig(memory_layout=TensorMemoryLayout::WIDTH_SHARDED,buffer_type=BufferType::L1,shard_spec=ShardSpec{grid=[{"start":{"x":0,"y":0},"end":{"x":1,"y":7}], shape=[32, 192], orientation=ShardOrientation::ROW_MAJOR},nd_shard_spec=std::nullopt,created_with_nd_shard_spec=0) mem config. Using computed config. (matmul_device_operation.cpp:828)
+2026-08-16 04:48:34.383 | warning  |              Op | Mismatch between computed MemoryConfig(memory_layout=TensorMemoryLayout::WIDTH_SHARDED,buffer_type=BufferType::L1,shard_spec=ShardSpec{grid=[{"start":{"x":0,"y":0},"end":{"x":10,"y":1}, {"start":{"x":0,"y":2},"end":{"x":4,"y":2}], shape=[32, 96], orientation=ShardOrientation::ROW_MAJOR},nd_shard_spec={"shard_shape":[32, 96],"grid":[{"start":{"x":0,"y":0},"end":{"x":10,"y":1}}, {"start":{"x":0,"y":2},"end":{"x":4,"y":2}}],"orientation":"ShardOrientation::ROW_MAJOR","shard_distribution_strategy":"ShardDistributionStrategy::ROUND_ROBIN_1D"},created_with_nd_shard_spec=0) and provided MemoryConfig(memory_layout=TensorMemoryLayout::WIDTH_SHARDED,buffer_type=BufferType::L1,shard_spec=ShardSpec{grid=[{"start":{"x":0,"y":0},"end":{"x":3,"y":6}], shape=[32, 96], orientation=ShardOrientation::ROW_MAJOR},nd_shard_spec=std::nullopt,created_with_nd_shard_spec=0) mem config. Using computed config. (matmul_device_operation.cpp:828)
+2026-08-16 04:48:34.385 | warning  |              Op | Mismatch between computed MemoryConfig(memory_layout=TensorMemoryLayout::WIDTH_SHARDED,buffer_type=BufferType::L1,shard_spec=ShardSpec{grid=[{"start":{"x":0,"y":0},"end":{"x":10,"y":0}, {"start":{"x":0,"y":1},"end":{"x":2,"y":1}], shape=[32, 192], orientation=ShardOrientation::ROW_MAJOR},nd_shard_spec={"shard_shape":[32, 192],"grid":[{"start":{"x":0,"y":0},"end":{"x":10,"y":0}}, {"start":{"x":0,"y":1},"end":{"x":2,"y":1}}],"orientation":"ShardOrientation::ROW_MAJOR","shard_distribution_strategy":"ShardDistributionStrategy::ROUND_ROBIN_1D"},created_with_nd_shard_spec=0) and provided MemoryConfig(memory_layout=TensorMemoryLayout::WIDTH_SHARDED,buffer_type=BufferType::L1,shard_spec=ShardSpec{grid=[{"start":{"x":0,"y":0},"end":{"x":1,"y":7}], shape=[32, 192], orientation=ShardOrientation::ROW_MAJOR},nd_shard_spec=std::nullopt,created_with_nd_shard_spec=0) mem config. Using computed config. (matmul_device_operation.cpp:828)
+2026-08-16 04:48:35.028 | info     |           Metal | Watcher checking device 0 (watcher_device_reader.cpp:393)
+2026-08-16 04:48:35.034 | info     |           Metal | Watcher checking device 1 (watcher_device_reader.cpp:393)
+2026-08-16 04:48:35.040 | info     |           Metal | Watcher checking device 2 (watcher_device_reader.cpp:393)
+2026-08-16 04:48:35.045 | info     |           Metal | Watcher checking device 3 (watcher_device_reader.cpp:393)
+[mamba stress final step 95] pcc=0.9904482331926375
+[32mPASSED[0m
+models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/test_multichip_decoder.py::test_traced_stress[attention] [attention stress final step 95] pcc=0.9999896449421551
+[32mPASSED[0m
+models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/test_multichip_decoder.py::test_traced_stress[moe] 2026-08-16 04:48:45.057 | info     |           Metal | Watcher checking device 0 (watcher_device_reader.cpp:393)
+2026-08-16 04:48:45.062 | info     |           Metal | Watcher checking device 1 (watcher_device_reader.cpp:393)
+2026-08-16 04:48:45.068 | info     |           Metal | Watcher checking device 2 (watcher_device_reader.cpp:393)
+2026-08-16 04:48:45.073 | info     |           Metal | Watcher checking device 3 (watcher_device_reader.cpp:393)
+2026-08-16 04:48:55.085 | info     |           Metal | Watcher checking device 0 (watcher_device_reader.cpp:393)
+2026-08-16 04:48:55.090 | info     |           Metal | Watcher checking device 1 (watcher_device_reader.cpp:393)
+2026-08-16 04:48:55.096 | info     |           Metal | Watcher checking device 2 (watcher_device_reader.cpp:393)
+2026-08-16 04:48:55.101 | info     |           Metal | Watcher checking device 3 (watcher_device_reader.cpp:393)
+[moe stress final step 95] pcc=0.9995228811267334
+[32mPASSED[0m
+models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/test_multichip_decoder.py::test_determinism[mamba] 2026-08-16 04:49:01.014 | warning  |              Op | Mismatch between computed MemoryConfig(memory_layout=TensorMemoryLayout::WIDTH_SHARDED,buffer_type=BufferType::L1,shard_spec=ShardSpec{grid=[{"start":{"x":0,"y":0},"end":{"x":10,"y":1}, {"start":{"x":0,"y":2},"end":{"x":4,"y":2}], shape=[32, 96], orientation=ShardOrientation::ROW_MAJOR},nd_shard_spec={"shard_shape":[32, 96],"grid":[{"start":{"x":0,"y":0},"end":{"x":10,"y":1}}, {"start":{"x":0,"y":2},"end":{"x":4,"y":2}}],"orientation":"ShardOrientation::ROW_MAJOR","shard_distribution_strategy":"ShardDistributionStrategy::ROUND_ROBIN_1D"},created_with_nd_shard_spec=0) and provided MemoryConfig(memory_layout=TensorMemoryLayout::WIDTH_SHARDED,buffer_type=BufferType::L1,shard_spec=ShardSpec{grid=[{"start":{"x":0,"y":0},"end":{"x":3,"y":6}], shape=[32, 96], orientation=ShardOrientation::ROW_MAJOR},nd_shard_spec=std::nullopt,created_with_nd_shard_spec=0) mem config. Using computed config. (matmul_device_operation.cpp:828)
+2026-08-16 04:49:01.016 | warning  |              Op | Mismatch between computed MemoryConfig(memory_layout=TensorMemoryLayout::WIDTH_SHARDED,buffer_type=BufferType::L1,shard_spec=ShardSpec{grid=[{"start":{"x":0,"y":0},"end":{"x":10,"y":0}, {"start":{"x":0,"y":1},"end":{"x":2,"y":1}], shape=[32, 192], orientation=ShardOrientation::ROW_MAJOR},nd_shard_spec={"shard_shape":[32, 192],"grid":[{"start":{"x":0,"y":0},"end":{"x":10,"y":0}}, {"start":{"x":0,"y":1},"end":{"x":2,"y":1}}],"orientation":"ShardOrientation::ROW_MAJOR","shard_distribution_strategy":"ShardDistributionStrategy::ROUND_ROBIN_1D"},created_with_nd_shard_spec=0) and provided MemoryConfig(memory_layout=TensorMemoryLayout::WIDTH_SHARDED,buffer_type=BufferType::L1,shard_spec=ShardSpec{grid=[{"start":{"x":0,"y":0},"end":{"x":1,"y":7}], shape=[32, 192], orientation=ShardOrientation::ROW_MAJOR},nd_shard_spec=std::nullopt,created_with_nd_shard_spec=0) mem config. Using computed config. (matmul_device_operation.cpp:828)
+2026-08-16 04:49:01.020 | warning  |              Op | Mismatch between computed MemoryConfig(memory_layout=TensorMemoryLayout::WIDTH_SHARDED,buffer_type=BufferType::L1,shard_spec=ShardSpec{grid=[{"start":{"x":0,"y":0},"end":{"x":10,"y":1}, {"start":{"x":0,"y":2},"end":{"x":4,"y":2}], shape=[32, 96], orientation=ShardOrientation::ROW_MAJOR},nd_shard_spec={"shard_shape":[32, 96],"grid":[{"start":{"x":0,"y":0},"end":{"x":10,"y":1}}, {"start":{"x":0,"y":2},"end":{"x":4,"y":2}}],"orientation":"ShardOrientation::ROW_MAJOR","shard_distribution_strategy":"ShardDistributionStrategy::ROUND_ROBIN_1D"},created_with_nd_shard_spec=0) and provided MemoryConfig(memory_layout=TensorMemoryLayout::WIDTH_SHARDED,buffer_type=BufferType::L1,shard_spec=ShardSpec{grid=[{"start":{"x":0,"y":0},"end":{"x":3,"y":6}], shape=[32, 96], orientation=ShardOrientation::ROW_MAJOR},nd_shard_spec=std::nullopt,created_with_nd_shard_spec=0) mem config. Using computed config. (matmul_device_operation.cpp:828)
+2026-08-16 04:49:01.021 | warning  |              Op | Mismatch between computed MemoryConfig(memory_layout=TensorMemoryLayout::WIDTH_SHARDED,buffer_type=BufferType::L1,shard_spec=ShardSpec{grid=[{"start":{"x":0,"y":0},"end":{"x":10,"y":0}, {"start":{"x":0,"y":1},"end":{"x":2,"y":1}], shape=[32, 192], orientation=ShardOrientation::ROW_MAJOR},nd_shard_spec={"shard_shape":[32, 192],"grid":[{"start":{"x":0,"y":0},"end":{"x":10,"y":0}}, {"start":{"x":0,"y":1},"end":{"x":2,"y":1}}],"orientation":"ShardOrientation::ROW_MAJOR","shard_distribution_strategy":"ShardDistributionStrategy::ROUND_ROBIN_1D"},created_with_nd_shard_spec=0) and provided MemoryConfig(memory_layout=TensorMemoryLayout::WIDTH_SHARDED,buffer_type=BufferType::L1,shard_spec=ShardSpec{grid=[{"start":{"x":0,"y":0},"end":{"x":1,"y":7}], shape=[32, 192], orientation=ShardOrientation::ROW_MAJOR},nd_shard_spec=std::nullopt,created_with_nd_shard_spec=0) mem config. Using computed config. (matmul_device_operation.cpp:828)
+2026-08-16 04:49:01.767 | warning  |              Op | Mismatch between computed MemoryConfig(memory_layout=TensorMemoryLayout::WIDTH_SHARDED,buffer_type=BufferType::L1,shard_spec=ShardSpec{grid=[{"start":{"x":0,"y":0},"end":{"x":10,"y":1}, {"start":{"x":0,"y":2},"end":{"x":4,"y":2}], shape=[32, 96], orientation=ShardOrientation::ROW_MAJOR},nd_shard_spec={"shard_shape":[32, 96],"grid":[{"start":{"x":0,"y":0},"end":{"x":10,"y":1}}, {"start":{"x":0,"y":2},"end":{"x":4,"y":2}}],"orientation":"ShardOrientation::ROW_MAJOR","shard_distribution_strategy":"ShardDistributionStrategy::ROUND_ROBIN_1D"},created_with_nd_shard_spec=0) and provided MemoryConfig(memory_layout=TensorMemoryLayout::WIDTH_SHARDED,buffer_type=BufferType::L1,shard_spec=ShardSpec{grid=[{"start":{"x":0,"y":0},"end":{"x":3,"y":6}], shape=[32, 96], orientation=ShardOrientation::ROW_MAJOR},nd_shard_spec=std::nullopt,created_with_nd_shard_spec=0) mem config. Using computed config. (matmul_device_operation.cpp:828)
+2026-08-16 04:49:01.769 | warning  |              Op | Mismatch between computed MemoryConfig(memory_layout=TensorMemoryLayout::WIDTH_SHARDED,buffer_type=BufferType::L1,shard_spec=ShardSpec{grid=[{"start":{"x":0,"y":0},"end":{"x":10,"y":0}, {"start":{"x":0,"y":1},"end":{"x":2,"y":1}], shape=[32, 192], orientation=ShardOrientation::ROW_MAJOR},nd_shard_spec={"shard_shape":[32, 192],"grid":[{"start":{"x":0,"y":0},"end":{"x":10,"y":0}}, {"start":{"x":0,"y":1},"end":{"x":2,"y":1}}],"orientation":"ShardOrientation::ROW_MAJOR","shard_distribution_strategy":"ShardDistributionStrategy::ROUND_ROBIN_1D"},created_with_nd_shard_spec=0) and provided MemoryConfig(memory_layout=TensorMemoryLayout::WIDTH_SHARDED,buffer_type=BufferType::L1,shard_spec=ShardSpec{grid=[{"start":{"x":0,"y":0},"end":{"x":1,"y":7}], shape=[32, 192], orientation=ShardOrientation::ROW_MAJOR},nd_shard_spec=std::nullopt,created_with_nd_shard_spec=0) mem config. Using computed config. (matmul_device_operation.cpp:828)
+2026-08-16 04:49:01.773 | warning  |              Op | Mismatch between computed MemoryConfig(memory_layout=TensorMemoryLayout::WIDTH_SHARDED,buffer_type=BufferType::L1,shard_spec=ShardSpec{grid=[{"start":{"x":0,"y":0},"end":{"x":10,"y":1}, {"start":{"x":0,"y":2},"end":{"x":4,"y":2}], shape=[32, 96], orientation=ShardOrientation::ROW_MAJOR},nd_shard_spec={"shard_shape":[32, 96],"grid":[{"start":{"x":0,"y":0},"end":{"x":10,"y":1}}, {"start":{"x":0,"y":2},"end":{"x":4,"y":2}}],"orientation":"ShardOrientation::ROW_MAJOR","shard_distribution_strategy":"ShardDistributionStrategy::ROUND_ROBIN_1D"},created_with_nd_shard_spec=0) and provided MemoryConfig(memory_layout=TensorMemoryLayout::WIDTH_SHARDED,buffer_type=BufferType::L1,shard_spec=ShardSpec{grid=[{"start":{"x":0,"y":0},"end":{"x":3,"y":6}], shape=[32, 96], orientation=ShardOrientation::ROW_MAJOR},nd_shard_spec=std::nullopt,created_with_nd_shard_spec=0) mem config. Using computed config. (matmul_device_operation.cpp:828)
+2026-08-16 04:49:01.774 | warning  |              Op | Mismatch between computed MemoryConfig(memory_layout=TensorMemoryLayout::WIDTH_SHARDED,buffer_type=BufferType::L1,shard_spec=ShardSpec{grid=[{"start":{"x":0,"y":0},"end":{"x":10,"y":0}, {"start":{"x":0,"y":1},"end":{"x":2,"y":1}], shape=[32, 192], orientation=ShardOrientation::ROW_MAJOR},nd_shard_spec={"shard_shape":[32, 192],"grid":[{"start":{"x":0,"y":0},"end":{"x":10,"y":0}}, {"start":{"x":0,"y":1},"end":{"x":2,"y":1}}],"orientation":"ShardOrientation::ROW_MAJOR","shard_distribution_strategy":"ShardDistributionStrategy::ROUND_ROBIN_1D"},created_with_nd_shard_spec=0) and provided MemoryConfig(memory_layout=TensorMemoryLayout::WIDTH_SHARDED,buffer_type=BufferType::L1,shard_spec=ShardSpec{grid=[{"start":{"x":0,"y":0},"end":{"x":1,"y":7}], shape=[32, 192], orientation=ShardOrientation::ROW_MAJOR},nd_shard_spec=std::nullopt,created_with_nd_shard_spec=0) mem config. Using computed config. (matmul_device_operation.cpp:828)
+[32mPASSED[0m
+models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/test_multichip_decoder.py::test_determinism[attention] [32mPASSED[0m
+models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/test_multichip_decoder.py::test_determinism[moe] 2026-08-16 04:49:05.113 | info     |           Metal | Watcher checking device 0 (watcher_device_reader.cpp:393)
+2026-08-16 04:49:05.118 | info     |           Metal | Watcher checking device 1 (watcher_device_reader.cpp:393)
+2026-08-16 04:49:05.124 | info     |           Metal | Watcher checking device 2 (watcher_device_reader.cpp:393)
+2026-08-16 04:49:05.130 | info     |           Metal | Watcher checking device 3 (watcher_device_reader.cpp:393)
+2026-08-16 04:49:15.142 | info     |           Metal | Watcher checking device 0 (watcher_device_reader.cpp:393)
+2026-08-16 04:49:15.147 | info     |           Metal | Watcher checking device 1 (watcher_device_reader.cpp:393)
+2026-08-16 04:49:15.153 | info     |           Metal | Watcher checking device 2 (watcher_device_reader.cpp:393)
+2026-08-16 04:49:15.158 | info     |           Metal | Watcher checking device 3 (watcher_device_reader.cpp:393)
+2026-08-16 04:49:25.169 | info     |           Metal | Watcher checking device 0 (watcher_device_reader.cpp:393)
+2026-08-16 04:49:25.175 | info     |           Metal | Watcher checking device 1 (watcher_device_reader.cpp:393)
+2026-08-16 04:49:25.180 | info     |           Metal | Watcher checking device 2 (watcher_device_reader.cpp:393)
+2026-08-16 04:49:25.186 | info     |           Metal | Watcher checking device 3 (watcher_device_reader.cpp:393)
+2026-08-16 04:49:35.197 | info     |           Metal | Watcher checking device 0 (watcher_device_reader.cpp:393)
+2026-08-16 04:49:35.203 | info     |           Metal | Watcher checking device 1 (watcher_device_reader.cpp:393)
+2026-08-16 04:49:35.208 | info     |           Metal | Watcher checking device 2 (watcher_device_reader.cpp:393)
+2026-08-16 04:49:35.213 | info     |           Metal | Watcher checking device 3 (watcher_device_reader.cpp:393)
+[32mPASSED[0m
+
+==================================== PASSES ====================================
+- generated xml file: /home/ttuser/nemo35lightning/tt-metal/generated/test_reports/most_recent_tests.xml -
+============================== slowest durations ===============================
+35.18s call     models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/test_multichip_decoder.py::test_determinism[moe]
+33.48s call     models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/test_multichip_decoder.py::test_batch32_decode[moe]
+22.68s call     models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/test_multichip_decoder.py::test_traced_stress[moe]
+21.71s call     models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/test_multichip_decoder.py::test_traced_decode[moe]
+7.78s call     models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/test_multichip_decoder.py::test_batch32_decode[mamba]
+2.41s call     models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/test_multichip_decoder.py::test_traced_stress[mamba]
+2.39s setup    models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/test_multichip_decoder.py::test_batch32_decode[mamba]
+1.72s call     models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/test_multichip_decoder.py::test_determinism[mamba]
+1.36s call     models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/test_multichip_decoder.py::test_traced_decode[mamba]
+1.18s call     models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/test_multichip_decoder.py::test_traced_stress[attention]
+1.16s call     models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/test_multichip_decoder.py::test_batch32_decode[attention]
+1.05s call     models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/test_multichip_decoder.py::test_determinism[attention]
+0.69s call     models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/test_multichip_decoder.py::test_traced_decode[attention]
+0.21s setup    models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/test_multichip_decoder.py::test_traced_decode[attention]
+0.21s setup    models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/test_multichip_decoder.py::test_determinism[mamba]
+0.21s setup    models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/test_multichip_decoder.py::test_batch32_decode[moe]
+0.21s setup    models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/test_multichip_decoder.py::test_determinism[attention]
+0.21s setup    models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/test_multichip_decoder.py::test_determinism[moe]
+0.20s setup    models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/test_multichip_decoder.py::test_traced_decode[mamba]
+0.20s setup    models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/test_multichip_decoder.py::test_traced_decode[moe]
+0.20s setup    models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/test_multichip_decoder.py::test_traced_stress[attention]
+0.20s setup    models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/test_multichip_decoder.py::test_traced_stress[mamba]
+0.20s setup    models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/test_multichip_decoder.py::test_batch32_decode[attention]
+0.19s setup    models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/test_multichip_decoder.py::test_traced_stress[moe]
+0.15s teardown models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/test_multichip_decoder.py::test_determinism[moe]
+0.00s teardown models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/test_multichip_decoder.py::test_batch32_decode[mamba]
+0.00s teardown models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/test_multichip_decoder.py::test_batch32_decode[moe]
+0.00s teardown models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/test_multichip_decoder.py::test_traced_stress[mamba]
+0.00s teardown models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/test_multichip_decoder.py::test_traced_decode[moe]
+0.00s teardown models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/test_multichip_decoder.py::test_batch32_decode[attention]
+0.00s teardown models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/test_multichip_decoder.py::test_traced_decode[mamba]
+0.00s teardown models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/test_multichip_decoder.py::test_traced_stress[moe]
+0.00s teardown models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/test_multichip_decoder.py::test_traced_decode[attention]
+0.00s teardown models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/test_multichip_decoder.py::test_traced_stress[attention]
+0.00s teardown models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/test_multichip_decoder.py::test_determinism[attention]
+0.00s teardown models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/test_multichip_decoder.py::test_determinism[mamba]
+[36m[1m=========================== short test summary info ============================[0m
+[32mPASSED[0m models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/test_multichip_decoder.py::[1mtest_batch32_decode[mamba][0m
+[32mPASSED[0m models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/test_multichip_decoder.py::[1mtest_batch32_decode[attention][0m
+[32mPASSED[0m models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/test_multichip_decoder.py::[1mtest_batch32_decode[moe][0m
+[32mPASSED[0m models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/test_multichip_decoder.py::[1mtest_traced_decode[mamba][0m
+[32mPASSED[0m models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/test_multichip_decoder.py::[1mtest_traced_decode[attention][0m
+[32mPASSED[0m models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/test_multichip_decoder.py::[1mtest_traced_decode[moe][0m
+[32mPASSED[0m models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/test_multichip_decoder.py::[1mtest_traced_stress[mamba][0m
+[32mPASSED[0m models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/test_multichip_decoder.py::[1mtest_traced_stress[attention][0m
+[32mPASSED[0m models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/test_multichip_decoder.py::[1mtest_traced_stress[moe][0m
+[32mPASSED[0m models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/test_multichip_decoder.py::[1mtest_determinism[mamba][0m
+[32mPASSED[0m models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/test_multichip_decoder.py::[1mtest_determinism[attention][0m
+[32mPASSED[0m models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/test_multichip_decoder.py::[1mtest_determinism[moe][0m
+[32m================ [32m[1m12 passed[0m, [33m31 deselected[0m[32m in 135.84s (0:02:15)[0m[32m =================[0m
+nanobind: leaked 3 instances!
+ - leaked instance 0x7cab55c95548 of type "ttnn._ttnn.device.DispatchCoreConfig"
+ - leaked instance 0x7cab55b812a8 of type "ttnn._ttnn.tensor.CoreRangeSet"
+ - leaked instance 0x7cab55584e88 of type "ttnn._ttnn.tensor.MemoryConfig"
+nanobind: leaked 35 types!
+ - leaked type "DispatchCoreAxis"
+ - leaked type "ttnn._ttnn.device.SubDeviceManagerId"
+ - leaked type "MathFidelity"
+ - leaked type "ttnn._ttnn.operations.matmul.MatmulMultiCoreReuseMultiCast1DProgramConfig"
+ - leaked type "ttnn._ttnn.operations.matmul.MatmulInputs"
+ - leaked type "ttnn._ttnn.operations.matmul.MatmulMultiCoreReuseMultiCastBatchedDRAMShardedProgramConfig"
+ - leaked type "BufferType"
+ - leaked type "UnaryOpType"
+ - leaked type "Layout"
+ - leaked type "ttnn._ttnn.operations.matmul.MatmulMultiCoreReuseOptimizedProgramFactory"
+ - ... skipped remainder
+nanobind: leaked 305 functions!
+ - leaked function ""
+ - leaked function "extract_shard"
+ - leaked function "__repr__"
+ - leaked function "load_sub_device_manager"
+ - leaked function "get_l1_alignment"
+ - leaked function ""
+ - leaked function ""
+ - leaked function "to_torch"
+ - leaked function "empty"
+ - leaked function ""
+ - ... skipped remainder
+nanobind: this is likely caused by a reference counting issue in the binding code.
+See https://nanobind.readthedocs.io/en/latest/refleaks.html2026-08-16 04:49:40.329 | info     |    BuildKernels | JIT cache stats: 993/1030 hits (96.4%) [993 cached, 836 build-once dedup, 0 merged artifacts, 0 merged genfiles] (build_cache_telemetry.cpp:207)
+2026-08-16 04:49:40.329 | info     |    BuildKernels | JIT telemetry: 3 registered TelemetryTokens (build_cache_telemetry.cpp:230)
+2026-08-16 04:49:40.332 | info     |       LLRuntime | Watcher thread stopped watching... (watcher_server.cpp:595)
+2026-08-16 04:49:40.332 | info     |       LLRuntime | Watcher detached device 0 (watcher_server.cpp:181)
+2026-08-16 04:49:40.332 | info     |       LLRuntime | Watcher detached device 1 (watcher_server.cpp:181)
+2026-08-16 04:49:40.332 | info     |       LLRuntime | Watcher detached device 2 (watcher_server.cpp:181)
+2026-08-16 04:49:40.332 | info     |       LLRuntime | Watcher detached device 3 (watcher_server.cpp:181)
+2026-08-16 04:49:40.347 | info     |          Device | Closing user mode device drivers (tt_cluster.cpp:512)
+2026-08-16 04:49:40.347 | info     |             UMD | Closing devices in cluster (cluster.cpp:1037)
+2026-08-16 04:49:40.935 | info     |             UMD | Closing devices in cluster completed. (cluster.cpp:1046)
+2026-08-16 04:49:40.935 | info     |             UMD | Cluster destructor started. (cluster.cpp:754)
+2026-08-16 04:49:40.935 | info     |             UMD | Cluster destructor completed. (cluster.cpp:757)

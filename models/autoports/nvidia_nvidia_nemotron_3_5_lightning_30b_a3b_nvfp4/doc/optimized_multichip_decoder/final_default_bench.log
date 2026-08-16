@@ -1,0 +1,18 @@
+== final attention ==
+[bench-mc] prefill S=333 pcc=0.9999753987885556 PASS
+[bench-mc] decode step=0 pcc=0.9999934277839289 PASS
+[bench-mc] decode step=1 pcc=0.9999937140543794 PASS
+[bench-mc] warmed prefill S=2048: 1.0 ms (2022922 tok/s/layer)
+[bench-mc] traced decode: 106 us/step over 32 replays
+== final mamba ==
+[bench-mc] prefill S=333 pcc=0.9896279831566193 PASS
+[bench-mc] decode step=0 pcc=0.989596586668582 PASS
+[bench-mc] decode step=1 pcc=0.9887294224337446 PASS
+[bench-mc] warmed prefill S=2048: 8.3 ms (246112 tok/s/layer)
+[bench-mc] traced decode: 298 us/step over 32 replays
+== final moe ==
+[bench-mc] prefill S=333 pcc=0.9995131963204732 PASS
+[bench-mc] decode step=0 pcc=0.999539869864269 PASS
+[bench-mc] decode step=1 pcc=0.9995237375506026 PASS
+[bench-mc] warmed prefill S=2048: 89.6 ms (22858 tok/s/layer)
+[bench-mc] traced decode: 348 us/step over 32 replays

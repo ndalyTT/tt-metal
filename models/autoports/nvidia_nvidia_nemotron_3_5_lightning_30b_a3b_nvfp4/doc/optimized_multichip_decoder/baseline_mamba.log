@@ -1,0 +1,11 @@
+2026-08-16 03:28:37.889 | warning  |           Metal | Unable to set process priority to 0, error code: -1 (thread_pool.cpp:106)
+2026-08-16 03:28:37.889 | warning  |           Metal | Unable to set process priority to 0, error code: -1 (thread_pool.cpp:106)
+2026-08-16 03:28:37.890 | warning  |           Metal | Unable to set process priority to 0, error code: -1 (thread_pool.cpp:106)
+2026-08-16 03:28:37.890 | warning  |           Metal | Unable to set process priority to 0, error code: -1 (thread_pool.cpp:106)
+2026-08-16 03:28:37.891 | warning  |           Metal | Unable to set process priority to 0, error code: -1 (thread_pool.cpp:106)
+2026-08-16 03:28:37.891 | warning  |           Metal | Unable to set process priority to 0, error code: -1 (thread_pool.cpp:106)
+2026-08-16 03:28:37.892 | warning  |           Metal | Unable to set process priority to 0, error code: -1 (thread_pool.cpp:106)
+2026-08-16 03:28:37.892 | warning  |           Metal | Unable to set process priority to 0, error code: -1 (thread_pool.cpp:106)
+[bench-mc] kind=mamba mesh=1x4 ring policy=MultichipPolicy(attn_w_dtype=DataType.BFLOAT4_B, kv_cache_dtype=DataType.BFLOAT8_B, mamba_w_dtype=DataType.BFLOAT4_B, moe_expert_dtype=DataType.BFLOAT4_B, moe_shared_dtype=DataType.BFLOAT4_B, moe_act_dtype=DataType.BFLOAT8_B, attn_lofi=True, mamba_proj_lofi=True, moe_lofi=True, resid_cores=28, attn_wo_cores=32, mamba_out_cores=16, shared_down_cores=30, sdpa_grid=None, dense_style='ds', attn_1d=True, moe_shared_1d=True, moe_up_dec=(0, 84), moe_down_dec=(0, 12), moe_up_pf=(0, 42), moe_down_pf=(0, 12), moe_fused_relu=False, moe_sparse_osw=0, moe_sparse_full_outblock=True, moe_dec_l1=True, moe_seq_chunk=32, moe_static_nnz=True, moe_down_npad=88, router_bf16=False)
+[bench-mc] warmed prefill S=2048: 8.3 ms (246120 tok/s/layer)
+[bench-mc] traced decode: 309 us/step over 32 replays
