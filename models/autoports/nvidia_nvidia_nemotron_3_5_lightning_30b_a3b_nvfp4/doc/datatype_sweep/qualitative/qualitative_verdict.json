@@ -1,0 +1,62 @@
+{
+ "verdict": "pass",
+ "stage": "datatype-sweep",
+ "summary": "Selected config c00_baseline_bfp4lofi rerun through the default selected-precision-config construction path (log: 'precision config: c00_baseline_bfp4lofi'). All 6 chat-template prompts produce coherent, on-task 'thinking process' reasoning openings; TT outputs are byte-identical to the stage-06 optimized-full-model TT outputs on all 6 prompts (deterministic greedy, same policy - proves the JSON-default path reproduces the measured model exactly). Greedy prefixes vs the HF bf16-dequant control are 10-38 tokens then content-only divergence (expected under NVFP4/BFP4 quantization), matching stage-06. No repetition, echo, wrong language, control-token leakage, or truncation. Prompt format: chat template via apply_chat_template(add_generation_prompt=True), same renderer as the control.",
+ "controls": "hf_outputs.json = stage-06 fresh HF bf16-dequant control (deterministic greedy, identical rendered prompts; provenance in hf_control_provenance.json); second control = stage-06 TT outputs (byte-identical)",
+ "per_prompt": [
+  {
+   "prompt_id": 0,
+   "shared_greedy_prefix_tokens_vs_hf": 14,
+   "identical_to_stage06_tt_output": true,
+   "tt_chars": 498,
+   "degenerate_markers": false,
+   "tt_open": "Here's a thinking process:\n\n1.  **Analyze the Request:** The user wants a haiku ",
+   "hf_open": "Here's a thinking process:\n\n1.  **Analyze the Request:**\n   - User wants a haiku"
+  },
+  {
+   "prompt_id": 1,
+   "shared_greedy_prefix_tokens_vs_hf": 12,
+   "identical_to_stage06_tt_output": true,
+   "tt_chars": 550,
+   "degenerate_markers": false,
+   "tt_open": "Here's a thinking process:\n\n1.  **Analyze the User's Request:**\n   - **Topic:** ",
+   "hf_open": "Here's a thinking process:\n\n1.  **Analyze User Request:**\n   - **Topic:** Differ"
+  },
+  {
+   "prompt_id": 2,
+   "shared_greedy_prefix_tokens_vs_hf": 12,
+   "identical_to_stage06_tt_output": true,
+   "tt_chars": 538,
+   "degenerate_markers": false,
+   "tt_open": "Here's a thinking process:\n\n1.  **Analyze the User's Request:**\n   - User wants ",
+   "hf_open": "Here's a thinking process:\n\n1.  **Analyze User Input:**\n   - User wants me to co"
+  },
+  {
+   "prompt_id": 3,
+   "shared_greedy_prefix_tokens_vs_hf": 38,
+   "identical_to_stage06_tt_output": true,
+   "tt_chars": 512,
+   "degenerate_markers": false,
+   "tt_open": "Here's a thinking process:\n\n1.  **Analyze User Input:** User asks \"What are the ",
+   "hf_open": "Here's a thinking process:\n\n1.  **Analyze User Input:** User asks \"What are the "
+  },
+  {
+   "prompt_id": 4,
+   "shared_greedy_prefix_tokens_vs_hf": 14,
+   "identical_to_stage06_tt_output": true,
+   "tt_chars": 501,
+   "degenerate_markers": false,
+   "tt_open": "Here's a thinking process:\n\n1.  **Analyze the Request:**\n   - User wants to tran",
+   "hf_open": "Here's a thinking process:\n\n1.  **Analyze the Request:** The user wants to trans"
+  },
+  {
+   "prompt_id": 5,
+   "shared_greedy_prefix_tokens_vs_hf": 10,
+   "identical_to_stage06_tt_output": true,
+   "tt_chars": 590,
+   "degenerate_markers": false,
+   "tt_open": "Here's a thinking process:\n\n1.  **Analyze the User's Request:**\n   - **Goal:** W",
+   "hf_open": "Here's a thinking process:\n\n1.  **Understand User Request**: The user wants a Py"
+  }
+ ]
+}

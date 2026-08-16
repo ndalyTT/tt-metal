@@ -1,0 +1,61 @@
+{
+ "schema": "nemotron_lightning_precision_v1",
+ "config_id": "propagation_probe",
+ "description": "Deviates from every code default to prove JSON->runtime propagation.",
+ "weights": {
+  "attn_proj": {
+   "dtype": "bfp8",
+   "fidelity": "hifi2"
+  },
+  "mamba_proj": {
+   "dtype": "bfp8",
+   "fidelity": "hifi2"
+  },
+  "moe_expert": {
+   "dtype": "bfp8",
+   "fidelity": "hifi2"
+  },
+  "moe_shared": {
+   "dtype": "bfp8",
+   "fidelity": "hifi2"
+  },
+  "lm_head": {
+   "dtype": "bfp8",
+   "fidelity": "hifi2"
+  },
+  "router_gate": {
+   "dtype": "fp32",
+   "fidelity": "hifi2"
+  },
+  "embedding": {
+   "dtype": "bf16"
+  }
+ },
+ "layer_exceptions": {
+  "1": {
+   "moe_expert": {
+    "dtype": "bfp4",
+    "fidelity": "lofi"
+   }
+  }
+ },
+ "activations": {
+  "residual_dtype": "bf16",
+  "moe_activation_dtype": "bfp4"
+ },
+ "ccl": {
+  "decode_payload_dtype": "bf16",
+  "prefill_payload_dtype": "bfp8"
+ },
+ "kv_cache": {
+  "dtype": "bf16"
+ },
+ "logits": {
+  "dtype": "bfp8"
+ },
+ "sampling": {
+  "style": "split_topk",
+  "input_dtype": "bfp8",
+  "max_top_k": 16
+ }
+}

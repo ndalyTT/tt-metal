@@ -1,0 +1,32 @@
+[
+ {
+  "config_id": "c04_moeact_bfp4",
+  "precision_config_path": "doc/datatype_sweep/configs/c04_moeact_bfp4.json",
+  "description": "Baseline + BFP4 MoE sparse expert intermediate activations.",
+  "dtype_policy": "attn bfp4/mamba bfp4/moe bfp4/shared bfp4/lmhead bfp4; kv bfp8; ccl bfp8+bfp8; moe_act bfp4; resid bf16; logits bf16",
+  "fidelity_policy": "attn lofi/mamba lofi/moe lofi/lmhead lofi/router hifi4_fp32acc",
+  "layer_exceptions": {},
+  "tf_top1": null,
+  "tf_top5": null,
+  "tf_top100": null,
+  "prefill_top1": null,
+  "prefill_top5": null,
+  "prefill_top100": null,
+  "tf_decode_t_s_u": null,
+  "warmed_ttft_ms_p128": null,
+  "token_out_t_s_u": null,
+  "pass": false,
+  "measurement_regime": "smoke + exact TTNN blocker (never reached a full-model run; not a Pareto point)",
+  "blocker": "ttnn.sparse_matmul with dtype=BFLOAT4_B output compiles a program inside mesh trace capture -> TT_FATAL 'Writes are not supported during trace capture' (fd_mesh_command_queue.cpp:665) + board wedge, even after identical eager warm calls with a stable program cache; BFLOAT8_B output identical call passes. Minimal repro: tests/repro_sparse_bfp4_trace_capture.py (runs/repro_sparse_bfp4_capture.log fatal, runs/repro_sparse_bfp8_control.log REPRO_PASS). $autofix evidence: AUTODEBUG_c04.md, E1 cache-growth probe (refuted per-call recompile), F1 AR-payload contract fix (kept; did not clear the capture blocker), E2 up/down bisection (both sides reproduce). Staged for OPERATOR upstream filing.",
+  "commands": [
+   "NEMOTRON_PRECISION_CONFIG=configs/c04_moeact_bfp4.json python tests/smoke_precision_config.py --out smoke/c04_moeact_bfp4.json --compare smoke/c00_baseline_bfp4lofi.json",
+   "MODE=down_bfp8|up_bfp8 NEMOTRON_PRECISION_CONFIG=configs/c04_moeact_bfp4.json python tests/probe_c04_bisect.py",
+   "python tests/repro_sparse_bfp4_trace_capture.py --dtype bfp4|bfp8"
+  ],
+  "hardware": "QuietBox2 Blackhole (2x p300c, 4 chips)",
+  "mesh": "MeshShape(1,4) ring, FABRIC_1D_RING, TP=4",
+  "tokens": null,
+  "reference": "readiness_aime24_chat.refpt (never reached: blocked at the reduced-model traced smoke)",
+  "commit": "7d3abaeeefc47c6a960b12391ca68b3a1ec3603e (pre-stage checkpoint; stage checkpoint SHA recorded in work_log.md after review)"
+ }
+]

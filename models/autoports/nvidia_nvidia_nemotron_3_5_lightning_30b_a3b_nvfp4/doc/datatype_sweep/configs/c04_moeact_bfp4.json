@@ -1,0 +1,54 @@
+{
+ "schema": "nemotron_lightning_precision_v1",
+ "config_id": "c04_moeact_bfp4",
+ "description": "Baseline + BFP4 MoE sparse expert intermediate activations.",
+ "weights": {
+  "attn_proj": {
+   "dtype": "bfp4",
+   "fidelity": "lofi"
+  },
+  "mamba_proj": {
+   "dtype": "bfp4",
+   "fidelity": "lofi"
+  },
+  "moe_expert": {
+   "dtype": "bfp4",
+   "fidelity": "lofi"
+  },
+  "moe_shared": {
+   "dtype": "bfp4",
+   "fidelity": "lofi"
+  },
+  "lm_head": {
+   "dtype": "bfp4",
+   "fidelity": "lofi"
+  },
+  "router_gate": {
+   "dtype": "bf16",
+   "fidelity": "hifi4_fp32acc"
+  },
+  "embedding": {
+   "dtype": "bf16"
+  }
+ },
+ "layer_exceptions": {},
+ "activations": {
+  "residual_dtype": "bf16",
+  "moe_activation_dtype": "bfp4"
+ },
+ "ccl": {
+  "decode_payload_dtype": "bfp8",
+  "prefill_payload_dtype": "bfp8"
+ },
+ "kv_cache": {
+  "dtype": "bfp8"
+ },
+ "logits": {
+  "dtype": "bf16"
+ },
+ "sampling": {
+  "style": "split_topk",
+  "input_dtype": "bf16",
+  "max_top_k": 32
+ }
+}

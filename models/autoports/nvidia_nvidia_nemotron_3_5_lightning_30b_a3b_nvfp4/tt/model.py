@@ -110,6 +110,12 @@ class FullModelPolicy:
     # 502.8/504.1/511.7 us/step -> 2 selected (spread is 20 us = 0.13% of
     # token-out decode).
     lm_head_in0_block_w: int = 2
+    # LM-head matmul compute fidelity (LoFi selected with the BFP4 weights;
+    # policy field so the precision config can construct HiFi2 candidates).
+    lm_head_lofi: bool = True
+    # LM-head output / sampler input dtype (the Sampling1D split sampler reads
+    # this tensor directly, so it is also the sampling dtype assumption).
+    logits_dtype: object = None  # ttnn.bfloat16 (set in __post_init__)
     embed_dtype: object = None  # ttnn.bfloat16 (row-major lookup table)
     # Internal prefill chunk: 512-aligned (SDPA k_chunk) + 64-block-aligned.
     # 16384 (not the single-layer stages' 32768): with all 52 layers' resident
@@ -126,6 +132,8 @@ class FullModelPolicy:
     def __post_init__(self):
         if self.lm_head_dtype is None:
             self.lm_head_dtype = ttnn.bfloat4_b
+        if self.logits_dtype is None:
+            self.logits_dtype = ttnn.bfloat16
         if self.embed_dtype is None:
             self.embed_dtype = ttnn.bfloat16
         assert self.prefill_chunk % 512 == 0, "chunk starts must stay 512-aligned for the pinned SDPA k_chunk"
@@ -165,6 +173,23 @@ class NemotronLightningModel(LightweightModule):
         assert tuple(mesh_device.shape) == MESH_SHAPE, f"expected {MESH_SHAPE} mesh, got {tuple(mesh_device.shape)}"
         self.mesh = mesh_device
         self.cfg = hf_config or hw.load_hf_config()
+        # Default precision policy: the datatype-sweep selected config
+        # (doc/datatype_sweep/selected_precision_config.json, overridable via
+        # NEMOTRON_PRECISION_CONFIG / NEMOTRON_PRECISION_BASELINE=1). Explicit
+        # policy/full_policy arguments always win.
+        self._layer_policies = {}
+        if policy is None or full_policy is None:
+            from models.autoports.nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4.tt import precision
+
+            r_pol, r_fpol, extras = precision.resolve_policies()
+            if policy is None:
+                policy = r_pol
+                self._layer_policies = extras["layer_exceptions"]
+            if full_policy is None:
+                full_policy = r_fpol
+            if extras["residual_dtype"] is not None:
+                dtype = extras["residual_dtype"]
+            logger.info(f"precision config: {extras['config_id']}")
         self.policy = policy or MultichipPolicy()
         self.fpol = full_policy or FullModelPolicy()
         if prefill_chunk is not None:
@@ -210,7 +235,8 @@ class NemotronLightningModel(LightweightModule):
                     max_seq_len=self.fpol.prefill_chunk,
                     paged_config=self.paged,
                     dtype=dtype,
-                    policy=self.policy,
+                    # per-layer precision exceptions from the selected config
+                    policy=self._layer_policies.get(lyr, self.policy),
                     ccl=self.ccl,
                 )
             )
@@ -296,6 +322,9 @@ class NemotronLightningModel(LightweightModule):
             mesh_device, TILE, self.hidden, self.vocab_local, in0_block_w=self.fpol.lm_head_in0_block_w
         )
         self.lofi = _ck(mesh_device, ttnn.MathFidelity.LoFi, False)
+        # LM-head fidelity is a precision-policy field (LoFi default, HiFi2
+        # candidate); consumed by all three LM-head matmul sites below.
+        self.lm_ck = self.lofi if self.fpol.lm_head_lofi else self.hifi2
         self._prefill_pc_cache = {}
         self._lm_prefill_pcs = {}
 
@@ -358,8 +387,8 @@ class NemotronLightningModel(LightweightModule):
             logits = ttnn.linear(
                 normed,
                 self.lm_head_ds,
-                compute_kernel_config=self.lofi,
-                dtype=ttnn.bfloat16,
+                compute_kernel_config=self.lm_ck,
+                dtype=self.fpol.logits_dtype,
                 program_config=self.lm_pc_ds,
                 memory_config=self.lm_ds_out_cfg,
             )
@@ -371,8 +400,8 @@ class NemotronLightningModel(LightweightModule):
             logits = ttnn.linear(
                 xin,
                 self.lm_head,
-                compute_kernel_config=self.lofi,
-                dtype=ttnn.bfloat16,
+                compute_kernel_config=self.lm_ck,
+                dtype=self.fpol.logits_dtype,
                 program_config=self.lm_pc_1d,
                 memory_config=ttnn.DRAM_MEMORY_CONFIG,
             )
@@ -397,8 +426,8 @@ class NemotronLightningModel(LightweightModule):
         return ttnn.linear(
             normed,
             self.lm_head,
-            compute_kernel_config=self.lofi,
-            dtype=ttnn.bfloat16,
+            compute_kernel_config=self.lm_ck,
+            dtype=self.fpol.logits_dtype,
             program_config=pc,
             memory_config=ttnn.DRAM_MEMORY_CONFIG,
         )

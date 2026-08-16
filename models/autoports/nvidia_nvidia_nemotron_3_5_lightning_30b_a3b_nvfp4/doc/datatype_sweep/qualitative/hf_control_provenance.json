@@ -1,0 +1,3 @@
+{
+ "hf_control_provenance": "copied from doc/optimized_full_model/qualitative/hf_outputs.json (stage-06 fresh HF bf16-dequant control, greedy/deterministic, identical prompt suite + chat-template rendering via tests/run_qualitative.py; the TT side below is re-generated in this stage through the selected-config default path)"
+}

@@ -1,0 +1,12 @@
+TF_EXIT=0
+AGGREGATE            top1=0.950 (95/100)  top5=1.000 (100/100)  top100=1.000 (100/100)  TTFT=807.90ms  decode=55.92 t/s/u  e2e=38.78 t/s/u
+PREFILL_EXIT=0
+entry[0]             top1=0.960 (96/100)  top5=1.000 (100/100)  top100=1.000 (100/100)
+AGGREGATE            top1=0.960 (96/100)  top5=1.000 (100/100)  top100=1.000 (100/100)
+BENCH_EXIT=0
+TTFT_MS 118.0 (prompt 128)
+TOKEN_OUT_DECODE ms/tok 15.43  t/s/u 64.80 (window 128, last tok 1049)
+COUNTERS {'trace_replays': 128, 'sampler_replays': 128, 'prefill_trace_replays': 0, 'token_host_writes': 0, 'teacher_forced_token_writes': 0, 'pos_host_writes': 0, 'page_table_host_writes': 0, 'seed_host_writes': 0, 'sampling_param_host_writes': 0, 'token_readbacks': 1, 'logit_readbacks': 0, 'syncs': 0}
+TOKEN_OUT_WITH_READBACK ms/tok 15.47  t/s/u 64.62
+TEACHER_FORCED e2e 2.13s  decode ms/tok 15.85
+BENCH_OK

@@ -36,14 +36,23 @@ def main():
     ap.add_argument("--prompt-len", type=int, default=128)
     ap.add_argument("--gen-len", type=int, default=128)
     ap.add_argument("--max-seq-len", type=int, default=1048576)
-    ap.add_argument("--lm-head-dtype", default="bfp4", choices=["bfp8", "bfp4", "bf16"])
-    ap.add_argument("--lm-head-style", default="1d", choices=["1d", "ds"])
+    ap.add_argument("--lm-head-dtype", default=None, choices=["bfp8", "bfp4", "bf16"])
+    ap.add_argument("--lm-head-style", default=None, choices=["1d", "ds"])
     args = ap.parse_args()
 
-    fpol = FullModelPolicy(
-        lm_head_dtype={"bfp8": ttnn.bfloat8_b, "bfp4": ttnn.bfloat4_b, "bf16": ttnn.bfloat16}[args.lm_head_dtype],
-        lm_head_style=args.lm_head_style,
-    )
+    # Default: no explicit full_policy -> the model resolves the selected
+    # precision config (or NEMOTRON_PRECISION_CONFIG). Explicit LM-head flags
+    # keep the old A/B behavior for the FullModelPolicy; note the decoder
+    # MultichipPolicy still comes from the resolved precision config in that
+    # case (set NEMOTRON_PRECISION_BASELINE=1 to force pure code defaults).
+    fpol = None
+    if args.lm_head_dtype or args.lm_head_style:
+        fpol = FullModelPolicy(
+            lm_head_dtype={"bfp8": ttnn.bfloat8_b, "bfp4": ttnn.bfloat4_b, "bf16": ttnn.bfloat16}[
+                args.lm_head_dtype or "bfp4"
+            ],
+            lm_head_style=args.lm_head_style or "1d",
+        )
 
     mesh = open_full_model_mesh()
     try:

@@ -724,6 +724,10 @@ class _MoEMixerTP(_MoEMixer):
     def _experts_ep(self, x_rows, weights, sel, T):
         G = T // TILE
         ad = self.pol.moe_act_dtype
+        # Emitted-partial floor: mixer contract pins the routed output to
+        # >= BFP8 even with BFP4 internal intermediates (see _experts in
+        # optimized_decoder.py and AUTODEBUG_c04.md).
+        out_d = ttnn.bfloat8_b if ad == ttnn.bfloat4_b else ad
         x4 = ttnn.reshape(x_rows, (1, G, TILE, self.hidden))
 
         # Project the replicated dense-E router outputs onto the device's
@@ -794,7 +798,7 @@ class _MoEMixerTP(_MoEMixer):
                 A,
                 downv,
                 compute_kernel_config=self.combine_ck if self.pol.moe_combine_matmul else self.hifi2,
-                dtype=ad,
+                dtype=out_d,
                 program_config=self.ep_combine_pc,
                 memory_config=ttnn.DRAM_MEMORY_CONFIG,
             )
@@ -802,6 +806,8 @@ class _MoEMixerTP(_MoEMixer):
             w_e = ttnn.permute(ttnn.reshape(ttnn.typecast(w_l, self.dtype), (1, T, self.E_local, 1)), (0, 2, 1, 3))
             routed = ttnn.multiply(down, w_e)  # (1,E_local,T,hidden_pad)
             routed = ttnn.sum(routed, dim=1, keepdim=True)
+            if routed.dtype != out_d:
+                routed = ttnn.typecast(routed, out_d)
         if self.hidden_pad != self.hidden:
             routed = ttnn.slice(routed, (0, 0, 0, 0), (1, 1, T, self.hidden))
         return routed

@@ -1503,6 +1503,12 @@ class _MoEMixer:
         """Routed experts on (1,1,T,hidden) with dense (1,1,T,E) weights; T % 32 == 0."""
         G = T // TILE
         ad = self.pol.moe_act_dtype
+        # The routed-combine output is the mixer's emitted partial (the AR
+        # payload precursor); the mixer contract pins it to >= BFP8 even when
+        # the internal expert intermediates run at BFP4 (a BFP4 emission also
+        # bypasses the preallocated BFP8 persistent AG buffer and compiled a
+        # new program inside trace capture — datatype_sweep AUTODEBUG_c04.md).
+        out_d = ttnn.bfloat8_b if ad == ttnn.bfloat4_b else ad
         x4 = ttnn.reshape(x_rows, (1, G, TILE, self.hidden))
 
         sg = ttnn.reshape(sel, (1, G, TILE, self.E))
@@ -1575,7 +1581,7 @@ class _MoEMixer:
                 A,
                 downv,
                 compute_kernel_config=self.combine_ck,
-                dtype=ad,
+                dtype=out_d,
                 program_config=self.combine_pc,
                 memory_config=mem,
             )  # (1,1,T,hidden_pad)
@@ -1583,6 +1589,8 @@ class _MoEMixer:
             w_e = ttnn.permute(ttnn.reshape(ttnn.typecast(weights, self.dtype), (1, T, self.E, 1)), (0, 2, 1, 3))
             routed = ttnn.multiply(down, w_e)  # (1,E,T,hidden_pad)
             routed = ttnn.sum(routed, dim=1, keepdim=True)  # (1,1,T,hidden_pad)
+            if routed.dtype != out_d:
+                routed = ttnn.typecast(routed, out_d)
         if self.hidden_pad != self.hidden:
             routed = ttnn.slice(routed, (0, 0, 0, 0), (1, 1, T, self.hidden))
         return routed

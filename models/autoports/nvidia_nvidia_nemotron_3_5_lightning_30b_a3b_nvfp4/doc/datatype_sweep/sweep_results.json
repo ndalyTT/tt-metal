@@ -1,0 +1,383 @@
+{
+ "model": "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4",
+ "stage": "datatype-sweep",
+ "acceptance_bar": {
+  "top1": 0.9,
+  "top5": 0.98,
+  "top100": 1.0
+ },
+ "ranking_metric": "tf_decode_t_s_u (trace-verified teacher-forcing decode)",
+ "hardware": "QuietBox2 Blackhole (2x p300c, 4 chips)",
+ "mesh": "MeshShape(1,4) ring, FABRIC_1D_RING, TP=4",
+ "commit": "7d3abaeeefc47c6a960b12391ca68b3a1ec3603e",
+ "results": [
+  {
+   "config_id": "c00_baseline_bfp4lofi",
+   "precision_config_path": "doc/datatype_sweep/configs/c00_baseline_bfp4lofi.json",
+   "description": "Stage-06 delivered policy: all projection/expert/LM-head weights BFP4+LoFi, KV BFP8, CCL payload BFP8, MoE sparse intermediates BFP8, residual BF16, router BF16 HiFi4+fp32acc, logits/sampling BF16.",
+   "dtype_policy": "attn bfp4/mamba bfp4/moe bfp4/shared bfp4/lmhead bfp4; kv bfp8; ccl bfp8+bfp8; moe_act bfp8; resid bf16; logits bf16",
+   "fidelity_policy": "attn lofi/mamba lofi/moe lofi/lmhead lofi/router hifi4_fp32acc",
+   "layer_exceptions": {},
+   "tf_top1": 0.94,
+   "tf_top5": 1.0,
+   "tf_top100": 1.0,
+   "prefill_top1": 0.96,
+   "prefill_top5": 1.0,
+   "prefill_top100": 1.0,
+   "tokens": 100,
+   "reference": "readiness_aime24_chat.refpt (AIME24 chat template, 166-token prompt, 100 gen tokens, k=100)",
+   "tf_decode_t_s_u": 56.295,
+   "tf_decode_t_s_u_samples": [
+    56.19,
+    56.4
+   ],
+   "tf_decode_regime": "trace-verified teacher forcing (run_teacher_forcing, enable_trace=True enforced; forced-token host write per step); value = mean of samples",
+   "tf_ttft_ms_eager_166": 307.76,
+   "warmed_ttft_ms_p128": 108.7,
+   "token_out_t_s_u": 64.96,
+   "token_out_ms_per_tok": 15.39,
+   "bench_tf_decode_ms_per_tok": 15.81,
+   "bench_regime": "warmed batch-1 prompt-128/gen-128 traced token-out, no per-step readback (bench_full_model.py)",
+   "pass": true,
+   "bar": {
+    "top1": 0.9,
+    "top5": 0.98,
+    "top100": 1.0
+   },
+   "commands": [
+    "NEMOTRON_PRECISION_CONFIG=/home/ttuser/nemo35lightning/tt-metal/models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/doc/datatype_sweep/configs/c00_baseline_bfp4lofi.json python /home/ttuser/nemo35lightning/tt-metal/models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/run_readiness.py teacher_forcing",
+    "NEMOTRON_PRECISION_CONFIG=/home/ttuser/nemo35lightning/tt-metal/models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/doc/datatype_sweep/configs/c00_baseline_bfp4lofi.json python /home/ttuser/nemo35lightning/tt-metal/models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/run_readiness.py prefill",
+    "NEMOTRON_PRECISION_CONFIG=/home/ttuser/nemo35lightning/tt-metal/models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/doc/datatype_sweep/configs/c00_baseline_bfp4lofi.json python /home/ttuser/nemo35lightning/tt-metal/models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/bench_full_model.py --gen-len 128 --prompt-len 128",
+    "(driver: bash /home/ttuser/nemo35lightning/tt-metal/models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/run_sweep_candidate.sh c00_baseline_bfp4lofi)"
+   ],
+   "hardware": "QuietBox2 Blackhole (2x p300c, 4 chips)",
+   "mesh": "MeshShape(1,4) ring, FABRIC_1D_RING, TP=4",
+   "commit": "7d3abaeeefc47c6a960b12391ca68b3a1ec3603e"
+  },
+  {
+   "config_id": "c01_kv_bfp4",
+   "precision_config_path": "doc/datatype_sweep/configs/c01_kv_bfp4.json",
+   "description": "Baseline + BFP4 paged KV cache (lower-precision KV probe).",
+   "dtype_policy": "attn bfp4/mamba bfp4/moe bfp4/shared bfp4/lmhead bfp4; kv bfp4; ccl bfp8+bfp8; moe_act bfp8; resid bf16; logits bf16",
+   "fidelity_policy": "attn lofi/mamba lofi/moe lofi/lmhead lofi/router hifi4_fp32acc",
+   "layer_exceptions": {},
+   "tf_top1": 0.93,
+   "tf_top5": 1.0,
+   "tf_top100": 1.0,
+   "prefill_top1": 0.96,
+   "prefill_top5": 1.0,
+   "prefill_top100": 1.0,
+   "tokens": 100,
+   "reference": "readiness_aime24_chat.refpt (AIME24 chat template, 166-token prompt, 100 gen tokens, k=100)",
+   "tf_decode_t_s_u": 56.18,
+   "tf_decode_t_s_u_samples": [
+    56.18
+   ],
+   "tf_decode_regime": "trace-verified teacher forcing (run_teacher_forcing, enable_trace=True enforced; forced-token host write per step); value = mean of samples",
+   "tf_ttft_ms_eager_166": 785.04,
+   "warmed_ttft_ms_p128": 106.6,
+   "token_out_t_s_u": 64.95,
+   "token_out_ms_per_tok": 15.4,
+   "bench_tf_decode_ms_per_tok": 15.89,
+   "bench_regime": "warmed batch-1 prompt-128/gen-128 traced token-out, no per-step readback (bench_full_model.py)",
+   "pass": true,
+   "bar": {
+    "top1": 0.9,
+    "top5": 0.98,
+    "top100": 1.0
+   },
+   "commands": [
+    "NEMOTRON_PRECISION_CONFIG=/home/ttuser/nemo35lightning/tt-metal/models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/doc/datatype_sweep/configs/c01_kv_bfp4.json python /home/ttuser/nemo35lightning/tt-metal/models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/run_readiness.py teacher_forcing",
+    "NEMOTRON_PRECISION_CONFIG=/home/ttuser/nemo35lightning/tt-metal/models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/doc/datatype_sweep/configs/c01_kv_bfp4.json python /home/ttuser/nemo35lightning/tt-metal/models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/run_readiness.py prefill",
+    "NEMOTRON_PRECISION_CONFIG=/home/ttuser/nemo35lightning/tt-metal/models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/doc/datatype_sweep/configs/c01_kv_bfp4.json python /home/ttuser/nemo35lightning/tt-metal/models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/bench_full_model.py --gen-len 128 --prompt-len 128",
+    "(driver: bash /home/ttuser/nemo35lightning/tt-metal/models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/run_sweep_candidate.sh c01_kv_bfp4)"
+   ],
+   "hardware": "QuietBox2 Blackhole (2x p300c, 4 chips)",
+   "mesh": "MeshShape(1,4) ring, FABRIC_1D_RING, TP=4",
+   "commit": "7d3abaeeefc47c6a960b12391ca68b3a1ec3603e"
+  },
+  {
+   "config_id": "c02_kv_bf16",
+   "precision_config_path": "doc/datatype_sweep/configs/c02_kv_bf16.json",
+   "description": "Baseline + BF16 paged KV cache (canonical safe KV).",
+   "dtype_policy": "attn bfp4/mamba bfp4/moe bfp4/shared bfp4/lmhead bfp4; kv bf16; ccl bfp8+bfp8; moe_act bfp8; resid bf16; logits bf16",
+   "fidelity_policy": "attn lofi/mamba lofi/moe lofi/lmhead lofi/router hifi4_fp32acc",
+   "layer_exceptions": {},
+   "tf_top1": 0.95,
+   "tf_top5": 1.0,
+   "tf_top100": 1.0,
+   "prefill_top1": 0.96,
+   "prefill_top5": 1.0,
+   "prefill_top100": 1.0,
+   "tokens": 100,
+   "reference": "readiness_aime24_chat.refpt (AIME24 chat template, 166-token prompt, 100 gen tokens, k=100)",
+   "tf_decode_t_s_u": 55.92,
+   "tf_decode_t_s_u_samples": [
+    55.92
+   ],
+   "tf_decode_regime": "trace-verified teacher forcing (run_teacher_forcing, enable_trace=True enforced; forced-token host write per step); value = mean of samples",
+   "tf_ttft_ms_eager_166": 807.9,
+   "warmed_ttft_ms_p128": 118.0,
+   "token_out_t_s_u": 64.8,
+   "token_out_ms_per_tok": 15.43,
+   "bench_tf_decode_ms_per_tok": 15.85,
+   "bench_regime": "warmed batch-1 prompt-128/gen-128 traced token-out, no per-step readback (bench_full_model.py)",
+   "pass": true,
+   "bar": {
+    "top1": 0.9,
+    "top5": 0.98,
+    "top100": 1.0
+   },
+   "commands": [
+    "NEMOTRON_PRECISION_CONFIG=/home/ttuser/nemo35lightning/tt-metal/models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/doc/datatype_sweep/configs/c02_kv_bf16.json python /home/ttuser/nemo35lightning/tt-metal/models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/run_readiness.py teacher_forcing",
+    "NEMOTRON_PRECISION_CONFIG=/home/ttuser/nemo35lightning/tt-metal/models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/doc/datatype_sweep/configs/c02_kv_bf16.json python /home/ttuser/nemo35lightning/tt-metal/models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/run_readiness.py prefill",
+    "NEMOTRON_PRECISION_CONFIG=/home/ttuser/nemo35lightning/tt-metal/models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/doc/datatype_sweep/configs/c02_kv_bf16.json python /home/ttuser/nemo35lightning/tt-metal/models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/bench_full_model.py --gen-len 128 --prompt-len 128",
+    "(driver: bash /home/ttuser/nemo35lightning/tt-metal/models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/run_sweep_candidate.sh c02_kv_bf16)"
+   ],
+   "hardware": "QuietBox2 Blackhole (2x p300c, 4 chips)",
+   "mesh": "MeshShape(1,4) ring, FABRIC_1D_RING, TP=4",
+   "commit": "7d3abaeeefc47c6a960b12391ca68b3a1ec3603e"
+  },
+  {
+   "config_id": "c03_ccl_bf16",
+   "precision_config_path": "doc/datatype_sweep/configs/c03_ccl_bf16.json",
+   "description": "Baseline + BF16 all-reduce payloads decode+prefill (canonical safe CCL).",
+   "dtype_policy": "attn bfp4/mamba bfp4/moe bfp4/shared bfp4/lmhead bfp4; kv bfp8; ccl bf16+bf16; moe_act bfp8; resid bf16; logits bf16",
+   "fidelity_policy": "attn lofi/mamba lofi/moe lofi/lmhead lofi/router hifi4_fp32acc",
+   "layer_exceptions": {},
+   "tf_top1": 0.95,
+   "tf_top5": 1.0,
+   "tf_top100": 1.0,
+   "prefill_top1": 0.95,
+   "prefill_top5": 1.0,
+   "prefill_top100": 1.0,
+   "tokens": 100,
+   "reference": "readiness_aime24_chat.refpt (AIME24 chat template, 166-token prompt, 100 gen tokens, k=100)",
+   "tf_decode_t_s_u": 56.025,
+   "tf_decode_t_s_u_samples": [
+    56.25,
+    55.8
+   ],
+   "tf_decode_regime": "trace-verified teacher forcing (run_teacher_forcing, enable_trace=True enforced; forced-token host write per step); value = mean of samples",
+   "tf_ttft_ms_eager_166": 310.02,
+   "warmed_ttft_ms_p128": 108.6,
+   "token_out_t_s_u": 64.36,
+   "token_out_ms_per_tok": 15.54,
+   "bench_tf_decode_ms_per_tok": 15.98,
+   "bench_regime": "warmed batch-1 prompt-128/gen-128 traced token-out, no per-step readback (bench_full_model.py)",
+   "pass": true,
+   "bar": {
+    "top1": 0.9,
+    "top5": 0.98,
+    "top100": 1.0
+   },
+   "commands": [
+    "NEMOTRON_PRECISION_CONFIG=/home/ttuser/nemo35lightning/tt-metal/models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/doc/datatype_sweep/configs/c03_ccl_bf16.json python /home/ttuser/nemo35lightning/tt-metal/models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/run_readiness.py teacher_forcing",
+    "NEMOTRON_PRECISION_CONFIG=/home/ttuser/nemo35lightning/tt-metal/models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/doc/datatype_sweep/configs/c03_ccl_bf16.json python /home/ttuser/nemo35lightning/tt-metal/models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/run_readiness.py prefill",
+    "NEMOTRON_PRECISION_CONFIG=/home/ttuser/nemo35lightning/tt-metal/models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/doc/datatype_sweep/configs/c03_ccl_bf16.json python /home/ttuser/nemo35lightning/tt-metal/models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/bench_full_model.py --gen-len 128 --prompt-len 128",
+    "(driver: bash /home/ttuser/nemo35lightning/tt-metal/models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/run_sweep_candidate.sh c03_ccl_bf16)"
+   ],
+   "hardware": "QuietBox2 Blackhole (2x p300c, 4 chips)",
+   "mesh": "MeshShape(1,4) ring, FABRIC_1D_RING, TP=4",
+   "commit": "7d3abaeeefc47c6a960b12391ca68b3a1ec3603e"
+  },
+  {
+   "config_id": "c05_w_bfp8_hifi2",
+   "precision_config_path": "doc/datatype_sweep/configs/c05_w_bfp8_hifi2.json",
+   "description": "Canonical accuracy-leaning policy: all weight groups BFP8+HiFi2 (KV/CCL/act unchanged).",
+   "dtype_policy": "attn bfp8/mamba bfp8/moe bfp8/shared bfp8/lmhead bfp8; kv bfp8; ccl bfp8+bfp8; moe_act bfp8; resid bf16; logits bf16",
+   "fidelity_policy": "attn hifi2/mamba hifi2/moe hifi2/lmhead hifi2/router hifi4_fp32acc",
+   "layer_exceptions": {},
+   "tf_top1": 0.94,
+   "tf_top5": 1.0,
+   "tf_top100": 1.0,
+   "prefill_top1": 0.96,
+   "prefill_top5": 0.99,
+   "prefill_top100": 1.0,
+   "tokens": 100,
+   "reference": "readiness_aime24_chat.refpt (AIME24 chat template, 166-token prompt, 100 gen tokens, k=100)",
+   "tf_decode_t_s_u": 54.55,
+   "tf_decode_t_s_u_samples": [
+    54.55
+   ],
+   "tf_decode_regime": "trace-verified teacher forcing (run_teacher_forcing, enable_trace=True enforced; forced-token host write per step); value = mean of samples",
+   "tf_ttft_ms_eager_166": 2190.72,
+   "warmed_ttft_ms_p128": 126.4,
+   "token_out_t_s_u": 62.72,
+   "token_out_ms_per_tok": 15.95,
+   "bench_tf_decode_ms_per_tok": 16.39,
+   "bench_regime": "warmed batch-1 prompt-128/gen-128 traced token-out, no per-step readback (bench_full_model.py)",
+   "pass": true,
+   "bar": {
+    "top1": 0.9,
+    "top5": 0.98,
+    "top100": 1.0
+   },
+   "commands": [
+    "NEMOTRON_PRECISION_CONFIG=/home/ttuser/nemo35lightning/tt-metal/models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/doc/datatype_sweep/configs/c05_w_bfp8_hifi2.json python /home/ttuser/nemo35lightning/tt-metal/models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/run_readiness.py teacher_forcing",
+    "NEMOTRON_PRECISION_CONFIG=/home/ttuser/nemo35lightning/tt-metal/models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/doc/datatype_sweep/configs/c05_w_bfp8_hifi2.json python /home/ttuser/nemo35lightning/tt-metal/models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/run_readiness.py prefill",
+    "NEMOTRON_PRECISION_CONFIG=/home/ttuser/nemo35lightning/tt-metal/models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/doc/datatype_sweep/configs/c05_w_bfp8_hifi2.json python /home/ttuser/nemo35lightning/tt-metal/models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/bench_full_model.py --gen-len 128 --prompt-len 128",
+    "(driver: bash /home/ttuser/nemo35lightning/tt-metal/models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/run_sweep_candidate.sh c05_w_bfp8_hifi2)"
+   ],
+   "hardware": "QuietBox2 Blackhole (2x p300c, 4 chips)",
+   "mesh": "MeshShape(1,4) ring, FABRIC_1D_RING, TP=4",
+   "commit": "7d3abaeeefc47c6a960b12391ca68b3a1ec3603e"
+  },
+  {
+   "config_id": "c06_w_bfp8_lofi",
+   "precision_config_path": "doc/datatype_sweep/configs/c06_w_bfp8_lofi.json",
+   "description": "All weight groups BFP8+LoFi (BFP8 fidelity pair for c05).",
+   "dtype_policy": "attn bfp8/mamba bfp8/moe bfp8/shared bfp8/lmhead bfp8; kv bfp8; ccl bfp8+bfp8; moe_act bfp8; resid bf16; logits bf16",
+   "fidelity_policy": "attn lofi/mamba lofi/moe lofi/lmhead lofi/router hifi4_fp32acc",
+   "layer_exceptions": {},
+   "tf_top1": 0.95,
+   "tf_top5": 1.0,
+   "tf_top100": 1.0,
+   "prefill_top1": 0.96,
+   "prefill_top5": 1.0,
+   "prefill_top100": 1.0,
+   "tokens": 100,
+   "reference": "readiness_aime24_chat.refpt (AIME24 chat template, 166-token prompt, 100 gen tokens, k=100)",
+   "tf_decode_t_s_u": 54.94,
+   "tf_decode_t_s_u_samples": [
+    54.94
+   ],
+   "tf_decode_regime": "trace-verified teacher forcing (run_teacher_forcing, enable_trace=True enforced; forced-token host write per step); value = mean of samples",
+   "tf_ttft_ms_eager_166": 317.62,
+   "warmed_ttft_ms_p128": 127.1,
+   "token_out_t_s_u": 63.36,
+   "token_out_ms_per_tok": 15.78,
+   "bench_tf_decode_ms_per_tok": 16.15,
+   "bench_regime": "warmed batch-1 prompt-128/gen-128 traced token-out, no per-step readback (bench_full_model.py)",
+   "pass": true,
+   "bar": {
+    "top1": 0.9,
+    "top5": 0.98,
+    "top100": 1.0
+   },
+   "commands": [
+    "NEMOTRON_PRECISION_CONFIG=/home/ttuser/nemo35lightning/tt-metal/models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/doc/datatype_sweep/configs/c06_w_bfp8_lofi.json python /home/ttuser/nemo35lightning/tt-metal/models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/run_readiness.py teacher_forcing",
+    "NEMOTRON_PRECISION_CONFIG=/home/ttuser/nemo35lightning/tt-metal/models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/doc/datatype_sweep/configs/c06_w_bfp8_lofi.json python /home/ttuser/nemo35lightning/tt-metal/models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/run_readiness.py prefill",
+    "NEMOTRON_PRECISION_CONFIG=/home/ttuser/nemo35lightning/tt-metal/models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/doc/datatype_sweep/configs/c06_w_bfp8_lofi.json python /home/ttuser/nemo35lightning/tt-metal/models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/bench_full_model.py --gen-len 128 --prompt-len 128",
+    "(driver: bash /home/ttuser/nemo35lightning/tt-metal/models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/run_sweep_candidate.sh c06_w_bfp8_lofi)"
+   ],
+   "hardware": "QuietBox2 Blackhole (2x p300c, 4 chips)",
+   "mesh": "MeshShape(1,4) ring, FABRIC_1D_RING, TP=4",
+   "commit": "7d3abaeeefc47c6a960b12391ca68b3a1ec3603e"
+  },
+  {
+   "config_id": "c07_bfp4_hifi2",
+   "precision_config_path": "doc/datatype_sweep/configs/c07_bfp4_hifi2.json",
+   "description": "Baseline dtypes with HiFi2 on every BFP4 matmul group (BFP4 fidelity pair for c00).",
+   "dtype_policy": "attn bfp4/mamba bfp4/moe bfp4/shared bfp4/lmhead bfp4; kv bfp8; ccl bfp8+bfp8; moe_act bfp8; resid bf16; logits bf16",
+   "fidelity_policy": "attn hifi2/mamba hifi2/moe hifi2/lmhead hifi2/router hifi4_fp32acc",
+   "layer_exceptions": {},
+   "tf_top1": 0.94,
+   "tf_top5": 1.0,
+   "tf_top100": 1.0,
+   "prefill_top1": 0.96,
+   "prefill_top5": 1.0,
+   "prefill_top100": 1.0,
+   "tokens": 100,
+   "reference": "readiness_aime24_chat.refpt (AIME24 chat template, 166-token prompt, 100 gen tokens, k=100)",
+   "tf_decode_t_s_u": 55.33,
+   "tf_decode_t_s_u_samples": [
+    55.33
+   ],
+   "tf_decode_regime": "trace-verified teacher forcing (run_teacher_forcing, enable_trace=True enforced; forced-token host write per step); value = mean of samples",
+   "tf_ttft_ms_eager_166": 309.97,
+   "warmed_ttft_ms_p128": 109.2,
+   "token_out_t_s_u": 64.05,
+   "token_out_ms_per_tok": 15.61,
+   "bench_tf_decode_ms_per_tok": 15.99,
+   "bench_regime": "warmed batch-1 prompt-128/gen-128 traced token-out, no per-step readback (bench_full_model.py)",
+   "pass": true,
+   "bar": {
+    "top1": 0.9,
+    "top5": 0.98,
+    "top100": 1.0
+   },
+   "commands": [
+    "NEMOTRON_PRECISION_CONFIG=/home/ttuser/nemo35lightning/tt-metal/models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/doc/datatype_sweep/configs/c07_bfp4_hifi2.json python /home/ttuser/nemo35lightning/tt-metal/models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/run_readiness.py teacher_forcing",
+    "NEMOTRON_PRECISION_CONFIG=/home/ttuser/nemo35lightning/tt-metal/models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/doc/datatype_sweep/configs/c07_bfp4_hifi2.json python /home/ttuser/nemo35lightning/tt-metal/models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/run_readiness.py prefill",
+    "NEMOTRON_PRECISION_CONFIG=/home/ttuser/nemo35lightning/tt-metal/models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/doc/datatype_sweep/configs/c07_bfp4_hifi2.json python /home/ttuser/nemo35lightning/tt-metal/models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/bench_full_model.py --gen-len 128 --prompt-len 128",
+    "(driver: bash /home/ttuser/nemo35lightning/tt-metal/models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/run_sweep_candidate.sh c07_bfp4_hifi2)"
+   ],
+   "hardware": "QuietBox2 Blackhole (2x p300c, 4 chips)",
+   "mesh": "MeshShape(1,4) ring, FABRIC_1D_RING, TP=4",
+   "commit": "7d3abaeeefc47c6a960b12391ca68b3a1ec3603e"
+  },
+  {
+   "config_id": "c08_lmhead_bfp8",
+   "precision_config_path": "doc/datatype_sweep/configs/c08_lmhead_bfp8.json",
+   "description": "Baseline + BFP8 LM head (stage-05 A/B re-established in the sweep matrix).",
+   "dtype_policy": "attn bfp4/mamba bfp4/moe bfp4/shared bfp4/lmhead bfp8; kv bfp8; ccl bfp8+bfp8; moe_act bfp8; resid bf16; logits bf16",
+   "fidelity_policy": "attn lofi/mamba lofi/moe lofi/lmhead lofi/router hifi4_fp32acc",
+   "layer_exceptions": {},
+   "tf_top1": 0.93,
+   "tf_top5": 1.0,
+   "tf_top100": 1.0,
+   "prefill_top1": 0.95,
+   "prefill_top5": 1.0,
+   "prefill_top100": 1.0,
+   "tokens": 100,
+   "reference": "readiness_aime24_chat.refpt (AIME24 chat template, 166-token prompt, 100 gen tokens, k=100)",
+   "tf_decode_t_s_u": 56.01,
+   "tf_decode_t_s_u_samples": [
+    56.01
+   ],
+   "tf_decode_regime": "trace-verified teacher forcing (run_teacher_forcing, enable_trace=True enforced; forced-token host write per step); value = mean of samples",
+   "tf_ttft_ms_eager_166": 574.03,
+   "warmed_ttft_ms_p128": 108.9,
+   "token_out_t_s_u": 64.58,
+   "token_out_ms_per_tok": 15.48,
+   "bench_tf_decode_ms_per_tok": 15.93,
+   "bench_regime": "warmed batch-1 prompt-128/gen-128 traced token-out, no per-step readback (bench_full_model.py)",
+   "pass": true,
+   "bar": {
+    "top1": 0.9,
+    "top5": 0.98,
+    "top100": 1.0
+   },
+   "commands": [
+    "NEMOTRON_PRECISION_CONFIG=/home/ttuser/nemo35lightning/tt-metal/models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/doc/datatype_sweep/configs/c08_lmhead_bfp8.json python /home/ttuser/nemo35lightning/tt-metal/models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/run_readiness.py teacher_forcing",
+    "NEMOTRON_PRECISION_CONFIG=/home/ttuser/nemo35lightning/tt-metal/models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/doc/datatype_sweep/configs/c08_lmhead_bfp8.json python /home/ttuser/nemo35lightning/tt-metal/models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/run_readiness.py prefill",
+    "NEMOTRON_PRECISION_CONFIG=/home/ttuser/nemo35lightning/tt-metal/models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/doc/datatype_sweep/configs/c08_lmhead_bfp8.json python /home/ttuser/nemo35lightning/tt-metal/models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/bench_full_model.py --gen-len 128 --prompt-len 128",
+    "(driver: bash /home/ttuser/nemo35lightning/tt-metal/models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/run_sweep_candidate.sh c08_lmhead_bfp8)"
+   ],
+   "hardware": "QuietBox2 Blackhole (2x p300c, 4 chips)",
+   "mesh": "MeshShape(1,4) ring, FABRIC_1D_RING, TP=4",
+   "commit": "7d3abaeeefc47c6a960b12391ca68b3a1ec3603e"
+  },
+  {
+   "config_id": "c04_moeact_bfp4",
+   "precision_config_path": "doc/datatype_sweep/configs/c04_moeact_bfp4.json",
+   "description": "Baseline + BFP4 MoE sparse expert intermediate activations.",
+   "dtype_policy": "attn bfp4/mamba bfp4/moe bfp4/shared bfp4/lmhead bfp4; kv bfp8; ccl bfp8+bfp8; moe_act bfp4; resid bf16; logits bf16",
+   "fidelity_policy": "attn lofi/mamba lofi/moe lofi/lmhead lofi/router hifi4_fp32acc",
+   "layer_exceptions": {},
+   "tf_top1": null,
+   "tf_top5": null,
+   "tf_top100": null,
+   "prefill_top1": null,
+   "prefill_top5": null,
+   "prefill_top100": null,
+   "tf_decode_t_s_u": null,
+   "warmed_ttft_ms_p128": null,
+   "token_out_t_s_u": null,
+   "pass": false,
+   "measurement_regime": "smoke + exact TTNN blocker (never reached a full-model run; not a Pareto point)",
+   "blocker": "ttnn.sparse_matmul with dtype=BFLOAT4_B output compiles a program inside mesh trace capture -> TT_FATAL 'Writes are not supported during trace capture' (fd_mesh_command_queue.cpp:665) + board wedge, even after identical eager warm calls with a stable program cache; BFLOAT8_B output identical call passes. Minimal repro: tests/repro_sparse_bfp4_trace_capture.py (runs/repro_sparse_bfp4_capture.log fatal, runs/repro_sparse_bfp8_control.log REPRO_PASS). $autofix evidence: AUTODEBUG_c04.md, E1 cache-growth probe (refuted per-call recompile), F1 AR-payload contract fix (kept; did not clear the capture blocker), E2 up/down bisection (both sides reproduce). Staged for OPERATOR upstream filing.",
+   "commands": [
+    "NEMOTRON_PRECISION_CONFIG=configs/c04_moeact_bfp4.json python tests/smoke_precision_config.py --out smoke/c04_moeact_bfp4.json --compare smoke/c00_baseline_bfp4lofi.json",
+    "MODE=down_bfp8|up_bfp8 NEMOTRON_PRECISION_CONFIG=configs/c04_moeact_bfp4.json python tests/probe_c04_bisect.py",
+    "python tests/repro_sparse_bfp4_trace_capture.py --dtype bfp4|bfp8"
+   ],
+   "hardware": "QuietBox2 Blackhole (2x p300c, 4 chips)",
+   "mesh": "MeshShape(1,4) ring, FABRIC_1D_RING, TP=4",
+   "tokens": null,
+   "reference": "readiness_aime24_chat.refpt (never reached: blocked at the reduced-model traced smoke)",
+   "commit": "7d3abaeeefc47c6a960b12391ca68b3a1ec3603e (pre-stage checkpoint; stage checkpoint SHA recorded in work_log.md after review)"
+  }
+ ]
+}

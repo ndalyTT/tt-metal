@@ -1,0 +1,42 @@
+{
+ "config": "models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/doc/datatype_sweep/configs/c01_kv_bfp4.json",
+ "prompt_len": 71,
+ "layers": [
+  0,
+  1,
+  5
+ ],
+ "top8_ids": [
+  10074,
+  79014,
+  124557,
+  113654,
+  77149,
+  47747,
+  129568,
+  109729
+ ],
+ "top8_vals": [
+  12.6875,
+  11.9375,
+  11.8125,
+  11.0,
+  10.875,
+  10.8125,
+  10.75,
+  10.6875
+ ],
+ "logits_l2": 893.8221435546875,
+ "decode_tokens": [
+  10074,
+  1170,
+  60707,
+  70002,
+  3963,
+  44903,
+  104149,
+  43407,
+  34374
+ ],
+ "logits_all_note": "full 131K-logit vector dropped after comparison (repo size); top8 + l2 retained. COMPARE lines with full-vector PCC are in the sibling .log files."
+}
