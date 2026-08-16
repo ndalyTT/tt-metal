@@ -31,7 +31,7 @@ os.environ.setdefault("NEMOTRON_WEIGHT_CACHE", "/home/ttuser/nemo35lightning/wei
 from models.autoports.nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4.tt.generator import NemotronGenerator
 from models.autoports.nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4.tt.model import open_full_model_mesh
 
-DOC = Path(__file__).resolve().parents[1] / "doc" / "full_model"
+DOC = Path(os.environ.get("LONG_DOC_DIR", Path(__file__).resolve().parents[1] / "doc" / "full_model"))
 
 
 @pytest.fixture(scope="module")

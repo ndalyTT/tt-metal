@@ -1,0 +1,4 @@
+ops csv (prefill): generated/profiler/reports/2026_08_16_20_31_08/ops_perf_results_2026_08_16_20_31_08.csv
+2026-08-16T20:31:10Z
+828d00cee120382d022f5dd5a9ef94a030648e0a
+raw ops csv excluded from repo artifacts (see provenance.txt for the generated path; filtered prefill_perf_report.csv kept per  artifact policy)

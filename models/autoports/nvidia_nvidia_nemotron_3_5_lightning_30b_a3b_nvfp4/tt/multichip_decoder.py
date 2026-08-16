@@ -129,6 +129,20 @@ class MultichipPolicy(OptPolicy):
     # the replicated layer contract in the real path (maxdiff 0.03/2.9/inf
     # across kinds, work_log step 8) — pinned to 1; do not raise either link
     # count without both the repro and the full bench passing
+    # -- stage-06 (optimized full model) knobs --------------------------------
+    moe_ep_prefill: bool = True  # prefill-only expert-parallel MoE weights:
+    # (stage-06 measured default: single-layer MoE prefill S=2048
+    # 89.5 -> 48.4 ms at identical PCC 0.9995, decode rows unchanged —
+    # doc/optimized_full_model/moe_sweep.log)
+    # shard the 128 experts across the 4 devices (full 1920 intermediate per
+    # expert) instead of the TP intermediate shard. Same per-device FLOPs,
+    # but the up sparse matmul's 1D grid gets 60 N tiles instead of 15 and
+    # the down matmul's K goes 15 -> 60 tiles. Decode keeps the TP shard +
+    # static-nnz contract untouched; the local-expert partial sums flow
+    # through the existing per-layer all-reduce. Costs one extra prefill
+    # weight copy (~190 MiB/layer/device).
+    moe_ep_up: tuple = (0, 42)  # (cores, in0_block_w) for the EP up matmul
+    moe_ep_down: tuple = (0, 12)  # (cores, in0_block_w) for the EP down matmul
 
 
 def open_multichip_mesh(trace_region_size=64 * 1024 * 1024):
@@ -632,6 +646,165 @@ class _MoEMixerTP(_MoEMixer):
             self.batch_mask = None
         if self.pol.moe_combine_matmul:
             self._init_combine_consts()  # replicated (constants are identical per device)
+
+        if self.pol.moe_ep_prefill:
+            # Prefill-only expert-parallel weight copies: experts sharded
+            # across devices, full (padded) intermediate per expert. The
+            # replicated router output is projected to the device's local
+            # expert columns with a sharded identity selector, so the same
+            # SPMD program computes each device's local-expert partial.
+            self.E_local = self.E // TP
+            self.inter_pad_g = self.inter_pad * TP  # 1920 (full padded inter)
+            self.ep_up_w = _shard(
+                mesh_device,
+                up.unsqueeze(0),
+                dim=1,
+                dtype=ed,
+                cache=_weight_cache_path(f"ep4_moe_up{inter_pad_g}_{fp(up)}", ed),
+            )
+            self.ep_down_w = _shard(
+                mesh_device,
+                down.unsqueeze(0),
+                dim=1,
+                dtype=ed,
+                cache=_weight_cache_path(f"ep4_moe_down{inter_pad_g}_{self.hidden_pad}s_{fp(down)}", ed),
+            )
+            self.ep_sel = _shard(
+                mesh_device, torch.eye(self.E).reshape(1, 1, self.E, self.E), dim=-1, dtype=ttnn.float32
+            )
+            # Sentinel: a 32-token group can route zero tokens to a device's
+            # 32 local experts (short/padded prompts). Bias local expert 0
+            # into every group's union so the sparse ops always see >=1
+            # active expert; its combine weight stays 0 for tokens that did
+            # not select it, so the contribution is exactly zero (BFP8/BFP4
+            # encode no NaN/Inf — the same argument the combine relies on).
+            one0 = torch.zeros(1, 1, 1, self.E_local)
+            one0[..., 0] = 1.0
+            self.ep_bias0 = _repl(mesh_device, one0, ttnn.float32)
+            self._init_ep_combine_consts()
+
+    def _init_ep_combine_consts(self):
+        """Local-expert (E_local) version of _init_combine_consts: the routed
+        combine over the device's 32 local experts is one matmul
+        `A @ view(down, (1,1,E_local*32,hidden_pad))` with
+        `A = (w_local @ R) * IdMask` (see the parent's docstring)."""
+        El, T = self.E_local, TILE
+        R = torch.zeros(El, El * T)
+        for e in range(El):
+            R[e, e * T : (e + 1) * T] = 1.0
+        ident = torch.eye(T).repeat(1, El)
+        rep = ttnn.ReplicateTensorToMesh(self.mesh)
+        self.ep_combine_R = ttnn.as_tensor(
+            R.reshape(1, 1, El, El * T),
+            dtype=self.dtype,
+            layout=ttnn.TILE_LAYOUT,
+            device=self.mesh,
+            memory_config=ttnn.DRAM_MEMORY_CONFIG,
+            mesh_mapper=rep,
+        )
+        self.ep_combine_mask = ttnn.as_tensor(
+            ident.reshape(1, 1, T, El * T),
+            dtype=self.dtype,
+            layout=ttnn.TILE_LAYOUT,
+            device=self.mesh,
+            memory_config=ttnn.DRAM_MEMORY_CONFIG,
+            mesh_mapper=rep,
+        )
+        self.ep_combine_wrep_pc = _mcast1d_cfg(self.mesh, TILE, El, El * T)
+        ibw = min(self.pol.moe_combine_ibw, El)  # K = E_local tiles
+        self.ep_combine_pc = _mcast1d_cfg(self.mesh, TILE, El * T, self.hidden_pad, in0_block_w=ibw)
+
+    def _experts(self, x_rows, weights, sel, T, nnz=None, decode=False):
+        """Prefill dispatches to the expert-parallel weights when enabled;
+        decode always uses the inherited TP path (static-nnz contract)."""
+        if decode or not self.pol.moe_ep_prefill:
+            return super()._experts(x_rows, weights, sel, T, nnz=nnz, decode=decode)
+        return self._experts_ep(x_rows, weights, sel, T)
+
+    def _experts_ep(self, x_rows, weights, sel, T):
+        G = T // TILE
+        ad = self.pol.moe_act_dtype
+        x4 = ttnn.reshape(x_rows, (1, G, TILE, self.hidden))
+
+        # Project the replicated dense-E router outputs onto the device's
+        # local expert columns (exact 0/1 selection; fp32 + fp32-acc).
+        sel_l = ttnn.matmul(sel, self.ep_sel, compute_kernel_config=self.hifi4, dtype=ttnn.float32)
+        sel_l = ttnn.add(sel_l, self.ep_bias0)  # sentinel: >=1 active local expert per group
+        w_l = ttnn.matmul(weights, self.ep_sel, compute_kernel_config=self.hifi4, dtype=ttnn.float32)
+
+        sg = ttnn.reshape(sel_l, (1, G, TILE, self.E_local))
+        union = ttnn.max(sg, dim=2, keepdim=True)  # (1,G,1,E_local) exact 0/1
+        sparsity = ttnn.typecast(
+            ttnn.to_layout(ttnn.permute(union, (0, 2, 1, 3)), ttnn.ROW_MAJOR_LAYOUT), ttnn.bfloat16
+        )
+        if G > 1:
+            expert_union = ttnn.max(union, dim=1, keepdim=True)
+            expert_union = ttnn.typecast(ttnn.to_layout(expert_union, ttnn.ROW_MAJOR_LAYOUT), ttnn.bfloat16)
+        else:
+            expert_union = sparsity
+
+        up = ttnn.sparse_matmul(
+            x4,
+            self.ep_up_w,
+            sparsity=sparsity,
+            nnz=None,  # local nonzero count varies per device
+            memory_config=ttnn.DRAM_MEMORY_CONFIG,
+            output_tile=ttnn.Tile([TILE, TILE]),
+            program_config=self._sparse_pc(TILE, self.inter_pad_g, self.pol.moe_ep_up, self.hidden),
+            dtype=ad,
+        )  # (1,G,1,E_local,32,inter_pad_g)
+        act = ttnn.unary_chain(
+            up, [ttnn.UnaryWithParam(ttnn.UnaryOpType.RELU), ttnn.UnaryWithParam(ttnn.UnaryOpType.SQUARE)]
+        )
+        if G == 1:
+            act = ttnn.reshape(act, (1, self.E_local, T, self.inter_pad_g))
+        else:
+            act = ttnn.reshape(act, (G, self.E_local, TILE, self.inter_pad_g))
+            act = ttnn.permute(act, (1, 0, 2, 3))
+            act = ttnn.reshape(act, (1, self.E_local, T, self.inter_pad_g))
+
+        down = ttnn.sparse_matmul(
+            act,
+            self.ep_down_w,
+            sparsity=expert_union,
+            nnz=None,
+            memory_config=ttnn.DRAM_MEMORY_CONFIG,
+            output_tile=ttnn.Tile([TILE, TILE]),
+            is_input_a_sparse=True,
+            program_config=self._sparse_pc(
+                T, self.hidden_pad, self.pol.moe_ep_down, self.inter_pad_g, allow_wide_ob=False
+            ),
+            dtype=ad,
+        )
+        down = ttnn.reshape(down, (1, self.E_local, T, self.hidden_pad))
+
+        if self.pol.moe_combine_matmul and G == 1 and T == TILE:
+            wt = ttnn.typecast(w_l, self.dtype)
+            wrep = ttnn.matmul(
+                wt,
+                self.ep_combine_R,
+                compute_kernel_config=self.hifi2,
+                dtype=self.dtype,
+                program_config=self.ep_combine_wrep_pc,
+                memory_config=ttnn.L1_MEMORY_CONFIG,
+            )
+            A = ttnn.multiply(wrep, self.ep_combine_mask, memory_config=ttnn.L1_MEMORY_CONFIG)
+            downv = ttnn.reshape(down, (1, 1, self.E_local * T, self.hidden_pad))
+            routed = ttnn.matmul(
+                A,
+                downv,
+                compute_kernel_config=self.combine_ck if self.pol.moe_combine_matmul else self.hifi2,
+                dtype=ad,
+                program_config=self.ep_combine_pc,
+                memory_config=ttnn.DRAM_MEMORY_CONFIG,
+            )
+        else:
+            w_e = ttnn.permute(ttnn.reshape(ttnn.typecast(w_l, self.dtype), (1, T, self.E_local, 1)), (0, 2, 1, 3))
+            routed = ttnn.multiply(down, w_e)  # (1,E_local,T,hidden_pad)
+            routed = ttnn.sum(routed, dim=1, keepdim=True)
+        if self.hidden_pad != self.hidden:
+            routed = ttnn.slice(routed, (0, 0, 0, 0), (1, 1, T, self.hidden))
+        return routed
 
 
 # ---------------------------------------------------------------------------

@@ -1,0 +1,37 @@
+{
+ "stage": "optimized-full-model",
+ "mesh": "QuietBox2 Blackhole 2 x p300c, MeshShape(1,4) physical ring, FABRIC_1D_RING, Ring CCLs, 1 link per CCL",
+ "workload": {"profile": "single_user_decode", "prompt_len": 128, "gen_len": 128, "batch": 1},
+ "ttft_ms": 108.6,
+ "ttft_ms_before": 147.9,
+ "decode_ms_per_token_e2e": 15.39,
+ "decode_ms_per_token_e2e_with_per_step_readback": 15.43,
+ "teacher_forcing_ms_per_token": 15.75,
+ "decode_ms_per_token_device": 13.05,
+ "decode_device_math": "stage-04 per-layer device times (6x0.092 + 23x0.182 + 23x0.343 ms) = 12.63 + measured terminal-path device work 0.42 ms (tracy/terminal_perf_report.txt)",
+ "layer_stack_e2e_lower_bound_ms": 15.49,
+ "layer_stack_math": "stage-04 traced per-layer e2e decode (6x106 + 23x298 + 23x348 us); the measured full model (15.39) is AT this bound - the 2.4 ms gap between device-time and e2e bounds is per-layer op-launch latency inside the trace, dominated by mamba (~55 ops/step, ~116 us/layer, stage-04 known issue #4)",
+ "roofline_ms_per_token_estimate": 1.02,
+ "roofline_math": "stage-04 per-layer DRAM rooflines (6x0.0079 + 23x0.0137 + 23x0.0244 ms) + BFP4 LM head 49.5 MB/device / 512 GB/s",
+ "prefill_throughput": {
+  "moe_layer_prefill_s2048_ms_before": 89.5,
+  "moe_layer_prefill_s2048_ms_after": 48.4,
+  "stack_163840_tokens_s_after": 90.2,
+  "stack_163840_tokens_before": "3.9 h in the stage-05 1M attempt over the same range (contaminated run - see work_log step 6); clean TP probe measured 13.5 s per 16K chunk",
+  "full_1m_prefill_extrapolation_min": 14.4
+ },
+ "named_limitations": [
+  "decode is launch-bound at the stage-04 layer-stack e2e bound: ~2.4 ms/tok of per-layer op-launch latency inside the trace, dominated by mamba's ~55 small ops/step (decoder-stack property; op-count reduction is decoder-stage scope)",
+  "MoE prefill floor: 32-token tile-granularity expert-union sparsity computes ~86% of dense FLOPs (~110 of 128 experts active per group at top_k=8); EP sharding fixed the 15-core up-matmul starvation, the residual floor is the sparse-op granularity",
+  "sparse down matmul pinned to out_block=(1,1) on the is_input_a_sparse path (silent-corruption repro tests/repro_sparse_matmul_out_block.py) - caps down-matmul efficiency in prefill",
+  "traced prefill covers prompt lengths <= 2048 (dispatch-bound regime); longer single-chunk prompts stay eager where dispatch overlaps device work",
+  "sampled (non-greedy) requests refresh the RNG seed tensor once per step from host (canonical seed-manager contract; greedy has zero steady-state host writes)"
+ ],
+ "artifacts": {
+  "before": "bench_before.log, probe_ttft_before.log, probe_depth_tp_before.log",
+  "after": "bench_after.log, probe_ttft_after.log, probe_depth_ep_after.log",
+  "sweeps": "moe_sweep.log, moe_ep_geo.log",
+  "tracy": "tracy/ (terminal path + EP moe prefill; per-kind decode reports are stage-04 artifacts, policy unchanged)",
+  "gates": "teacher_forcing.log, prefill_check.log, autoregressive_run.log, qualitative/, degenerate_check.json"
+ }
+}

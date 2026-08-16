@@ -1,0 +1,50 @@
+{
+ "verdict": "pass",
+ "stage": "optimized-full-model",
+ "summary": "All 6 chat-template prompts produce coherent, on-task 'thinking process' reasoning openings on both TT (optimized path: EP prefill + traced single-chunk prefill + traced split-sampling decode) and the HF bf16-dequant control; greedy outputs share 10-38-token exact prefixes then diverge in content only (expected under NVFP4/BFP4 quantization). No repetition, echo, wrong language, control-token leakage, or truncation in any output. Same prompt renderer as the control (apply_chat_template, add_generation_prompt=True).",
+ "controls": "hf_outputs.json regenerated this stage from /home/ttuser/nemo35lightning/hf_dequant_bf16 (CPU, greedy, same rendered prompts)",
+ "per_prompt": [
+  {
+   "prompt_id": 0,
+   "shared_greedy_prefix_tokens": 14,
+   "tt_snippet": "Here's a thinking process:\n\n1.  **Analyze the Request:** The user wants a haiku about machine learning.\n2.  **Understand",
+   "hf_snippet": "Here's a thinking process:\n\n1.  **Analyze the Request:**\n   - User wants a haiku about machine learning.\n   - Haiku stru",
+   "tt_style_matches_control": true
+  },
+  {
+   "prompt_id": 1,
+   "shared_greedy_prefix_tokens": 12,
+   "tt_snippet": "Here's a thinking process:\n\n1.  **Analyze the User's Request:**\n   - **Topic:** Difference between supervised and unsupe",
+   "hf_snippet": "Here's a thinking process:\n\n1.  **Analyze User Request:**\n   - **Topic:** Difference between supervised and unsupervised",
+   "tt_style_matches_control": true
+  },
+  {
+   "prompt_id": 2,
+   "shared_greedy_prefix_tokens": 12,
+   "tt_snippet": "Here's a thinking process:\n\n1.  **Analyze the User's Request:**\n   - User wants me to complete a story starter: \"Once up",
+   "hf_snippet": "Here's a thinking process:\n\n1.  **Analyze User Input:**\n   - User wants me to complete a story.\n   - Starting sentence: ",
+   "tt_style_matches_control": true
+  },
+  {
+   "prompt_id": 3,
+   "shared_greedy_prefix_tokens": 38,
+   "tt_snippet": "Here's a thinking process:\n\n1.  **Analyze User Input:** User asks \"What are the three laws of thermodynamics?\"\n2.  **Ide",
+   "hf_snippet": "Here's a thinking process:\n\n1.  **Analyze User Input:** User asks \"What are the three laws of thermodynamics?\"\n2.  **Ide",
+   "tt_style_matches_control": true
+  },
+  {
+   "prompt_id": 4,
+   "shared_greedy_prefix_tokens": 14,
+   "tt_snippet": "Here's a thinking process:\n\n1.  **Analyze the Request:**\n   - User wants to translate the English sentence \"Hello, how a",
+   "hf_snippet": "Here's a thinking process:\n\n1.  **Analyze the Request:** The user wants to translate the English phrase \"Hello, how are ",
+   "tt_style_matches_control": true
+  },
+  {
+   "prompt_id": 5,
+   "shared_greedy_prefix_tokens": 10,
+   "tt_snippet": "Here's a thinking process:\n\n1.  **Analyze the User's Request:**\n   - **Goal:** Write a Python function to calculate the ",
+   "hf_snippet": "Here's a thinking process:\n\n1.  **Understand User Request**: The user wants a Python function to calculate the Fibonacci",
+   "tt_style_matches_control": true
+  }
+ ]
+}

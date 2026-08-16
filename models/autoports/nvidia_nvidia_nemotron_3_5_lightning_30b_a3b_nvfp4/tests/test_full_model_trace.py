@@ -179,6 +179,25 @@ def test_greedy_sampled_greedy_switch(gen):
     assert greedy1 == greedy2, "greedy must be unaffected by an interleaved sampled request"
 
 
+def test_traced_prefill_equivalence_and_usage(gen):
+    """The traced single-chunk prefill path must (a) actually replay a
+    captured prefill trace once a length is warm and (b) produce greedy
+    tokens identical to the eager visits of the same length. Visit 1 of a
+    novel length is eager (compiles; marks traces dirty), visit 2 is eager
+    + capture, visit 3 replays the trace."""
+    prompt = [(13 * i + 7) % 100000 + 10 for i in range(77)]
+    outs = []
+    for i in range(3):
+        gen.reset()
+        gen.reset_counters()
+        outs.append(gen.generate(prompt, 6, next_input=None, enable_trace=True, stop_on_eos=False))
+        expected_replays = 1 if i == 2 else 0
+        assert gen.counters["prefill_trace_replays"] == expected_replays, (
+            f"visit {i}: prefill_trace_replays={gen.counters['prefill_trace_replays']}, " f"expected {expected_replays}"
+        )
+    assert outs[0] == outs[1] == outs[2], f"eager/captured/replayed prefill outputs differ: {outs}"
+
+
 def test_repeated_greedy_deterministic(gen):
     gen.reset()
     a = gen.generate(PROMPT, 8, next_input=None, enable_trace=True, stop_on_eos=False)

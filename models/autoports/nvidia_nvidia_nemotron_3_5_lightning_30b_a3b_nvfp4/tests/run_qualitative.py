@@ -29,7 +29,7 @@ import torch
 os.environ.setdefault("NEMOTRON_WEIGHT_CACHE", "/home/ttuser/nemo35lightning/weight_cache")
 
 MODEL_DIR = Path(__file__).resolve().parents[1]
-OUT_DIR = MODEL_DIR / "doc" / "full_model" / "qualitative"
+OUT_DIR = Path(os.environ.get("QUAL_OUT_DIR", MODEL_DIR / "doc" / "full_model" / "qualitative"))
 PROMPTS_FILE = Path("models/common/readiness_check/vllm_prompts.txt")
 DEQUANT = "/home/ttuser/nemo35lightning/hf_dequant_bf16"
 GEN_LEN = 128

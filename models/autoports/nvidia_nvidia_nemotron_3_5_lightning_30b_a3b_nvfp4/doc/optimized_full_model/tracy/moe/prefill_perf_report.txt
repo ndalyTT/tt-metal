@@ -1,0 +1,873 @@
+Detected CSV format: v2.1 (with device arch and worker core count)
+Using architecture from CSV: blackhole
+Architecture: blackhole, Worker cores: 110
+Sorting CSV by 'HOST START TS' column...
+Using operations after 'PERF_PREFILL'.
+Using operations until 'PERF_PREFILL_END'.
+Detected data from 4 devices. Merging device data...
+Warning: SparseMatmulDeviceOperation rows without numeric nnz were found. Their DRAM/FLOP utilization is omitted; pass --active-experts K to model K active experts per input batch group.
+
+🚀 Performance Report 🚀
+========================
+
+ID     Total %  Bound  OP Code                                                     Device   Device Time  Op-to-Op Gap  Cores  DRAM      DRAM %  FLOPs         FLOPs %  Math Fidelity
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ 1484    0.3 %         LayerNormDeviceOperation                                          0        43 μs                   16                                                  BF16, BF16 => BF16
+ 1487    0.6 %   SLOW  MatmulDeviceOperation 512 x 2688 x 128                            1        51 μs         40 μs     16   73 GB/s  14.2 %    6.9 TFLOPs   31.3 %  HiFi4 BF16 x BF16 => FP32
+ 1494    0.2 %         UnaryDeviceOperation                                              2         3 μs         31 μs    110                                                        FP32 => FP32
+ 1495    0.6 %         BinaryNgDeviceOperation                                           1        14 μs         79 μs    110                                                  FP32, FP32 => FP32
+ 1502    0.2 %         ReduceDeviceOperation                                             2         4 μs         30 μs     16                                                        FP32 => FP32
+ 1506    0.6 %         BinaryNgDeviceOperation                                           2         7 μs         79 μs    110                                                  FP32, FP32 => FP32
+ 1507    0.2 %         TypecastDeviceOperation                                           1         2 μs         29 μs     64                                                        FP32 => BF16
+ 1512    0.5 %         TopKDeviceOperation                                               0        25 μs         41 μs     16                                                        BF16 => BF16
+ 1515    0.1 %         SliceDeviceOperation                                              1         1 μs         13 μs     16                                                        BF16 => BF16
+ 1520    0.2 %         SliceDeviceOperation                                              0         1 μs         28 μs     16                                                    UINT16 => UINT16
+ 1525    0.5 %         UnaryDeviceOperation                                              3         1 μs         66 μs    110                                                        BF16 => BF16
+ 1529    0.1 %         TypecastDeviceOperation                                           3         2 μs         15 μs     64                                                        FP32 => BF16
+ 1531    0.3 %         UnaryDeviceOperation                                              1         1 μs         44 μs    110                                                        BF16 => BF16
+ 1535    0.2 %         UntilizeDeviceOperation                                           1         4 μs         31 μs     16                                                        BF16 => BF16
+ 1540    0.3 %         UntilizeWithUnpaddingDeviceOperation                              0        10 μs         34 μs     16                                                    UINT16 => UINT16
+ 1545    0.2 %         UntilizeWithUnpaddingDeviceOperation                              3        10 μs         17 μs     16                                                        BF16 => BF16
+ 1549    0.2 %         ScatterDeviceOperation                                            3        14 μs         22 μs    110                                                BF16, UINT16 => BF16
+ 1554    0.1 %         TilizeDeviceOperation                                             2         3 μs         17 μs     16                                                        BF16 => BF16
+ 1555    0.2 %         TypecastDeviceOperation                                           1         2 μs         29 μs     64                                                        BF16 => FP32
+ 1561    0.5 %         BinaryNgDeviceOperation                                           3         3 μs         66 μs    110                                                  FP32, FP32 => FP32
+ 1563    0.2 %         ReduceDeviceOperation                                             1         4 μs         22 μs     16                                                        FP32 => FP32
+ 1568    0.5 %         BinaryNgDeviceOperation                                           0         3 μs         63 μs    110                                                        FP32 => FP32
+ 1574    0.4 %         BinaryNgDeviceOperation                                           2         8 μs         54 μs    110                                                  FP32, FP32 => FP32
+ 1575    0.4 %         SliceDeviceOperation                                              1         1 μs         54 μs     84                                                        BF16 => BF16
+ 1580    0.1 %         SliceDeviceOperation                                              0         1 μs         14 μs      4                                                        FP32 => FP32
+ 1586    0.1 %         SliceDeviceOperation                                              2         1 μs         16 μs      4                                                        FP32 => FP32
+ 1589    0.3 %   SLOW  MatmulDeviceOperation 32 x 128 x 32                               3         2 μs         40 μs      1   17 GB/s   3.4 %    0.1 TFLOPs    8.9 %  HiFi4 FP32 x FP32 => FP32
+ 1593    0.4 %         BinaryNgDeviceOperation                                           3        12 μs         50 μs    110                                                  FP32, FP32 => FP32
+ 1596    0.0 %   SLOW  MatmulDeviceOperation 32 x 128 x 32                               0         2 μs          2 μs      1   18 GB/s   3.4 %    0.1 TFLOPs    9.0 %  HiFi4 FP32 x FP32 => FP32
+ 1599    0.1 %         ReduceDeviceOperation                                             1         1 μs         17 μs      1                                                        FP32 => FP32
+ 1606    0.4 %         TransposeDeviceOperation                                          2         2 μs         55 μs    110                                                        FP32 => FP32
+ 1609    0.2 %         UntilizeWithUnpaddingDeviceOperation                              3         1 μs         29 μs      1                                                        FP32 => FP32
+ 1611    0.2 %         TypecastDeviceOperation                                           1         1 μs         23 μs      1                                                        FP32 => BF16
+ 1618    0.7 %         UnaryDeviceOperation                                              2        11 μs         91 μs    110                                                  BFP8, BFP8 => BFP8
+ 1619    2.6 %         SparseMatmulDeviceOperation active=?/32 x 32 x 2688 x 1920        1       357 μs         19 μs     60                                            LoFi BF16 x BFP4 => BFP8
+ 1625    0.1 %         UnaryDeviceOperation                                              3        12 μs          0 μs    110                                                        BFP8 => BFP8
+ 1627    0.1 %         UnaryDeviceOperation                                              1        17 μs          1 μs    110                                                  BFP8, BFP8 => BFP8
+ 1631    2.3 %         SparseMatmulDeviceOperation active=?/32 x 32 x 1920 x 2816        1       342 μs          0 μs     88                                            LoFi BFP8 x BFP4 => BFP8
+ 1636    0.0 %         TypecastDeviceOperation                                           0         1 μs          1 μs      1                                                        FP32 => BF16
+ 1641    0.0 %   SLOW  MatmulDeviceOperation 32 x 32 x 1024                              3         3 μs          1 μs     32   25 GB/s   4.9 %    0.8 TFLOPs    0.9 %  HiFi2 BF16 x BF16 => BF16
+ 1643    0.0 %         BinaryNgDeviceOperation                                           1         3 μs          1 μs    110                                                  BF16, BF16 => BF16
+ 1650    0.1 %   SLOW  MatmulDeviceOperation 32 x 1024 x 2816                            2        12 μs          0 μs     88  257 GB/s  50.2 %   16.0 TFLOPs    6.6 %  HiFi2 BF16 x BFP8 => BFP8
+ 1653    0.0 %         SliceDeviceOperation                                              3         2 μs          1 μs     84                                                        BFP8 => BFP8
+ 1657    0.0 %         SliceDeviceOperation                                              3         2 μs          1 μs     84                                                        BF16 => BF16
+ 1662    0.0 %         SliceDeviceOperation                                              2         1 μs          1 μs      4                                                        FP32 => FP32
+ 1666    0.0 %         SliceDeviceOperation                                              2         1 μs          1 μs      4                                                        FP32 => FP32
+ 1670    0.0 %   SLOW  MatmulDeviceOperation 32 x 128 x 32                               2         2 μs          2 μs      1   18 GB/s   3.5 %    0.1 TFLOPs    9.2 %  HiFi4 FP32 x FP32 => FP32
+ 1673    0.1 %         BinaryNgDeviceOperation                                           3        13 μs          1 μs    110                                                  FP32, FP32 => FP32
+ 1677    0.0 %   SLOW  MatmulDeviceOperation 32 x 128 x 32                               3         2 μs          2 μs      1   18 GB/s   3.5 %    0.1 TFLOPs    9.3 %  HiFi4 FP32 x FP32 => FP32
+ 1679    0.0 %         ReduceDeviceOperation                                             1         1 μs          2 μs      1                                                        FP32 => FP32
+ 1683    0.0 %         TransposeDeviceOperation                                          1         3 μs          1 μs    110                                                        FP32 => FP32
+ 1687    0.0 %         UntilizeWithUnpaddingDeviceOperation                              1         1 μs          1 μs      1                                                        FP32 => FP32
+ 1691    0.0 %         TypecastDeviceOperation                                           1         1 μs          1 μs      1                                                        FP32 => BF16
+ 1696    0.1 %         UnaryDeviceOperation                                              0        11 μs          1 μs    110                                                  BFP8, BFP8 => BFP8
+ 1699    2.5 %         SparseMatmulDeviceOperation active=?/32 x 32 x 2688 x 1920        1       359 μs          1 μs     60                                            LoFi BF16 x BFP4 => BFP8
+ 1706    0.1 %         UnaryDeviceOperation                                              2        12 μs          0 μs    110                                                        BFP8 => BFP8
+ 1708    0.1 %         UnaryDeviceOperation                                              0        16 μs          0 μs    110                                                  BFP8, BFP8 => BFP8
+ 1714    2.3 %         SparseMatmulDeviceOperation active=?/32 x 32 x 1920 x 2816        2       343 μs          0 μs     88                                            LoFi BFP8 x BFP4 => BFP8
+ 1715    0.0 %         TypecastDeviceOperation                                           1         1 μs          1 μs      1                                                        FP32 => BF16
+ 1722    0.0 %   SLOW  MatmulDeviceOperation 32 x 32 x 1024                              2         3 μs          1 μs     32   25 GB/s   4.9 %    0.8 TFLOPs    0.9 %  HiFi2 BF16 x BF16 => BF16
+ 1725    0.0 %         BinaryNgDeviceOperation                                           3         3 μs          1 μs    110                                                  BF16, BF16 => BF16
+ 1729    0.1 %   SLOW  MatmulDeviceOperation 32 x 1024 x 2816                            3        11 μs          0 μs     88  276 GB/s  53.8 %   17.1 TFLOPs    7.0 %  HiFi2 BF16 x BFP8 => BFP8
+ 1733    0.0 %         SliceDeviceOperation                                              3         2 μs          1 μs     84                                                        BFP8 => BFP8
+ 1737    0.0 %         SliceDeviceOperation                                              3         2 μs          1 μs     84                                                        BF16 => BF16
+ 1740    0.0 %         SliceDeviceOperation                                              0         2 μs          1 μs      4                                                        FP32 => FP32
+ 1744    0.0 %         SliceDeviceOperation                                              0         2 μs          1 μs      4                                                        FP32 => FP32
+ 1747    0.0 %   SLOW  MatmulDeviceOperation 32 x 128 x 32                               1         2 μs          2 μs      1   18 GB/s   3.4 %    0.1 TFLOPs    9.0 %  HiFi4 FP32 x FP32 => FP32
+ 1752    0.1 %         BinaryNgDeviceOperation                                           0        13 μs          1 μs    110                                                  FP32, FP32 => FP32
+ 1756    0.0 %   SLOW  MatmulDeviceOperation 32 x 128 x 32                               0         2 μs          2 μs      1   18 GB/s   3.5 %    0.1 TFLOPs    9.2 %  HiFi4 FP32 x FP32 => FP32
+ 1759    0.0 %         ReduceDeviceOperation                                             1         1 μs          2 μs      1                                                        FP32 => FP32
+ 1764    0.0 %         TransposeDeviceOperation                                          0         3 μs          1 μs    110                                                        FP32 => FP32
+ 1767    0.0 %         UntilizeWithUnpaddingDeviceOperation                              1         1 μs          2 μs      1                                                        FP32 => FP32
+ 1771    0.0 %         TypecastDeviceOperation                                           1         1 μs          1 μs      1                                                        FP32 => BF16
+ 1778    0.1 %         UnaryDeviceOperation                                              2        11 μs          1 μs    110                                                  BFP8, BFP8 => BFP8
+ 1780    2.5 %         SparseMatmulDeviceOperation active=?/32 x 32 x 2688 x 1920        0       366 μs          1 μs     60                                            LoFi BF16 x BFP4 => BFP8
+ 1784    0.1 %         UnaryDeviceOperation                                              0        12 μs          0 μs    110                                                        BFP8 => BFP8
+ 1787    0.1 %         UnaryDeviceOperation                                              1        16 μs          0 μs    110                                                  BFP8, BFP8 => BFP8
+ 1792    2.4 %         SparseMatmulDeviceOperation active=?/32 x 32 x 1920 x 2816        0       356 μs          0 μs     88                                            LoFi BFP8 x BFP4 => BFP8
+ 1795    0.0 %         TypecastDeviceOperation                                           1         1 μs          1 μs      1                                                        FP32 => BF16
+ 1801    0.0 %   SLOW  MatmulDeviceOperation 32 x 32 x 1024                              3         3 μs          1 μs     32   25 GB/s   4.9 %    0.8 TFLOPs    0.9 %  HiFi2 BF16 x BF16 => BF16
+ 1805    0.0 %         BinaryNgDeviceOperation                                           3         3 μs          1 μs    110                                                  BF16, BF16 => BF16
+ 1810    0.1 %   SLOW  MatmulDeviceOperation 32 x 1024 x 2816                            2        11 μs          0 μs     88  277 GB/s  54.0 %   17.2 TFLOPs    7.1 %  HiFi2 BF16 x BFP8 => BFP8
+ 1813    0.0 %         SliceDeviceOperation                                              3         2 μs          1 μs     84                                                        BFP8 => BFP8
+ 1817    0.0 %         SliceDeviceOperation                                              3         2 μs          0 μs     84                                                        BF16 => BF16
+ 1822    0.0 %         SliceDeviceOperation                                              2         1 μs          1 μs      4                                                        FP32 => FP32
+ 1826    0.0 %         SliceDeviceOperation                                              2         2 μs          1 μs      4                                                        FP32 => FP32
+ 1827    0.0 %   SLOW  MatmulDeviceOperation 32 x 128 x 32                               1         2 μs          2 μs      1   18 GB/s   3.5 %    0.1 TFLOPs    9.3 %  HiFi4 FP32 x FP32 => FP32
+ 1833    0.1 %         BinaryNgDeviceOperation                                           3        13 μs          1 μs    110                                                  FP32, FP32 => FP32
+ 1838    0.0 %   SLOW  MatmulDeviceOperation 32 x 128 x 32                               2         2 μs          2 μs      1   18 GB/s   3.4 %    0.1 TFLOPs    9.0 %  HiFi4 FP32 x FP32 => FP32
+ 1840    0.0 %         ReduceDeviceOperation                                             0         2 μs          2 μs      1                                                        FP32 => FP32
+ 1844    0.0 %         TransposeDeviceOperation                                          0         3 μs          1 μs    110                                                        FP32 => FP32
+ 1847    0.0 %         UntilizeWithUnpaddingDeviceOperation                              1         1 μs          2 μs      1                                                        FP32 => FP32
+ 1851    0.0 %         TypecastDeviceOperation                                           1         1 μs          2 μs      1                                                        FP32 => BF16
+ 1858    0.1 %         UnaryDeviceOperation                                              2        11 μs          1 μs    110                                                  BFP8, BFP8 => BFP8
+ 1860    2.5 %         SparseMatmulDeviceOperation active=?/32 x 32 x 2688 x 1920        0       365 μs          1 μs     60                                            LoFi BF16 x BFP4 => BFP8
+ 1864    0.1 %         UnaryDeviceOperation                                              0        12 μs          0 μs    110                                                        BFP8 => BFP8
+ 1867    0.1 %         UnaryDeviceOperation                                              1        16 μs          0 μs    110                                                  BFP8, BFP8 => BFP8
+ 1872    2.5 %         SparseMatmulDeviceOperation active=?/32 x 32 x 1920 x 2816        0       358 μs          0 μs     88                                            LoFi BFP8 x BFP4 => BFP8
+ 1878    0.0 %         TypecastDeviceOperation                                           2         1 μs          1 μs      1                                                        FP32 => BF16
+ 1881    0.0 %   SLOW  MatmulDeviceOperation 32 x 32 x 1024                              3         3 μs          1 μs     32   25 GB/s   4.9 %    0.8 TFLOPs    0.9 %  HiFi2 BF16 x BF16 => BF16
+ 1885    0.0 %         BinaryNgDeviceOperation                                           3         3 μs          1 μs    110                                                  BF16, BF16 => BF16
+ 1890    0.1 %   SLOW  MatmulDeviceOperation 32 x 1024 x 2816                            2        11 μs          0 μs     88  264 GB/s  51.6 %   16.4 TFLOPs    6.7 %  HiFi2 BF16 x BFP8 => BFP8
+ 1892    0.0 %         SliceDeviceOperation                                              0         2 μs          1 μs     84                                                        BFP8 => BFP8
+ 1896    0.0 %         SliceDeviceOperation                                              0         2 μs          1 μs     84                                                        BF16 => BF16
+ 1902    0.0 %         SliceDeviceOperation                                              2         2 μs          1 μs      4                                                        FP32 => FP32
+ 1906    0.0 %         SliceDeviceOperation                                              2         2 μs          1 μs      4                                                        FP32 => FP32
+ 1908    0.0 %   SLOW  MatmulDeviceOperation 32 x 128 x 32                               0         2 μs          2 μs      1   18 GB/s   3.4 %    0.1 TFLOPs    9.1 %  HiFi4 FP32 x FP32 => FP32
+ 1914    0.1 %         BinaryNgDeviceOperation                                           2        13 μs          1 μs    110                                                  FP32, FP32 => FP32
+ 1915    0.0 %   SLOW  MatmulDeviceOperation 32 x 128 x 32                               1         2 μs          1 μs      1   18 GB/s   3.5 %    0.1 TFLOPs    9.3 %  HiFi4 FP32 x FP32 => FP32
+ 1921    0.0 %         ReduceDeviceOperation                                             3         1 μs          2 μs      1                                                        FP32 => FP32
+ 1926    0.0 %         TransposeDeviceOperation                                          2         3 μs          1 μs    110                                                        FP32 => FP32
+ 1929    0.0 %         UntilizeWithUnpaddingDeviceOperation                              3         1 μs          2 μs      1                                                        FP32 => FP32
+ 1934    0.0 %         TypecastDeviceOperation                                           2         1 μs          2 μs      1                                                        FP32 => BF16
+ 1937    0.1 %         UnaryDeviceOperation                                              3        11 μs          1 μs    110                                                  BFP8, BFP8 => BFP8
+ 1940    2.4 %         SparseMatmulDeviceOperation active=?/32 x 32 x 2688 x 1920        0       346 μs          1 μs     60                                            LoFi BF16 x BFP4 => BFP8
+ 1945    0.1 %         UnaryDeviceOperation                                              3        12 μs          0 μs    110                                                        BFP8 => BFP8
+ 1950    0.1 %         UnaryDeviceOperation                                              2        16 μs          0 μs    110                                                  BFP8, BFP8 => BFP8
+ 1952    2.4 %         SparseMatmulDeviceOperation active=?/32 x 32 x 1920 x 2816        0       344 μs          0 μs     88                                            LoFi BFP8 x BFP4 => BFP8
+ 1957    0.0 %         TypecastDeviceOperation                                           3         1 μs          1 μs      1                                                        FP32 => BF16
+ 1961    0.0 %   SLOW  MatmulDeviceOperation 32 x 32 x 1024                              3         3 μs          1 μs     32   25 GB/s   4.9 %    0.8 TFLOPs    0.9 %  HiFi2 BF16 x BF16 => BF16
+ 1964    0.0 %         BinaryNgDeviceOperation                                           0         3 μs          1 μs    110                                                  BF16, BF16 => BF16
+ 1967    0.1 %   SLOW  MatmulDeviceOperation 32 x 1024 x 2816                            1        11 μs          0 μs     88  265 GB/s  51.8 %   16.5 TFLOPs    6.8 %  HiFi2 BF16 x BFP8 => BFP8
+ 1973    0.0 %         SliceDeviceOperation                                              3         2 μs          1 μs     84                                                        BFP8 => BFP8
+ 1977    0.0 %         SliceDeviceOperation                                              3         2 μs          1 μs     84                                                        BF16 => BF16
+ 1979    0.0 %         SliceDeviceOperation                                              1         2 μs          1 μs      4                                                        FP32 => FP32
+ 1983    0.0 %         SliceDeviceOperation                                              1         2 μs          1 μs      4                                                        FP32 => FP32
+ 1987    0.0 %   SLOW  MatmulDeviceOperation 32 x 128 x 32                               1         2 μs          2 μs      1   18 GB/s   3.4 %    0.1 TFLOPs    9.1 %  HiFi4 FP32 x FP32 => FP32
+ 1994    0.1 %         BinaryNgDeviceOperation                                           2        13 μs          1 μs    110                                                  FP32, FP32 => FP32
+ 1995    0.0 %   SLOW  MatmulDeviceOperation 32 x 128 x 32                               1         2 μs          2 μs      1   18 GB/s   3.5 %    0.1 TFLOPs    9.1 %  HiFi4 FP32 x FP32 => FP32
+ 2000    0.0 %         ReduceDeviceOperation                                             0         1 μs          2 μs      1                                                        FP32 => FP32
+ 2005    0.0 %         TransposeDeviceOperation                                          3         3 μs          1 μs    110                                                        FP32 => FP32
+ 2010    0.0 %         UntilizeWithUnpaddingDeviceOperation                              2         1 μs          2 μs      1                                                        FP32 => FP32
+ 2012    0.0 %         TypecastDeviceOperation                                           0         1 μs          2 μs      1                                                        FP32 => BF16
+ 2016    0.1 %         UnaryDeviceOperation                                              0        11 μs          1 μs    110                                                  BFP8, BFP8 => BFP8
+ 2022    2.2 %         SparseMatmulDeviceOperation active=?/32 x 32 x 2688 x 1920        2       326 μs          1 μs     60                                            LoFi BF16 x BFP4 => BFP8
+ 2025    0.1 %         UnaryDeviceOperation                                              3        12 μs          0 μs    110                                                        BFP8 => BFP8
+ 2030    0.1 %         UnaryDeviceOperation                                              2        16 μs          0 μs    110                                                  BFP8, BFP8 => BFP8
+ 2034    2.1 %         SparseMatmulDeviceOperation active=?/32 x 32 x 1920 x 2816        2       309 μs          0 μs     88                                            LoFi BFP8 x BFP4 => BFP8
+ 2038    0.0 %         TypecastDeviceOperation                                           2         1 μs          1 μs      1                                                        FP32 => BF16
+ 2042    0.0 %   SLOW  MatmulDeviceOperation 32 x 32 x 1024                              2         3 μs          1 μs     32   25 GB/s   4.9 %    0.8 TFLOPs    0.9 %  HiFi2 BF16 x BF16 => BF16
+ 2044    0.0 %         BinaryNgDeviceOperation                                           0         3 μs          1 μs    110                                                  BF16, BF16 => BF16
+ 2050    0.1 %   SLOW  MatmulDeviceOperation 32 x 1024 x 2816                            2        11 μs          0 μs     88  264 GB/s  51.6 %   16.4 TFLOPs    6.7 %  HiFi2 BF16 x BFP8 => BFP8
+ 2051    0.0 %         SliceDeviceOperation                                              1         2 μs          1 μs     84                                                        BFP8 => BFP8
+ 2057    0.0 %         SliceDeviceOperation                                              3         2 μs          1 μs     84                                                        BF16 => BF16
+ 2060    0.0 %         SliceDeviceOperation                                              0         2 μs          1 μs      4                                                        FP32 => FP32
+ 2064    0.0 %         SliceDeviceOperation                                              0         2 μs          1 μs      4                                                        FP32 => FP32
+ 2070    0.0 %   SLOW  MatmulDeviceOperation 32 x 128 x 32                               2         2 μs          1 μs      1   18 GB/s   3.4 %    0.1 TFLOPs    9.1 %  HiFi4 FP32 x FP32 => FP32
+ 2071    0.1 %         BinaryNgDeviceOperation                                           1        13 μs          1 μs    110                                                  FP32, FP32 => FP32
+ 2075    0.0 %   SLOW  MatmulDeviceOperation 32 x 128 x 32                               1         2 μs          1 μs      1   18 GB/s   3.4 %    0.1 TFLOPs    9.0 %  HiFi4 FP32 x FP32 => FP32
+ 2080    0.0 %         ReduceDeviceOperation                                             0         1 μs          2 μs      1                                                        FP32 => FP32
+ 2083    0.0 %         TransposeDeviceOperation                                          1         3 μs          1 μs    110                                                        FP32 => FP32
+ 2089    0.0 %         UntilizeWithUnpaddingDeviceOperation                              3         1 μs          2 μs      1                                                        FP32 => FP32
+ 2092    0.0 %         TypecastDeviceOperation                                           0         1 μs          2 μs      1                                                        FP32 => BF16
+ 2096    0.1 %         UnaryDeviceOperation                                              0        12 μs          1 μs    110                                                  BFP8, BFP8 => BFP8
+ 2099    2.4 %         SparseMatmulDeviceOperation active=?/32 x 32 x 2688 x 1920        1       352 μs          1 μs     60                                            LoFi BF16 x BFP4 => BFP8
+ 2103    0.1 %         UnaryDeviceOperation                                              1        12 μs          0 μs    110                                                        BFP8 => BFP8
+ 2108    0.1 %         UnaryDeviceOperation                                              0        17 μs          1 μs    110                                                  BFP8, BFP8 => BFP8
+ 2111    2.4 %         SparseMatmulDeviceOperation active=?/32 x 32 x 1920 x 2816        1       346 μs          1 μs     88                                            LoFi BFP8 x BFP4 => BFP8
+ 2118    0.0 %         TypecastDeviceOperation                                           2         1 μs          1 μs      1                                                        FP32 => BF16
+ 2121    0.0 %   SLOW  MatmulDeviceOperation 32 x 32 x 1024                              3         3 μs          1 μs     32   25 GB/s   4.8 %    0.8 TFLOPs    0.9 %  HiFi2 BF16 x BF16 => BF16
+ 2124    0.0 %         BinaryNgDeviceOperation                                           0         3 μs          1 μs    110                                                  BF16, BF16 => BF16
+ 2128    0.1 %   SLOW  MatmulDeviceOperation 32 x 1024 x 2816                            0        11 μs          0 μs     88  273 GB/s  53.4 %   17.0 TFLOPs    7.0 %  HiFi2 BF16 x BFP8 => BFP8
+ 2132    0.0 %         SliceDeviceOperation                                              0         2 μs          1 μs     84                                                        BFP8 => BFP8
+ 2137    0.0 %         SliceDeviceOperation                                              3         2 μs          1 μs     84                                                        BF16 => BF16
+ 2142    0.0 %         SliceDeviceOperation                                              2         2 μs          1 μs      4                                                        FP32 => FP32
+ 2146    0.0 %         SliceDeviceOperation                                              2         2 μs          1 μs      4                                                        FP32 => FP32
+ 2147    0.0 %   SLOW  MatmulDeviceOperation 32 x 128 x 32                               1         2 μs          2 μs      1   18 GB/s   3.6 %    0.1 TFLOPs    9.4 %  HiFi4 FP32 x FP32 => FP32
+ 2152    0.1 %         BinaryNgDeviceOperation                                           0        13 μs          1 μs    110                                                  FP32, FP32 => FP32
+ 2156    0.0 %   SLOW  MatmulDeviceOperation 32 x 128 x 32                               0         2 μs          2 μs      1   18 GB/s   3.5 %    0.1 TFLOPs    9.2 %  HiFi4 FP32 x FP32 => FP32
+ 2161    0.0 %         ReduceDeviceOperation                                             3         2 μs          2 μs      1                                                        FP32 => FP32
+ 2164    0.0 %         TransposeDeviceOperation                                          0         3 μs          1 μs    110                                                        FP32 => FP32
+ 2170    0.0 %         UntilizeWithUnpaddingDeviceOperation                              2         1 μs          2 μs      1                                                        FP32 => FP32
+ 2172    0.0 %         TypecastDeviceOperation                                           0         1 μs          1 μs      1                                                        FP32 => BF16
+ 2178    0.1 %         UnaryDeviceOperation                                              2        11 μs          1 μs    110                                                  BFP8, BFP8 => BFP8
+ 2179    2.4 %         SparseMatmulDeviceOperation active=?/32 x 32 x 2688 x 1920        1       356 μs          1 μs     60                                            LoFi BF16 x BFP4 => BFP8
+ 2184    0.1 %         UnaryDeviceOperation                                              0        12 μs          0 μs    110                                                        BFP8 => BFP8
+ 2187    0.1 %         UnaryDeviceOperation                                              1        16 μs          0 μs    110                                                  BFP8, BFP8 => BFP8
+ 2191    2.4 %         SparseMatmulDeviceOperation active=?/32 x 32 x 1920 x 2816        1       345 μs          0 μs     88                                            LoFi BFP8 x BFP4 => BFP8
+ 2198    0.0 %         TypecastDeviceOperation                                           2         1 μs          1 μs      1                                                        FP32 => BF16
+ 2200    0.0 %   SLOW  MatmulDeviceOperation 32 x 32 x 1024                              0         3 μs          1 μs     32   25 GB/s   4.8 %    0.8 TFLOPs    0.9 %  HiFi2 BF16 x BF16 => BF16
+ 2205    0.0 %         BinaryNgDeviceOperation                                           3         3 μs          1 μs    110                                                  BF16, BF16 => BF16
+ 2207    0.1 %   SLOW  MatmulDeviceOperation 32 x 1024 x 2816                            1        11 μs          0 μs     88  264 GB/s  51.5 %   16.4 TFLOPs    6.7 %  HiFi2 BF16 x BFP8 => BFP8
+ 2211    0.0 %         SliceDeviceOperation                                              1         2 μs          1 μs     84                                                        BFP8 => BFP8
+ 2215    0.0 %         SliceDeviceOperation                                              1         2 μs          1 μs     84                                                        BF16 => BF16
+ 2221    0.0 %         SliceDeviceOperation                                              3         2 μs          1 μs      4                                                        FP32 => FP32
+ 2225    0.0 %         SliceDeviceOperation                                              3         2 μs          1 μs      4                                                        FP32 => FP32
+ 2227    0.0 %   SLOW  MatmulDeviceOperation 32 x 128 x 32                               1         2 μs          2 μs      1   18 GB/s   3.5 %    0.1 TFLOPs    9.2 %  HiFi4 FP32 x FP32 => FP32
+ 2232    0.1 %         BinaryNgDeviceOperation                                           0        13 μs          1 μs    110                                                  FP32, FP32 => FP32
+ 2235    0.0 %   SLOW  MatmulDeviceOperation 32 x 128 x 32                               1         2 μs          1 μs      1   18 GB/s   3.5 %    0.1 TFLOPs    9.2 %  HiFi4 FP32 x FP32 => FP32
+ 2242    0.0 %         ReduceDeviceOperation                                             2         1 μs          2 μs      1                                                        FP32 => FP32
+ 2245    0.0 %         TransposeDeviceOperation                                          3         3 μs          1 μs    110                                                        FP32 => FP32
+ 2248    0.0 %         UntilizeWithUnpaddingDeviceOperation                              0         1 μs          2 μs      1                                                        FP32 => FP32
+ 2253    0.0 %         TypecastDeviceOperation                                           3         1 μs          2 μs      1                                                        FP32 => BF16
+ 2257    0.1 %         UnaryDeviceOperation                                              3        12 μs          1 μs    110                                                  BFP8, BFP8 => BFP8
+ 2261    2.6 %         SparseMatmulDeviceOperation active=?/32 x 32 x 2688 x 1920        3       376 μs          1 μs     60                                            LoFi BF16 x BFP4 => BFP8
+ 2264    0.1 %         UnaryDeviceOperation                                              0        12 μs          0 μs    110                                                        BFP8 => BFP8
+ 2268    0.1 %         UnaryDeviceOperation                                              0        17 μs          1 μs    110                                                  BFP8, BFP8 => BFP8
+ 2273    2.5 %         SparseMatmulDeviceOperation active=?/32 x 32 x 1920 x 2816        3       366 μs          1 μs     88                                            LoFi BFP8 x BFP4 => BFP8
+ 2277    0.0 %         TypecastDeviceOperation                                           3         1 μs          1 μs      1                                                        FP32 => BF16
+ 2280    0.0 %   SLOW  MatmulDeviceOperation 32 x 32 x 1024                              0         3 μs          1 μs     32   24 GB/s   4.7 %    0.8 TFLOPs    0.8 %  HiFi2 BF16 x BF16 => BF16
+ 2284    0.0 %         BinaryNgDeviceOperation                                           0         3 μs          1 μs    110                                                  BF16, BF16 => BF16
+ 2290    0.1 %   SLOW  MatmulDeviceOperation 32 x 1024 x 2816                            2        11 μs          0 μs     88  275 GB/s  53.7 %   17.1 TFLOPs    7.0 %  HiFi2 BF16 x BFP8 => BFP8
+ 2293    0.0 %         SliceDeviceOperation                                              3         2 μs          1 μs     84                                                        BFP8 => BFP8
+ 2297    0.0 %         SliceDeviceOperation                                              3         2 μs          1 μs     84                                                        BF16 => BF16
+ 2299    0.0 %         SliceDeviceOperation                                              1         2 μs          1 μs      4                                                        FP32 => FP32
+ 2303    0.0 %         SliceDeviceOperation                                              1         2 μs          1 μs      4                                                        FP32 => FP32
+ 2309    0.0 %   SLOW  MatmulDeviceOperation 32 x 128 x 32                               3         2 μs          2 μs      1   18 GB/s   3.5 %    0.1 TFLOPs    9.2 %  HiFi4 FP32 x FP32 => FP32
+ 2311    0.1 %         BinaryNgDeviceOperation                                           1        13 μs          1 μs    110                                                  FP32, FP32 => FP32
+ 2316    0.0 %   SLOW  MatmulDeviceOperation 32 x 128 x 32                               0         2 μs          1 μs      1   18 GB/s   3.5 %    0.1 TFLOPs    9.3 %  HiFi4 FP32 x FP32 => FP32
+ 2319    0.0 %         ReduceDeviceOperation                                             1         1 μs          2 μs      1                                                        FP32 => FP32
+ 2323    0.0 %         TransposeDeviceOperation                                          1         3 μs          1 μs    110                                                        FP32 => FP32
+ 2327    0.0 %         UntilizeWithUnpaddingDeviceOperation                              1         1 μs          2 μs      1                                                        FP32 => FP32
+ 2333    0.0 %         TypecastDeviceOperation                                           3         1 μs          1 μs      1                                                        FP32 => BF16
+ 2336    0.1 %         UnaryDeviceOperation                                              0        11 μs          1 μs    110                                                  BFP8, BFP8 => BFP8
+ 2339    2.4 %         SparseMatmulDeviceOperation active=?/32 x 32 x 2688 x 1920        1       353 μs          1 μs     60                                            LoFi BF16 x BFP4 => BFP8
+ 2345    0.1 %         UnaryDeviceOperation                                              3        12 μs          0 μs    110                                                        BFP8 => BFP8
+ 2349    0.1 %         UnaryDeviceOperation                                              3        16 μs          0 μs    110                                                  BFP8, BFP8 => BFP8
+ 2351    2.3 %         SparseMatmulDeviceOperation active=?/32 x 32 x 1920 x 2816        1       340 μs          0 μs     88                                            LoFi BFP8 x BFP4 => BFP8
+ 2355    0.0 %         TypecastDeviceOperation                                           1         1 μs          1 μs      1                                                        FP32 => BF16
+ 2362    0.0 %   SLOW  MatmulDeviceOperation 32 x 32 x 1024                              2         3 μs          1 μs     32   25 GB/s   4.8 %    0.8 TFLOPs    0.9 %  HiFi2 BF16 x BF16 => BF16
+ 2364    0.0 %         BinaryNgDeviceOperation                                           0         3 μs          1 μs    110                                                  BF16, BF16 => BF16
+ 2368    0.1 %   SLOW  MatmulDeviceOperation 32 x 1024 x 2816                            0        11 μs          0 μs     88  275 GB/s  53.8 %   17.1 TFLOPs    7.0 %  HiFi2 BF16 x BFP8 => BFP8
+ 2373    0.0 %         SliceDeviceOperation                                              3         2 μs          1 μs     84                                                        BFP8 => BFP8
+ 2378    0.0 %         SliceDeviceOperation                                              2         2 μs          1 μs     84                                                        BF16 => BF16
+ 2382    0.0 %         SliceDeviceOperation                                              2         2 μs          1 μs      4                                                        FP32 => FP32
+ 2386    0.0 %         SliceDeviceOperation                                              2         2 μs          1 μs      4                                                        FP32 => FP32
+ 2390    0.0 %   SLOW  MatmulDeviceOperation 32 x 128 x 32                               2         2 μs          2 μs      1   17 GB/s   3.4 %    0.1 TFLOPs    9.0 %  HiFi4 FP32 x FP32 => FP32
+ 2394    0.1 %         BinaryNgDeviceOperation                                           2        13 μs          1 μs    110                                                  FP32, FP32 => FP32
+ 2395    0.0 %   SLOW  MatmulDeviceOperation 32 x 128 x 32                               1         2 μs          2 μs      1   18 GB/s   3.5 %    0.1 TFLOPs    9.3 %  HiFi4 FP32 x FP32 => FP32
+ 2402    0.0 %         ReduceDeviceOperation                                             2         2 μs          2 μs      1                                                        FP32 => FP32
+ 2404    0.0 %         TransposeDeviceOperation                                          0         3 μs          1 μs    110                                                        FP32 => FP32
+ 2409    0.0 %         UntilizeWithUnpaddingDeviceOperation                              3         1 μs          2 μs      1                                                        FP32 => FP32
+ 2413    0.0 %         TypecastDeviceOperation                                           3         1 μs          2 μs      1                                                        FP32 => BF16
+ 2415    0.1 %         UnaryDeviceOperation                                              1        11 μs          1 μs    110                                                  BFP8, BFP8 => BFP8
+ 2420    2.6 %         SparseMatmulDeviceOperation active=?/32 x 32 x 2688 x 1920        0       375 μs          1 μs     60                                            LoFi BF16 x BFP4 => BFP8
+ 2425    0.1 %         UnaryDeviceOperation                                              3        12 μs          0 μs    110                                                        BFP8 => BFP8
+ 2428    0.1 %         UnaryDeviceOperation                                              0        16 μs          0 μs    110                                                  BFP8, BFP8 => BFP8
+ 2432    2.4 %         SparseMatmulDeviceOperation active=?/32 x 32 x 1920 x 2816        0       356 μs          0 μs     88                                            LoFi BFP8 x BFP4 => BFP8
+ 2437    0.0 %         TypecastDeviceOperation                                           3         1 μs          1 μs      1                                                        FP32 => BF16
+ 2440    0.0 %   SLOW  MatmulDeviceOperation 32 x 32 x 1024                              0         3 μs          1 μs     32   25 GB/s   4.9 %    0.8 TFLOPs    0.9 %  HiFi2 BF16 x BF16 => BF16
+ 2446    0.0 %         BinaryNgDeviceOperation                                           2         3 μs          1 μs    110                                                  BF16, BF16 => BF16
+ 2447    0.1 %   SLOW  MatmulDeviceOperation 32 x 1024 x 2816                            1        11 μs          0 μs     88  277 GB/s  54.1 %   17.2 TFLOPs    7.1 %  HiFi2 BF16 x BFP8 => BFP8
+ 2451    0.0 %         SliceDeviceOperation                                              1         2 μs          1 μs     84                                                        BFP8 => BFP8
+ 2455    0.0 %         SliceDeviceOperation                                              1         2 μs          1 μs     84                                                        BF16 => BF16
+ 2462    0.0 %         SliceDeviceOperation                                              2         2 μs          1 μs      4                                                        FP32 => FP32
+ 2466    0.0 %         SliceDeviceOperation                                              2         2 μs          1 μs      4                                                        FP32 => FP32
+ 2468    0.0 %   SLOW  MatmulDeviceOperation 32 x 128 x 32                               0         2 μs          2 μs      1   18 GB/s   3.4 %    0.1 TFLOPs    9.0 %  HiFi4 FP32 x FP32 => FP32
+ 2472    0.1 %         BinaryNgDeviceOperation                                           0        13 μs          1 μs    110                                                  FP32, FP32 => FP32
+ 2478    0.0 %   SLOW  MatmulDeviceOperation 32 x 128 x 32                               2         2 μs          1 μs      1   18 GB/s   3.5 %    0.1 TFLOPs    9.2 %  HiFi4 FP32 x FP32 => FP32
+ 2481    0.0 %         ReduceDeviceOperation                                             3         1 μs          2 μs      1                                                        FP32 => FP32
+ 2484    0.0 %         TransposeDeviceOperation                                          0         3 μs          1 μs    110                                                        FP32 => FP32
+ 2490    0.0 %         UntilizeWithUnpaddingDeviceOperation                              2         1 μs          1 μs      1                                                        FP32 => FP32
+ 2494    0.0 %         TypecastDeviceOperation                                           2         1 μs          2 μs      1                                                        FP32 => BF16
+ 2498    0.1 %         UnaryDeviceOperation                                              2        12 μs          1 μs    110                                                  BFP8, BFP8 => BFP8
+ 2499    2.3 %         SparseMatmulDeviceOperation active=?/32 x 32 x 2688 x 1920        1       343 μs          1 μs     60                                            LoFi BF16 x BFP4 => BFP8
+ 2506    0.1 %         UnaryDeviceOperation                                              2        12 μs          0 μs    110                                                        BFP8 => BFP8
+ 2508    0.1 %         UnaryDeviceOperation                                              0        16 μs          0 μs    110                                                  BFP8, BFP8 => BFP8
+ 2511    2.3 %         SparseMatmulDeviceOperation active=?/32 x 32 x 1920 x 2816        1       334 μs          0 μs     88                                            LoFi BFP8 x BFP4 => BFP8
+ 2515    0.0 %         TypecastDeviceOperation                                           1         1 μs          1 μs      1                                                        FP32 => BF16
+ 2521    0.0 %   SLOW  MatmulDeviceOperation 32 x 32 x 1024                              3         3 μs          1 μs     32   25 GB/s   4.8 %    0.8 TFLOPs    0.9 %  HiFi2 BF16 x BF16 => BF16
+ 2525    0.0 %         BinaryNgDeviceOperation                                           3         3 μs          1 μs    110                                                  BF16, BF16 => BF16
+ 2530    0.1 %   SLOW  MatmulDeviceOperation 32 x 1024 x 2816                            2        11 μs          0 μs     88  268 GB/s  52.4 %   16.6 TFLOPs    6.8 %  HiFi2 BF16 x BFP8 => BFP8
+ 2533    0.0 %         SliceDeviceOperation                                              3         2 μs          1 μs     84                                                        BFP8 => BFP8
+ 2537    0.0 %         SliceDeviceOperation                                              3         2 μs          1 μs     84                                                        BF16 => BF16
+ 2539    0.0 %         SliceDeviceOperation                                              1         2 μs          1 μs      4                                                        FP32 => FP32
+ 2543    0.0 %         SliceDeviceOperation                                              1         2 μs          1 μs      4                                                        FP32 => FP32
+ 2549    0.0 %   SLOW  MatmulDeviceOperation 32 x 128 x 32                               3         2 μs          2 μs      1   16 GB/s   3.1 %    0.1 TFLOPs    8.2 %  HiFi4 FP32 x FP32 => FP32
+ 2553    0.1 %         BinaryNgDeviceOperation                                           3        13 μs          1 μs    110                                                  FP32, FP32 => FP32
+ 2556    0.0 %   SLOW  MatmulDeviceOperation 32 x 128 x 32                               0         2 μs          1 μs      1   18 GB/s   3.5 %    0.1 TFLOPs    9.2 %  HiFi4 FP32 x FP32 => FP32
+ 2561    0.0 %         ReduceDeviceOperation                                             3         2 μs          1 μs      1                                                        FP32 => FP32
+ 2564    0.0 %         TransposeDeviceOperation                                          0         3 μs          1 μs    110                                                        FP32 => FP32
+ 2567    0.0 %         UntilizeWithUnpaddingDeviceOperation                              1         1 μs          2 μs      1                                                        FP32 => FP32
+ 2572    0.0 %         TypecastDeviceOperation                                           0         1 μs          2 μs      1                                                        FP32 => BF16
+ 2576    0.1 %         UnaryDeviceOperation                                              0        11 μs          1 μs    110                                                  BFP8, BFP8 => BFP8
+ 2580    2.4 %         SparseMatmulDeviceOperation active=?/32 x 32 x 2688 x 1920        0       346 μs          1 μs     60                                            LoFi BF16 x BFP4 => BFP8
+ 2583    0.1 %         UnaryDeviceOperation                                              1        12 μs          0 μs    110                                                        BFP8 => BFP8
+ 2590    0.1 %         UnaryDeviceOperation                                              2        17 μs          0 μs    110                                                  BFP8, BFP8 => BFP8
+ 2592    2.3 %         SparseMatmulDeviceOperation active=?/32 x 32 x 1920 x 2816        0       329 μs          0 μs     88                                            LoFi BFP8 x BFP4 => BFP8
+ 2595    0.0 %         TypecastDeviceOperation                                           1         1 μs          2 μs      1                                                        FP32 => BF16
+ 2600    0.0 %   SLOW  MatmulDeviceOperation 32 x 32 x 1024                              0         3 μs          1 μs     32   25 GB/s   4.9 %    0.8 TFLOPs    0.9 %  HiFi2 BF16 x BF16 => BF16
+ 2605    0.0 %         BinaryNgDeviceOperation                                           3         3 μs          1 μs    110                                                  BF16, BF16 => BF16
+ 2607    0.1 %   SLOW  MatmulDeviceOperation 32 x 1024 x 2816                            1        11 μs          0 μs     88  271 GB/s  52.9 %   16.8 TFLOPs    6.9 %  HiFi2 BF16 x BFP8 => BFP8
+ 2614    0.0 %         SliceDeviceOperation                                              2         2 μs          1 μs     84                                                        BFP8 => BFP8
+ 2615    0.0 %         SliceDeviceOperation                                              1         2 μs          1 μs     84                                                        BF16 => BF16
+ 2620    0.0 %         SliceDeviceOperation                                              0         2 μs          1 μs      4                                                        FP32 => FP32
+ 2624    0.0 %         SliceDeviceOperation                                              0         2 μs          1 μs      4                                                        FP32 => FP32
+ 2629    0.0 %   SLOW  MatmulDeviceOperation 32 x 128 x 32                               3         2 μs          1 μs      1   17 GB/s   3.3 %    0.1 TFLOPs    8.6 %  HiFi4 FP32 x FP32 => FP32
+ 2632    0.1 %         BinaryNgDeviceOperation                                           0        13 μs          1 μs    110                                                  FP32, FP32 => FP32
+ 2638    0.0 %   SLOW  MatmulDeviceOperation 32 x 128 x 32                               2         2 μs          2 μs      1   18 GB/s   3.4 %    0.1 TFLOPs    9.0 %  HiFi4 FP32 x FP32 => FP32
+ 2640    0.0 %         ReduceDeviceOperation                                             0         1 μs          2 μs      1                                                        FP32 => FP32
+ 2646    0.0 %         TransposeDeviceOperation                                          2         3 μs          1 μs    110                                                        FP32 => FP32
+ 2647    0.0 %         UntilizeWithUnpaddingDeviceOperation                              1         1 μs          2 μs      1                                                        FP32 => FP32
+ 2651    0.0 %         TypecastDeviceOperation                                           1         1 μs          2 μs      1                                                        FP32 => BF16
+ 2655    0.1 %         UnaryDeviceOperation                                              1        11 μs          1 μs    110                                                  BFP8, BFP8 => BFP8
+ 2659    2.6 %         SparseMatmulDeviceOperation active=?/32 x 32 x 2688 x 1920        1       379 μs          1 μs     60                                            LoFi BF16 x BFP4 => BFP8
+ 2666    0.1 %         UnaryDeviceOperation                                              2        12 μs          0 μs    110                                                        BFP8 => BFP8
+ 2670    0.1 %         UnaryDeviceOperation                                              2        17 μs          0 μs    110                                                  BFP8, BFP8 => BFP8
+ 2671    2.5 %         SparseMatmulDeviceOperation active=?/32 x 32 x 1920 x 2816        1       363 μs          0 μs     88                                            LoFi BFP8 x BFP4 => BFP8
+ 2677    0.0 %         TypecastDeviceOperation                                           3         1 μs          1 μs      1                                                        FP32 => BF16
+ 2681    0.0 %   SLOW  MatmulDeviceOperation 32 x 32 x 1024                              3         3 μs          1 μs     32   23 GB/s   4.6 %    0.7 TFLOPs    0.8 %  HiFi2 BF16 x BF16 => BF16
+ 2683    0.0 %         BinaryNgDeviceOperation                                           1         3 μs          1 μs    110                                                  BF16, BF16 => BF16
+ 2689    0.1 %   SLOW  MatmulDeviceOperation 32 x 1024 x 2816                            3        11 μs          0 μs     88  273 GB/s  53.3 %   16.9 TFLOPs    7.0 %  HiFi2 BF16 x BFP8 => BFP8
+ 2693    0.0 %         SliceDeviceOperation                                              3         2 μs          1 μs     84                                                        BFP8 => BFP8
+ 2696    0.0 %         SliceDeviceOperation                                              0         2 μs          1 μs     84                                                        BF16 => BF16
+ 2699    0.0 %         SliceDeviceOperation                                              1         2 μs          1 μs      4                                                        FP32 => FP32
+ 2703    0.0 %         SliceDeviceOperation                                              1         2 μs          1 μs      4                                                        FP32 => FP32
+ 2707    0.0 %   SLOW  MatmulDeviceOperation 32 x 128 x 32                               1         2 μs          1 μs      1   18 GB/s   3.5 %    0.1 TFLOPs    9.3 %  HiFi4 FP32 x FP32 => FP32
+ 2713    0.1 %         BinaryNgDeviceOperation                                           3        13 μs          1 μs    110                                                  FP32, FP32 => FP32
+ 2717    0.0 %   SLOW  MatmulDeviceOperation 32 x 128 x 32                               3         2 μs          2 μs      1   17 GB/s   3.4 %    0.1 TFLOPs    8.9 %  HiFi4 FP32 x FP32 => FP32
+ 2720    0.0 %         ReduceDeviceOperation                                             0         1 μs          2 μs      1                                                        FP32 => FP32
+ 2724    0.0 %         TransposeDeviceOperation                                          0         3 μs          1 μs    110                                                        FP32 => FP32
+ 2728    0.0 %         UntilizeWithUnpaddingDeviceOperation                              0         1 μs          2 μs      1                                                        FP32 => FP32
+ 2733    0.0 %         TypecastDeviceOperation                                           3         1 μs          2 μs      1                                                        FP32 => BF16
+ 2736    0.1 %         UnaryDeviceOperation                                              0        12 μs          1 μs    110                                                  BFP8, BFP8 => BFP8
+ 2741    2.2 %         SparseMatmulDeviceOperation active=?/32 x 32 x 2688 x 1920        3       325 μs          1 μs     60                                            LoFi BF16 x BFP4 => BFP8
+ 2746    0.1 %         UnaryDeviceOperation                                              2        12 μs          0 μs    110                                                        BFP8 => BFP8
+ 2747    0.1 %         UnaryDeviceOperation                                              1        17 μs          0 μs    110                                                  BFP8, BFP8 => BFP8
+ 2753    2.2 %         SparseMatmulDeviceOperation active=?/32 x 32 x 1920 x 2816        3       323 μs          0 μs     88                                            LoFi BFP8 x BFP4 => BFP8
+ 2755    0.0 %         TypecastDeviceOperation                                           1         1 μs          1 μs      1                                                        FP32 => BF16
+ 2762    0.0 %   SLOW  MatmulDeviceOperation 32 x 32 x 1024                              2         3 μs          1 μs     32   25 GB/s   4.8 %    0.8 TFLOPs    0.9 %  HiFi2 BF16 x BF16 => BF16
+ 2765    0.0 %         BinaryNgDeviceOperation                                           3         3 μs          1 μs    110                                                  BF16, BF16 => BF16
+ 2770    0.1 %   SLOW  MatmulDeviceOperation 32 x 1024 x 2816                            2        11 μs          0 μs     88  265 GB/s  51.7 %   16.4 TFLOPs    6.8 %  HiFi2 BF16 x BFP8 => BFP8
+ 2772    0.0 %         SliceDeviceOperation                                              0         2 μs          1 μs     84                                                        BFP8 => BFP8
+ 2776    0.0 %         SliceDeviceOperation                                              0         2 μs          1 μs     84                                                        BF16 => BF16
+ 2780    0.0 %         SliceDeviceOperation                                              0         1 μs          1 μs      4                                                        FP32 => FP32
+ 2783    0.0 %         SliceDeviceOperation                                              1         1 μs          1 μs      4                                                        FP32 => FP32
+ 2790    0.0 %   SLOW  MatmulDeviceOperation 32 x 128 x 32                               2         2 μs          2 μs      1   18 GB/s   3.5 %    0.1 TFLOPs    9.3 %  HiFi4 FP32 x FP32 => FP32
+ 2793    0.1 %         BinaryNgDeviceOperation                                           3        13 μs          1 μs    110                                                  FP32, FP32 => FP32
+ 2797    0.0 %   SLOW  MatmulDeviceOperation 32 x 128 x 32                               3         2 μs          1 μs      1   18 GB/s   3.5 %    0.1 TFLOPs    9.2 %  HiFi4 FP32 x FP32 => FP32
+ 2800    0.0 %         ReduceDeviceOperation                                             0         2 μs          2 μs      1                                                        FP32 => FP32
+ 2803    0.0 %         TransposeDeviceOperation                                          1         3 μs          1 μs    110                                                        FP32 => FP32
+ 2807    0.0 %         UntilizeWithUnpaddingDeviceOperation                              1         1 μs          2 μs      1                                                        FP32 => FP32
+ 2811    0.0 %         TypecastDeviceOperation                                           1         1 μs          2 μs      1                                                        FP32 => BF16
+ 2816    0.1 %         UnaryDeviceOperation                                              0        12 μs          1 μs    110                                                  BFP8, BFP8 => BFP8
+ 2821    2.3 %         SparseMatmulDeviceOperation active=?/32 x 32 x 2688 x 1920        3       343 μs          1 μs     60                                            LoFi BF16 x BFP4 => BFP8
+ 2823    0.1 %         UnaryDeviceOperation                                              1        12 μs          0 μs    110                                                        BFP8 => BFP8
+ 2830    0.1 %         UnaryDeviceOperation                                              2        16 μs          0 μs    110                                                  BFP8, BFP8 => BFP8
+ 2833    2.3 %         SparseMatmulDeviceOperation active=?/32 x 32 x 1920 x 2816        3       334 μs          1 μs     88                                            LoFi BFP8 x BFP4 => BFP8
+ 2836    0.0 %         TypecastDeviceOperation                                           0         1 μs          1 μs      1                                                        FP32 => BF16
+ 2840    0.0 %   SLOW  MatmulDeviceOperation 32 x 32 x 1024                              0         3 μs          1 μs     32   24 GB/s   4.7 %    0.8 TFLOPs    0.9 %  HiFi2 BF16 x BF16 => BF16
+ 2844    0.0 %         BinaryNgDeviceOperation                                           0         3 μs          1 μs    110                                                  BF16, BF16 => BF16
+ 2850    0.1 %   SLOW  MatmulDeviceOperation 32 x 1024 x 2816                            2        11 μs          0 μs     88  272 GB/s  53.1 %   16.9 TFLOPs    6.9 %  HiFi2 BF16 x BFP8 => BFP8
+ 2852    0.0 %         SliceDeviceOperation                                              0         2 μs          1 μs     84                                                        BFP8 => BFP8
+ 2855    0.1 %         ConcatDeviceOperation                                             1        10 μs          1 μs    110                                                  BFP8, BFP8 => BFP8
+ 2861    0.2 %   SLOW  MatmulDeviceOperation 512 x 2688 x 960                            3        24 μs          1 μs     80  210 GB/s  40.9 %  110.2 TFLOPs   24.9 %   LoFi BF16 x BFP4 => BF16
+ 2863    0.0 %         UnaryDeviceOperation                                              1         7 μs          1 μs    110                                                        BF16 => BF16
+ 2867    0.2 %   SLOW  MatmulDeviceOperation 512 x 960 x 2688                            1        25 μs          1 μs     88  200 GB/s  39.1 %  105.2 TFLOPs   21.6 %   LoFi BF16 x BFP4 => BF16
+ 2874    0.1 %         BinaryNgDeviceOperation                                           2        18 μs          1 μs    110                                                  BFP8, BF16 => BFP8
+ 2877    1.2 %         ReduceScatterMinimalAsyncDeviceOperation                          0       180 μs          1 μs      6                                                        BFP8 => BFP8
+ 2881    0.3 %         AllGatherAsyncDeviceOperation                                     0        41 μs          1 μs     10                                                        BFP8 => BFP8
+ 2883    0.1 %         BinaryNgDeviceOperation                                           1        21 μs          1 μs    110                                                  BF16, BFP8 => BF16
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+       100.0 %         351 device ops, 0 host ops, 0 signposts                                13,110 μs      1,509 μs           5 GB/s   0.9 %
+
+💡 Advice 💡
+============
+
+High Op-to-Op Gap
+----------------
+ 1487    0.6 %   SLOW  MatmulDeviceOperation 512 x 2688 x 128                            1        51 μs         40 μs     16   73 GB/s  14.2 %    6.9 TFLOPs   31.3 %  HiFi4 BF16 x BF16 => FP32
+ 1494    0.2 %         UnaryDeviceOperation                                              2         3 μs         31 μs    110                                                        FP32 => FP32
+ 1495    0.6 %         BinaryNgDeviceOperation                                           1        14 μs         79 μs    110                                                  FP32, FP32 => FP32
+ 1502    0.2 %         ReduceDeviceOperation                                             2         4 μs         30 μs     16                                                        FP32 => FP32
+ 1506    0.6 %         BinaryNgDeviceOperation                                           2         7 μs         79 μs    110                                                  FP32, FP32 => FP32
+ 1507    0.2 %         TypecastDeviceOperation                                           1         2 μs         29 μs     64                                                        FP32 => BF16
+ 1512    0.5 %         TopKDeviceOperation                                               0        25 μs         41 μs     16                                                        BF16 => BF16
+ 1515    0.1 %         SliceDeviceOperation                                              1         1 μs         13 μs     16                                                        BF16 => BF16
+ 1520    0.2 %         SliceDeviceOperation                                              0         1 μs         28 μs     16                                                    UINT16 => UINT16
+ 1525    0.5 %         UnaryDeviceOperation                                              3         1 μs         66 μs    110                                                        BF16 => BF16
+ 1529    0.1 %         TypecastDeviceOperation                                           3         2 μs         15 μs     64                                                        FP32 => BF16
+ 1531    0.3 %         UnaryDeviceOperation                                              1         1 μs         44 μs    110                                                        BF16 => BF16
+ 1535    0.2 %         UntilizeDeviceOperation                                           1         4 μs         31 μs     16                                                        BF16 => BF16
+ 1540    0.3 %         UntilizeWithUnpaddingDeviceOperation                              0        10 μs         34 μs     16                                                    UINT16 => UINT16
+ 1545    0.2 %         UntilizeWithUnpaddingDeviceOperation                              3        10 μs         17 μs     16                                                        BF16 => BF16
+ 1549    0.2 %         ScatterDeviceOperation                                            3        14 μs         22 μs    110                                                BF16, UINT16 => BF16
+ 1554    0.1 %         TilizeDeviceOperation                                             2         3 μs         17 μs     16                                                        BF16 => BF16
+ 1555    0.2 %         TypecastDeviceOperation                                           1         2 μs         29 μs     64                                                        BF16 => FP32
+ 1561    0.5 %         BinaryNgDeviceOperation                                           3         3 μs         66 μs    110                                                  FP32, FP32 => FP32
+ 1563    0.2 %         ReduceDeviceOperation                                             1         4 μs         22 μs     16                                                        FP32 => FP32
+ 1568    0.5 %         BinaryNgDeviceOperation                                           0         3 μs         63 μs    110                                                        FP32 => FP32
+ 1574    0.4 %         BinaryNgDeviceOperation                                           2         8 μs         54 μs    110                                                  FP32, FP32 => FP32
+ 1575    0.4 %         SliceDeviceOperation                                              1         1 μs         54 μs     84                                                        BF16 => BF16
+ 1580    0.1 %         SliceDeviceOperation                                              0         1 μs         14 μs      4                                                        FP32 => FP32
+ 1586    0.1 %         SliceDeviceOperation                                              2         1 μs         16 μs      4                                                        FP32 => FP32
+ 1589    0.3 %   SLOW  MatmulDeviceOperation 32 x 128 x 32                               3         2 μs         40 μs      1   17 GB/s   3.4 %    0.1 TFLOPs    8.9 %  HiFi4 FP32 x FP32 => FP32
+ 1593    0.4 %         BinaryNgDeviceOperation                                           3        12 μs         50 μs    110                                                  FP32, FP32 => FP32
+ 1599    0.1 %         ReduceDeviceOperation                                             1         1 μs         17 μs      1                                                        FP32 => FP32
+ 1606    0.4 %         TransposeDeviceOperation                                          2         2 μs         55 μs    110                                                        FP32 => FP32
+ 1609    0.2 %         UntilizeWithUnpaddingDeviceOperation                              3         1 μs         29 μs      1                                                        FP32 => FP32
+ 1611    0.2 %         TypecastDeviceOperation                                           1         1 μs         23 μs      1                                                        FP32 => BF16
+ 1618    0.7 %         UnaryDeviceOperation                                              2        11 μs         91 μs    110                                                  BFP8, BFP8 => BFP8
+ 1619    2.6 %         SparseMatmulDeviceOperation active=?/32 x 32 x 2688 x 1920        1       357 μs         19 μs     60                                            LoFi BF16 x BFP4 => BFP8
+
+These ops have a >6 μs gap since the previous operation. Running with tracing could save 1058 μs (7.2% of overall time)
+Alternatively ensure device is not waiting for the host. Experts can try moving runtime args in the kernels to compile-time args.
+
+Matmul Optimization
+-------------------
+ 1487    0.6 %   SLOW  MatmulDeviceOperation 512 x 2688 x 128                            1        51 μs         40 μs     16   73 GB/s  14.2 %    6.9 TFLOPs   31.3 %  HiFi4 BF16 x BF16 => FP32
+- If possible place input 0 in L1 (currently in DEV_0_DRAM_INTERLEAVED)
+- in0_block_w=2 and output subblock 1x4 look good 🤷
+- HiFi2 may also work, it discards the lowest bit of the activations and has 2x the throughput of HiFi4
+
+ 1589    0.3 %   SLOW  MatmulDeviceOperation 32 x 128 x 32                               3         2 μs         40 μs      1   17 GB/s   3.4 %    0.1 TFLOPs    8.9 %  HiFi4 FP32 x FP32 => FP32
+- If possible place input 0 in L1 (currently in DEV_0_DRAM_INTERLEAVED)
+- Output subblock 1x1 is small, try out_subblock_h * out_subblock_w >= 2 if possible
+- HiFi2 is sufficient for BFP8 multiplication and has 2x the throughput of HiFi4
+
+ 1596    0.0 %   SLOW  MatmulDeviceOperation 32 x 128 x 32                               0         2 μs          2 μs      1   18 GB/s   3.4 %    0.1 TFLOPs    9.0 %  HiFi4 FP32 x FP32 => FP32
+- If possible place input 0 in L1 (currently in DEV_0_DRAM_INTERLEAVED)
+- Output subblock 1x1 is small, try out_subblock_h * out_subblock_w >= 2 if possible
+- HiFi2 is sufficient for BFP8 multiplication and has 2x the throughput of HiFi4
+
+ 1619    2.6 %         SparseMatmulDeviceOperation active=?/32 x 32 x 2688 x 1920        1       357 μs         19 μs     60                                            LoFi BF16 x BFP4 => BFP8
+- Sparse matmul utilization is omitted because the CSV row has nnz=std::nullopt; pass --active-experts K to model K active experts per input batch group
+
+ 1631    2.3 %         SparseMatmulDeviceOperation active=?/32 x 32 x 1920 x 2816        1       342 μs          0 μs     88                                            LoFi BFP8 x BFP4 => BFP8
+- Sparse matmul utilization is omitted because the CSV row has nnz=std::nullopt; pass --active-experts K to model K active experts per input batch group
+
+ 1641    0.0 %   SLOW  MatmulDeviceOperation 32 x 32 x 1024                              3         3 μs          1 μs     32   25 GB/s   4.9 %    0.8 TFLOPs    0.9 %  HiFi2 BF16 x BF16 => BF16
+- If possible place input 0 in L1 (currently in DEV_0_DRAM_INTERLEAVED)
+- in0_block_w=1 is small, try in0_block_w=2 or above
+- Output subblock 1x1 is small, try out_subblock_h * out_subblock_w >= 2 if possible
+- If your matmuls are not FLOP-bound use HiFi4 with BF16 activations for full accuracy
+
+ 1650    0.1 %   SLOW  MatmulDeviceOperation 32 x 1024 x 2816                            2        12 μs          0 μs     88  257 GB/s  50.2 %   16.0 TFLOPs    6.6 %  HiFi2 BF16 x BFP8 => BFP8
+- Output subblock 1x1 is small, try out_subblock_h * out_subblock_w >= 2 if possible
+- If your matmuls are not FLOP-bound use HiFi4 with BF16 activations for full accuracy
+
+ 1670    0.0 %   SLOW  MatmulDeviceOperation 32 x 128 x 32                               2         2 μs          2 μs      1   18 GB/s   3.5 %    0.1 TFLOPs    9.2 %  HiFi4 FP32 x FP32 => FP32
+- If possible place input 0 in L1 (currently in DEV_0_DRAM_INTERLEAVED)
+- Output subblock 1x1 is small, try out_subblock_h * out_subblock_w >= 2 if possible
+- HiFi2 is sufficient for BFP8 multiplication and has 2x the throughput of HiFi4
+
+ 1677    0.0 %   SLOW  MatmulDeviceOperation 32 x 128 x 32                               3         2 μs          2 μs      1   18 GB/s   3.5 %    0.1 TFLOPs    9.3 %  HiFi4 FP32 x FP32 => FP32
+- If possible place input 0 in L1 (currently in DEV_0_DRAM_INTERLEAVED)
+- Output subblock 1x1 is small, try out_subblock_h * out_subblock_w >= 2 if possible
+- HiFi2 is sufficient for BFP8 multiplication and has 2x the throughput of HiFi4
+
+ 1699    2.5 %         SparseMatmulDeviceOperation active=?/32 x 32 x 2688 x 1920        1       359 μs          1 μs     60                                            LoFi BF16 x BFP4 => BFP8
+- Sparse matmul utilization is omitted because the CSV row has nnz=std::nullopt; pass --active-experts K to model K active experts per input batch group
+
+ 1714    2.3 %         SparseMatmulDeviceOperation active=?/32 x 32 x 1920 x 2816        2       343 μs          0 μs     88                                            LoFi BFP8 x BFP4 => BFP8
+- Sparse matmul utilization is omitted because the CSV row has nnz=std::nullopt; pass --active-experts K to model K active experts per input batch group
+
+ 1722    0.0 %   SLOW  MatmulDeviceOperation 32 x 32 x 1024                              2         3 μs          1 μs     32   25 GB/s   4.9 %    0.8 TFLOPs    0.9 %  HiFi2 BF16 x BF16 => BF16
+- If possible place input 0 in L1 (currently in DEV_0_DRAM_INTERLEAVED)
+- in0_block_w=1 is small, try in0_block_w=2 or above
+- Output subblock 1x1 is small, try out_subblock_h * out_subblock_w >= 2 if possible
+- If your matmuls are not FLOP-bound use HiFi4 with BF16 activations for full accuracy
+
+ 1729    0.1 %   SLOW  MatmulDeviceOperation 32 x 1024 x 2816                            3        11 μs          0 μs     88  276 GB/s  53.8 %   17.1 TFLOPs    7.0 %  HiFi2 BF16 x BFP8 => BFP8
+- Output subblock 1x1 is small, try out_subblock_h * out_subblock_w >= 2 if possible
+- If your matmuls are not FLOP-bound use HiFi4 with BF16 activations for full accuracy
+
+ 1747    0.0 %   SLOW  MatmulDeviceOperation 32 x 128 x 32                               1         2 μs          2 μs      1   18 GB/s   3.4 %    0.1 TFLOPs    9.0 %  HiFi4 FP32 x FP32 => FP32
+- If possible place input 0 in L1 (currently in DEV_0_DRAM_INTERLEAVED)
+- Output subblock 1x1 is small, try out_subblock_h * out_subblock_w >= 2 if possible
+- HiFi2 is sufficient for BFP8 multiplication and has 2x the throughput of HiFi4
+
+ 1756    0.0 %   SLOW  MatmulDeviceOperation 32 x 128 x 32                               0         2 μs          2 μs      1   18 GB/s   3.5 %    0.1 TFLOPs    9.2 %  HiFi4 FP32 x FP32 => FP32
+- If possible place input 0 in L1 (currently in DEV_0_DRAM_INTERLEAVED)
+- Output subblock 1x1 is small, try out_subblock_h * out_subblock_w >= 2 if possible
+- HiFi2 is sufficient for BFP8 multiplication and has 2x the throughput of HiFi4
+
+ 1780    2.5 %         SparseMatmulDeviceOperation active=?/32 x 32 x 2688 x 1920        0       366 μs          1 μs     60                                            LoFi BF16 x BFP4 => BFP8
+- Sparse matmul utilization is omitted because the CSV row has nnz=std::nullopt; pass --active-experts K to model K active experts per input batch group
+
+ 1792    2.4 %         SparseMatmulDeviceOperation active=?/32 x 32 x 1920 x 2816        0       356 μs          0 μs     88                                            LoFi BFP8 x BFP4 => BFP8
+- Sparse matmul utilization is omitted because the CSV row has nnz=std::nullopt; pass --active-experts K to model K active experts per input batch group
+
+ 1801    0.0 %   SLOW  MatmulDeviceOperation 32 x 32 x 1024                              3         3 μs          1 μs     32   25 GB/s   4.9 %    0.8 TFLOPs    0.9 %  HiFi2 BF16 x BF16 => BF16
+- If possible place input 0 in L1 (currently in DEV_0_DRAM_INTERLEAVED)
+- in0_block_w=1 is small, try in0_block_w=2 or above
+- Output subblock 1x1 is small, try out_subblock_h * out_subblock_w >= 2 if possible
+- If your matmuls are not FLOP-bound use HiFi4 with BF16 activations for full accuracy
+
+ 1810    0.1 %   SLOW  MatmulDeviceOperation 32 x 1024 x 2816                            2        11 μs          0 μs     88  277 GB/s  54.0 %   17.2 TFLOPs    7.1 %  HiFi2 BF16 x BFP8 => BFP8
+- Output subblock 1x1 is small, try out_subblock_h * out_subblock_w >= 2 if possible
+- If your matmuls are not FLOP-bound use HiFi4 with BF16 activations for full accuracy
+
+ 1827    0.0 %   SLOW  MatmulDeviceOperation 32 x 128 x 32                               1         2 μs          2 μs      1   18 GB/s   3.5 %    0.1 TFLOPs    9.3 %  HiFi4 FP32 x FP32 => FP32
+- If possible place input 0 in L1 (currently in DEV_0_DRAM_INTERLEAVED)
+- Output subblock 1x1 is small, try out_subblock_h * out_subblock_w >= 2 if possible
+- HiFi2 is sufficient for BFP8 multiplication and has 2x the throughput of HiFi4
+
+ 1838    0.0 %   SLOW  MatmulDeviceOperation 32 x 128 x 32                               2         2 μs          2 μs      1   18 GB/s   3.4 %    0.1 TFLOPs    9.0 %  HiFi4 FP32 x FP32 => FP32
+- If possible place input 0 in L1 (currently in DEV_0_DRAM_INTERLEAVED)
+- Output subblock 1x1 is small, try out_subblock_h * out_subblock_w >= 2 if possible
+- HiFi2 is sufficient for BFP8 multiplication and has 2x the throughput of HiFi4
+
+ 1860    2.5 %         SparseMatmulDeviceOperation active=?/32 x 32 x 2688 x 1920        0       365 μs          1 μs     60                                            LoFi BF16 x BFP4 => BFP8
+- Sparse matmul utilization is omitted because the CSV row has nnz=std::nullopt; pass --active-experts K to model K active experts per input batch group
+
+ 1872    2.5 %         SparseMatmulDeviceOperation active=?/32 x 32 x 1920 x 2816        0       358 μs          0 μs     88                                            LoFi BFP8 x BFP4 => BFP8
+- Sparse matmul utilization is omitted because the CSV row has nnz=std::nullopt; pass --active-experts K to model K active experts per input batch group
+
+ 1881    0.0 %   SLOW  MatmulDeviceOperation 32 x 32 x 1024                              3         3 μs          1 μs     32   25 GB/s   4.9 %    0.8 TFLOPs    0.9 %  HiFi2 BF16 x BF16 => BF16
+- If possible place input 0 in L1 (currently in DEV_0_DRAM_INTERLEAVED)
+- in0_block_w=1 is small, try in0_block_w=2 or above
+- Output subblock 1x1 is small, try out_subblock_h * out_subblock_w >= 2 if possible
+- If your matmuls are not FLOP-bound use HiFi4 with BF16 activations for full accuracy
+
+ 1890    0.1 %   SLOW  MatmulDeviceOperation 32 x 1024 x 2816                            2        11 μs          0 μs     88  264 GB/s  51.6 %   16.4 TFLOPs    6.7 %  HiFi2 BF16 x BFP8 => BFP8
+- Output subblock 1x1 is small, try out_subblock_h * out_subblock_w >= 2 if possible
+- If your matmuls are not FLOP-bound use HiFi4 with BF16 activations for full accuracy
+
+ 1908    0.0 %   SLOW  MatmulDeviceOperation 32 x 128 x 32                               0         2 μs          2 μs      1   18 GB/s   3.4 %    0.1 TFLOPs    9.1 %  HiFi4 FP32 x FP32 => FP32
+- If possible place input 0 in L1 (currently in DEV_0_DRAM_INTERLEAVED)
+- Output subblock 1x1 is small, try out_subblock_h * out_subblock_w >= 2 if possible
+- HiFi2 is sufficient for BFP8 multiplication and has 2x the throughput of HiFi4
+
+ 1915    0.0 %   SLOW  MatmulDeviceOperation 32 x 128 x 32                               1         2 μs          1 μs      1   18 GB/s   3.5 %    0.1 TFLOPs    9.3 %  HiFi4 FP32 x FP32 => FP32
+- If possible place input 0 in L1 (currently in DEV_0_DRAM_INTERLEAVED)
+- Output subblock 1x1 is small, try out_subblock_h * out_subblock_w >= 2 if possible
+- HiFi2 is sufficient for BFP8 multiplication and has 2x the throughput of HiFi4
+
+ 1940    2.4 %         SparseMatmulDeviceOperation active=?/32 x 32 x 2688 x 1920        0       346 μs          1 μs     60                                            LoFi BF16 x BFP4 => BFP8
+- Sparse matmul utilization is omitted because the CSV row has nnz=std::nullopt; pass --active-experts K to model K active experts per input batch group
+
+ 1952    2.4 %         SparseMatmulDeviceOperation active=?/32 x 32 x 1920 x 2816        0       344 μs          0 μs     88                                            LoFi BFP8 x BFP4 => BFP8
+- Sparse matmul utilization is omitted because the CSV row has nnz=std::nullopt; pass --active-experts K to model K active experts per input batch group
+
+ 1961    0.0 %   SLOW  MatmulDeviceOperation 32 x 32 x 1024                              3         3 μs          1 μs     32   25 GB/s   4.9 %    0.8 TFLOPs    0.9 %  HiFi2 BF16 x BF16 => BF16
+- If possible place input 0 in L1 (currently in DEV_0_DRAM_INTERLEAVED)
+- in0_block_w=1 is small, try in0_block_w=2 or above
+- Output subblock 1x1 is small, try out_subblock_h * out_subblock_w >= 2 if possible
+- If your matmuls are not FLOP-bound use HiFi4 with BF16 activations for full accuracy
+
+ 1967    0.1 %   SLOW  MatmulDeviceOperation 32 x 1024 x 2816                            1        11 μs          0 μs     88  265 GB/s  51.8 %   16.5 TFLOPs    6.8 %  HiFi2 BF16 x BFP8 => BFP8
+- Output subblock 1x1 is small, try out_subblock_h * out_subblock_w >= 2 if possible
+- If your matmuls are not FLOP-bound use HiFi4 with BF16 activations for full accuracy
+
+ 1987    0.0 %   SLOW  MatmulDeviceOperation 32 x 128 x 32                               1         2 μs          2 μs      1   18 GB/s   3.4 %    0.1 TFLOPs    9.1 %  HiFi4 FP32 x FP32 => FP32
+- If possible place input 0 in L1 (currently in DEV_0_DRAM_INTERLEAVED)
+- Output subblock 1x1 is small, try out_subblock_h * out_subblock_w >= 2 if possible
+- HiFi2 is sufficient for BFP8 multiplication and has 2x the throughput of HiFi4
+
+ 1995    0.0 %   SLOW  MatmulDeviceOperation 32 x 128 x 32                               1         2 μs          2 μs      1   18 GB/s   3.5 %    0.1 TFLOPs    9.1 %  HiFi4 FP32 x FP32 => FP32
+- If possible place input 0 in L1 (currently in DEV_0_DRAM_INTERLEAVED)
+- Output subblock 1x1 is small, try out_subblock_h * out_subblock_w >= 2 if possible
+- HiFi2 is sufficient for BFP8 multiplication and has 2x the throughput of HiFi4
+
+ 2022    2.2 %         SparseMatmulDeviceOperation active=?/32 x 32 x 2688 x 1920        2       326 μs          1 μs     60                                            LoFi BF16 x BFP4 => BFP8
+- Sparse matmul utilization is omitted because the CSV row has nnz=std::nullopt; pass --active-experts K to model K active experts per input batch group
+
+ 2034    2.1 %         SparseMatmulDeviceOperation active=?/32 x 32 x 1920 x 2816        2       309 μs          0 μs     88                                            LoFi BFP8 x BFP4 => BFP8
+- Sparse matmul utilization is omitted because the CSV row has nnz=std::nullopt; pass --active-experts K to model K active experts per input batch group
+
+ 2042    0.0 %   SLOW  MatmulDeviceOperation 32 x 32 x 1024                              2         3 μs          1 μs     32   25 GB/s   4.9 %    0.8 TFLOPs    0.9 %  HiFi2 BF16 x BF16 => BF16
+- If possible place input 0 in L1 (currently in DEV_0_DRAM_INTERLEAVED)
+- in0_block_w=1 is small, try in0_block_w=2 or above
+- Output subblock 1x1 is small, try out_subblock_h * out_subblock_w >= 2 if possible
+- If your matmuls are not FLOP-bound use HiFi4 with BF16 activations for full accuracy
+
+ 2050    0.1 %   SLOW  MatmulDeviceOperation 32 x 1024 x 2816                            2        11 μs          0 μs     88  264 GB/s  51.6 %   16.4 TFLOPs    6.7 %  HiFi2 BF16 x BFP8 => BFP8
+- Output subblock 1x1 is small, try out_subblock_h * out_subblock_w >= 2 if possible
+- If your matmuls are not FLOP-bound use HiFi4 with BF16 activations for full accuracy
+
+ 2070    0.0 %   SLOW  MatmulDeviceOperation 32 x 128 x 32                               2         2 μs          1 μs      1   18 GB/s   3.4 %    0.1 TFLOPs    9.1 %  HiFi4 FP32 x FP32 => FP32
+- If possible place input 0 in L1 (currently in DEV_0_DRAM_INTERLEAVED)
+- Output subblock 1x1 is small, try out_subblock_h * out_subblock_w >= 2 if possible
+- HiFi2 is sufficient for BFP8 multiplication and has 2x the throughput of HiFi4
+
+ 2075    0.0 %   SLOW  MatmulDeviceOperation 32 x 128 x 32                               1         2 μs          1 μs      1   18 GB/s   3.4 %    0.1 TFLOPs    9.0 %  HiFi4 FP32 x FP32 => FP32
+- If possible place input 0 in L1 (currently in DEV_0_DRAM_INTERLEAVED)
+- Output subblock 1x1 is small, try out_subblock_h * out_subblock_w >= 2 if possible
+- HiFi2 is sufficient for BFP8 multiplication and has 2x the throughput of HiFi4
+
+ 2099    2.4 %         SparseMatmulDeviceOperation active=?/32 x 32 x 2688 x 1920        1       352 μs          1 μs     60                                            LoFi BF16 x BFP4 => BFP8
+- Sparse matmul utilization is omitted because the CSV row has nnz=std::nullopt; pass --active-experts K to model K active experts per input batch group
+
+ 2111    2.4 %         SparseMatmulDeviceOperation active=?/32 x 32 x 1920 x 2816        1       346 μs          1 μs     88                                            LoFi BFP8 x BFP4 => BFP8
+- Sparse matmul utilization is omitted because the CSV row has nnz=std::nullopt; pass --active-experts K to model K active experts per input batch group
+
+ 2121    0.0 %   SLOW  MatmulDeviceOperation 32 x 32 x 1024                              3         3 μs          1 μs     32   25 GB/s   4.8 %    0.8 TFLOPs    0.9 %  HiFi2 BF16 x BF16 => BF16
+- If possible place input 0 in L1 (currently in DEV_0_DRAM_INTERLEAVED)
+- in0_block_w=1 is small, try in0_block_w=2 or above
+- Output subblock 1x1 is small, try out_subblock_h * out_subblock_w >= 2 if possible
+- If your matmuls are not FLOP-bound use HiFi4 with BF16 activations for full accuracy
+
+ 2128    0.1 %   SLOW  MatmulDeviceOperation 32 x 1024 x 2816                            0        11 μs          0 μs     88  273 GB/s  53.4 %   17.0 TFLOPs    7.0 %  HiFi2 BF16 x BFP8 => BFP8
+- Output subblock 1x1 is small, try out_subblock_h * out_subblock_w >= 2 if possible
+- If your matmuls are not FLOP-bound use HiFi4 with BF16 activations for full accuracy
+
+ 2147    0.0 %   SLOW  MatmulDeviceOperation 32 x 128 x 32                               1         2 μs          2 μs      1   18 GB/s   3.6 %    0.1 TFLOPs    9.4 %  HiFi4 FP32 x FP32 => FP32
+- If possible place input 0 in L1 (currently in DEV_0_DRAM_INTERLEAVED)
+- Output subblock 1x1 is small, try out_subblock_h * out_subblock_w >= 2 if possible
+- HiFi2 is sufficient for BFP8 multiplication and has 2x the throughput of HiFi4
+
+ 2156    0.0 %   SLOW  MatmulDeviceOperation 32 x 128 x 32                               0         2 μs          2 μs      1   18 GB/s   3.5 %    0.1 TFLOPs    9.2 %  HiFi4 FP32 x FP32 => FP32
+- If possible place input 0 in L1 (currently in DEV_0_DRAM_INTERLEAVED)
+- Output subblock 1x1 is small, try out_subblock_h * out_subblock_w >= 2 if possible
+- HiFi2 is sufficient for BFP8 multiplication and has 2x the throughput of HiFi4
+
+ 2179    2.4 %         SparseMatmulDeviceOperation active=?/32 x 32 x 2688 x 1920        1       356 μs          1 μs     60                                            LoFi BF16 x BFP4 => BFP8
+- Sparse matmul utilization is omitted because the CSV row has nnz=std::nullopt; pass --active-experts K to model K active experts per input batch group
+
+ 2191    2.4 %         SparseMatmulDeviceOperation active=?/32 x 32 x 1920 x 2816        1       345 μs          0 μs     88                                            LoFi BFP8 x BFP4 => BFP8
+- Sparse matmul utilization is omitted because the CSV row has nnz=std::nullopt; pass --active-experts K to model K active experts per input batch group
+
+ 2200    0.0 %   SLOW  MatmulDeviceOperation 32 x 32 x 1024                              0         3 μs          1 μs     32   25 GB/s   4.8 %    0.8 TFLOPs    0.9 %  HiFi2 BF16 x BF16 => BF16
+- If possible place input 0 in L1 (currently in DEV_0_DRAM_INTERLEAVED)
+- in0_block_w=1 is small, try in0_block_w=2 or above
+- Output subblock 1x1 is small, try out_subblock_h * out_subblock_w >= 2 if possible
+- If your matmuls are not FLOP-bound use HiFi4 with BF16 activations for full accuracy
+
+ 2207    0.1 %   SLOW  MatmulDeviceOperation 32 x 1024 x 2816                            1        11 μs          0 μs     88  264 GB/s  51.5 %   16.4 TFLOPs    6.7 %  HiFi2 BF16 x BFP8 => BFP8
+- Output subblock 1x1 is small, try out_subblock_h * out_subblock_w >= 2 if possible
+- If your matmuls are not FLOP-bound use HiFi4 with BF16 activations for full accuracy
+
+ 2227    0.0 %   SLOW  MatmulDeviceOperation 32 x 128 x 32                               1         2 μs          2 μs      1   18 GB/s   3.5 %    0.1 TFLOPs    9.2 %  HiFi4 FP32 x FP32 => FP32
+- If possible place input 0 in L1 (currently in DEV_0_DRAM_INTERLEAVED)
+- Output subblock 1x1 is small, try out_subblock_h * out_subblock_w >= 2 if possible
+- HiFi2 is sufficient for BFP8 multiplication and has 2x the throughput of HiFi4
+
+ 2235    0.0 %   SLOW  MatmulDeviceOperation 32 x 128 x 32                               1         2 μs          1 μs      1   18 GB/s   3.5 %    0.1 TFLOPs    9.2 %  HiFi4 FP32 x FP32 => FP32
+- If possible place input 0 in L1 (currently in DEV_0_DRAM_INTERLEAVED)
+- Output subblock 1x1 is small, try out_subblock_h * out_subblock_w >= 2 if possible
+- HiFi2 is sufficient for BFP8 multiplication and has 2x the throughput of HiFi4
+
+ 2261    2.6 %         SparseMatmulDeviceOperation active=?/32 x 32 x 2688 x 1920        3       376 μs          1 μs     60                                            LoFi BF16 x BFP4 => BFP8
+- Sparse matmul utilization is omitted because the CSV row has nnz=std::nullopt; pass --active-experts K to model K active experts per input batch group
+
+ 2273    2.5 %         SparseMatmulDeviceOperation active=?/32 x 32 x 1920 x 2816        3       366 μs          1 μs     88                                            LoFi BFP8 x BFP4 => BFP8
+- Sparse matmul utilization is omitted because the CSV row has nnz=std::nullopt; pass --active-experts K to model K active experts per input batch group
+
+ 2280    0.0 %   SLOW  MatmulDeviceOperation 32 x 32 x 1024                              0         3 μs          1 μs     32   24 GB/s   4.7 %    0.8 TFLOPs    0.8 %  HiFi2 BF16 x BF16 => BF16
+- If possible place input 0 in L1 (currently in DEV_0_DRAM_INTERLEAVED)
+- in0_block_w=1 is small, try in0_block_w=2 or above
+- Output subblock 1x1 is small, try out_subblock_h * out_subblock_w >= 2 if possible
+- If your matmuls are not FLOP-bound use HiFi4 with BF16 activations for full accuracy
+
+ 2290    0.1 %   SLOW  MatmulDeviceOperation 32 x 1024 x 2816                            2        11 μs          0 μs     88  275 GB/s  53.7 %   17.1 TFLOPs    7.0 %  HiFi2 BF16 x BFP8 => BFP8
+- Output subblock 1x1 is small, try out_subblock_h * out_subblock_w >= 2 if possible
+- If your matmuls are not FLOP-bound use HiFi4 with BF16 activations for full accuracy
+
+ 2309    0.0 %   SLOW  MatmulDeviceOperation 32 x 128 x 32                               3         2 μs          2 μs      1   18 GB/s   3.5 %    0.1 TFLOPs    9.2 %  HiFi4 FP32 x FP32 => FP32
+- If possible place input 0 in L1 (currently in DEV_0_DRAM_INTERLEAVED)
+- Output subblock 1x1 is small, try out_subblock_h * out_subblock_w >= 2 if possible
+- HiFi2 is sufficient for BFP8 multiplication and has 2x the throughput of HiFi4
+
+ 2316    0.0 %   SLOW  MatmulDeviceOperation 32 x 128 x 32                               0         2 μs          1 μs      1   18 GB/s   3.5 %    0.1 TFLOPs    9.3 %  HiFi4 FP32 x FP32 => FP32
+- If possible place input 0 in L1 (currently in DEV_0_DRAM_INTERLEAVED)
+- Output subblock 1x1 is small, try out_subblock_h * out_subblock_w >= 2 if possible
+- HiFi2 is sufficient for BFP8 multiplication and has 2x the throughput of HiFi4
+
+ 2339    2.4 %         SparseMatmulDeviceOperation active=?/32 x 32 x 2688 x 1920        1       353 μs          1 μs     60                                            LoFi BF16 x BFP4 => BFP8
+- Sparse matmul utilization is omitted because the CSV row has nnz=std::nullopt; pass --active-experts K to model K active experts per input batch group
+
+ 2351    2.3 %         SparseMatmulDeviceOperation active=?/32 x 32 x 1920 x 2816        1       340 μs          0 μs     88                                            LoFi BFP8 x BFP4 => BFP8
+- Sparse matmul utilization is omitted because the CSV row has nnz=std::nullopt; pass --active-experts K to model K active experts per input batch group
+
+ 2362    0.0 %   SLOW  MatmulDeviceOperation 32 x 32 x 1024                              2         3 μs          1 μs     32   25 GB/s   4.8 %    0.8 TFLOPs    0.9 %  HiFi2 BF16 x BF16 => BF16
+- If possible place input 0 in L1 (currently in DEV_0_DRAM_INTERLEAVED)
+- in0_block_w=1 is small, try in0_block_w=2 or above
+- Output subblock 1x1 is small, try out_subblock_h * out_subblock_w >= 2 if possible
+- If your matmuls are not FLOP-bound use HiFi4 with BF16 activations for full accuracy
+
+ 2368    0.1 %   SLOW  MatmulDeviceOperation 32 x 1024 x 2816                            0        11 μs          0 μs     88  275 GB/s  53.8 %   17.1 TFLOPs    7.0 %  HiFi2 BF16 x BFP8 => BFP8
+- Output subblock 1x1 is small, try out_subblock_h * out_subblock_w >= 2 if possible
+- If your matmuls are not FLOP-bound use HiFi4 with BF16 activations for full accuracy
+
+ 2390    0.0 %   SLOW  MatmulDeviceOperation 32 x 128 x 32                               2         2 μs          2 μs      1   17 GB/s   3.4 %    0.1 TFLOPs    9.0 %  HiFi4 FP32 x FP32 => FP32
+- If possible place input 0 in L1 (currently in DEV_0_DRAM_INTERLEAVED)
+- Output subblock 1x1 is small, try out_subblock_h * out_subblock_w >= 2 if possible
+- HiFi2 is sufficient for BFP8 multiplication and has 2x the throughput of HiFi4
+
+ 2395    0.0 %   SLOW  MatmulDeviceOperation 32 x 128 x 32                               1         2 μs          2 μs      1   18 GB/s   3.5 %    0.1 TFLOPs    9.3 %  HiFi4 FP32 x FP32 => FP32
+- If possible place input 0 in L1 (currently in DEV_0_DRAM_INTERLEAVED)
+- Output subblock 1x1 is small, try out_subblock_h * out_subblock_w >= 2 if possible
+- HiFi2 is sufficient for BFP8 multiplication and has 2x the throughput of HiFi4
+
+ 2420    2.6 %         SparseMatmulDeviceOperation active=?/32 x 32 x 2688 x 1920        0       375 μs          1 μs     60                                            LoFi BF16 x BFP4 => BFP8
+- Sparse matmul utilization is omitted because the CSV row has nnz=std::nullopt; pass --active-experts K to model K active experts per input batch group
+
+ 2432    2.4 %         SparseMatmulDeviceOperation active=?/32 x 32 x 1920 x 2816        0       356 μs          0 μs     88                                            LoFi BFP8 x BFP4 => BFP8
+- Sparse matmul utilization is omitted because the CSV row has nnz=std::nullopt; pass --active-experts K to model K active experts per input batch group
+
+ 2440    0.0 %   SLOW  MatmulDeviceOperation 32 x 32 x 1024                              0         3 μs          1 μs     32   25 GB/s   4.9 %    0.8 TFLOPs    0.9 %  HiFi2 BF16 x BF16 => BF16
+- If possible place input 0 in L1 (currently in DEV_0_DRAM_INTERLEAVED)
+- in0_block_w=1 is small, try in0_block_w=2 or above
+- Output subblock 1x1 is small, try out_subblock_h * out_subblock_w >= 2 if possible
+- If your matmuls are not FLOP-bound use HiFi4 with BF16 activations for full accuracy
+
+ 2447    0.1 %   SLOW  MatmulDeviceOperation 32 x 1024 x 2816                            1        11 μs          0 μs     88  277 GB/s  54.1 %   17.2 TFLOPs    7.1 %  HiFi2 BF16 x BFP8 => BFP8
+- Output subblock 1x1 is small, try out_subblock_h * out_subblock_w >= 2 if possible
+- If your matmuls are not FLOP-bound use HiFi4 with BF16 activations for full accuracy
+
+ 2468    0.0 %   SLOW  MatmulDeviceOperation 32 x 128 x 32                               0         2 μs          2 μs      1   18 GB/s   3.4 %    0.1 TFLOPs    9.0 %  HiFi4 FP32 x FP32 => FP32
+- If possible place input 0 in L1 (currently in DEV_0_DRAM_INTERLEAVED)
+- Output subblock 1x1 is small, try out_subblock_h * out_subblock_w >= 2 if possible
+- HiFi2 is sufficient for BFP8 multiplication and has 2x the throughput of HiFi4
+
+ 2478    0.0 %   SLOW  MatmulDeviceOperation 32 x 128 x 32                               2         2 μs          1 μs      1   18 GB/s   3.5 %    0.1 TFLOPs    9.2 %  HiFi4 FP32 x FP32 => FP32
+- If possible place input 0 in L1 (currently in DEV_0_DRAM_INTERLEAVED)
+- Output subblock 1x1 is small, try out_subblock_h * out_subblock_w >= 2 if possible
+- HiFi2 is sufficient for BFP8 multiplication and has 2x the throughput of HiFi4
+
+ 2499    2.3 %         SparseMatmulDeviceOperation active=?/32 x 32 x 2688 x 1920        1       343 μs          1 μs     60                                            LoFi BF16 x BFP4 => BFP8
+- Sparse matmul utilization is omitted because the CSV row has nnz=std::nullopt; pass --active-experts K to model K active experts per input batch group
+
+ 2511    2.3 %         SparseMatmulDeviceOperation active=?/32 x 32 x 1920 x 2816        1       334 μs          0 μs     88                                            LoFi BFP8 x BFP4 => BFP8
+- Sparse matmul utilization is omitted because the CSV row has nnz=std::nullopt; pass --active-experts K to model K active experts per input batch group
+
+ 2521    0.0 %   SLOW  MatmulDeviceOperation 32 x 32 x 1024                              3         3 μs          1 μs     32   25 GB/s   4.8 %    0.8 TFLOPs    0.9 %  HiFi2 BF16 x BF16 => BF16
+- If possible place input 0 in L1 (currently in DEV_0_DRAM_INTERLEAVED)
+- in0_block_w=1 is small, try in0_block_w=2 or above
+- Output subblock 1x1 is small, try out_subblock_h * out_subblock_w >= 2 if possible
+- If your matmuls are not FLOP-bound use HiFi4 with BF16 activations for full accuracy
+
+ 2530    0.1 %   SLOW  MatmulDeviceOperation 32 x 1024 x 2816                            2        11 μs          0 μs     88  268 GB/s  52.4 %   16.6 TFLOPs    6.8 %  HiFi2 BF16 x BFP8 => BFP8
+- Output subblock 1x1 is small, try out_subblock_h * out_subblock_w >= 2 if possible
+- If your matmuls are not FLOP-bound use HiFi4 with BF16 activations for full accuracy
+
+ 2549    0.0 %   SLOW  MatmulDeviceOperation 32 x 128 x 32                               3         2 μs          2 μs      1   16 GB/s   3.1 %    0.1 TFLOPs    8.2 %  HiFi4 FP32 x FP32 => FP32
+- If possible place input 0 in L1 (currently in DEV_0_DRAM_INTERLEAVED)
+- Output subblock 1x1 is small, try out_subblock_h * out_subblock_w >= 2 if possible
+- HiFi2 is sufficient for BFP8 multiplication and has 2x the throughput of HiFi4
+
+ 2556    0.0 %   SLOW  MatmulDeviceOperation 32 x 128 x 32                               0         2 μs          1 μs      1   18 GB/s   3.5 %    0.1 TFLOPs    9.2 %  HiFi4 FP32 x FP32 => FP32
+- If possible place input 0 in L1 (currently in DEV_0_DRAM_INTERLEAVED)
+- Output subblock 1x1 is small, try out_subblock_h * out_subblock_w >= 2 if possible
+- HiFi2 is sufficient for BFP8 multiplication and has 2x the throughput of HiFi4
+
+ 2580    2.4 %         SparseMatmulDeviceOperation active=?/32 x 32 x 2688 x 1920        0       346 μs          1 μs     60                                            LoFi BF16 x BFP4 => BFP8
+- Sparse matmul utilization is omitted because the CSV row has nnz=std::nullopt; pass --active-experts K to model K active experts per input batch group
+
+ 2592    2.3 %         SparseMatmulDeviceOperation active=?/32 x 32 x 1920 x 2816        0       329 μs          0 μs     88                                            LoFi BFP8 x BFP4 => BFP8
+- Sparse matmul utilization is omitted because the CSV row has nnz=std::nullopt; pass --active-experts K to model K active experts per input batch group
+
+ 2600    0.0 %   SLOW  MatmulDeviceOperation 32 x 32 x 1024                              0         3 μs          1 μs     32   25 GB/s   4.9 %    0.8 TFLOPs    0.9 %  HiFi2 BF16 x BF16 => BF16
+- If possible place input 0 in L1 (currently in DEV_0_DRAM_INTERLEAVED)
+- in0_block_w=1 is small, try in0_block_w=2 or above
+- Output subblock 1x1 is small, try out_subblock_h * out_subblock_w >= 2 if possible
+- If your matmuls are not FLOP-bound use HiFi4 with BF16 activations for full accuracy
+
+ 2607    0.1 %   SLOW  MatmulDeviceOperation 32 x 1024 x 2816                            1        11 μs          0 μs     88  271 GB/s  52.9 %   16.8 TFLOPs    6.9 %  HiFi2 BF16 x BFP8 => BFP8
+- Output subblock 1x1 is small, try out_subblock_h * out_subblock_w >= 2 if possible
+- If your matmuls are not FLOP-bound use HiFi4 with BF16 activations for full accuracy
+
+ 2629    0.0 %   SLOW  MatmulDeviceOperation 32 x 128 x 32                               3         2 μs          1 μs      1   17 GB/s   3.3 %    0.1 TFLOPs    8.6 %  HiFi4 FP32 x FP32 => FP32
+- If possible place input 0 in L1 (currently in DEV_0_DRAM_INTERLEAVED)
+- Output subblock 1x1 is small, try out_subblock_h * out_subblock_w >= 2 if possible
+- HiFi2 is sufficient for BFP8 multiplication and has 2x the throughput of HiFi4
+
+ 2638    0.0 %   SLOW  MatmulDeviceOperation 32 x 128 x 32                               2         2 μs          2 μs      1   18 GB/s   3.4 %    0.1 TFLOPs    9.0 %  HiFi4 FP32 x FP32 => FP32
+- If possible place input 0 in L1 (currently in DEV_0_DRAM_INTERLEAVED)
+- Output subblock 1x1 is small, try out_subblock_h * out_subblock_w >= 2 if possible
+- HiFi2 is sufficient for BFP8 multiplication and has 2x the throughput of HiFi4
+
+ 2659    2.6 %         SparseMatmulDeviceOperation active=?/32 x 32 x 2688 x 1920        1       379 μs          1 μs     60                                            LoFi BF16 x BFP4 => BFP8
+- Sparse matmul utilization is omitted because the CSV row has nnz=std::nullopt; pass --active-experts K to model K active experts per input batch group
+
+ 2671    2.5 %         SparseMatmulDeviceOperation active=?/32 x 32 x 1920 x 2816        1       363 μs          0 μs     88                                            LoFi BFP8 x BFP4 => BFP8
+- Sparse matmul utilization is omitted because the CSV row has nnz=std::nullopt; pass --active-experts K to model K active experts per input batch group
+
+ 2681    0.0 %   SLOW  MatmulDeviceOperation 32 x 32 x 1024                              3         3 μs          1 μs     32   23 GB/s   4.6 %    0.7 TFLOPs    0.8 %  HiFi2 BF16 x BF16 => BF16
+- If possible place input 0 in L1 (currently in DEV_0_DRAM_INTERLEAVED)
+- in0_block_w=1 is small, try in0_block_w=2 or above
+- Output subblock 1x1 is small, try out_subblock_h * out_subblock_w >= 2 if possible
+- If your matmuls are not FLOP-bound use HiFi4 with BF16 activations for full accuracy
+
+ 2689    0.1 %   SLOW  MatmulDeviceOperation 32 x 1024 x 2816                            3        11 μs          0 μs     88  273 GB/s  53.3 %   16.9 TFLOPs    7.0 %  HiFi2 BF16 x BFP8 => BFP8
+- Output subblock 1x1 is small, try out_subblock_h * out_subblock_w >= 2 if possible
+- If your matmuls are not FLOP-bound use HiFi4 with BF16 activations for full accuracy
+
+ 2707    0.0 %   SLOW  MatmulDeviceOperation 32 x 128 x 32                               1         2 μs          1 μs      1   18 GB/s   3.5 %    0.1 TFLOPs    9.3 %  HiFi4 FP32 x FP32 => FP32
+- If possible place input 0 in L1 (currently in DEV_0_DRAM_INTERLEAVED)
+- Output subblock 1x1 is small, try out_subblock_h * out_subblock_w >= 2 if possible
+- HiFi2 is sufficient for BFP8 multiplication and has 2x the throughput of HiFi4
+
+ 2717    0.0 %   SLOW  MatmulDeviceOperation 32 x 128 x 32                               3         2 μs          2 μs      1   17 GB/s   3.4 %    0.1 TFLOPs    8.9 %  HiFi4 FP32 x FP32 => FP32
+- If possible place input 0 in L1 (currently in DEV_0_DRAM_INTERLEAVED)
+- Output subblock 1x1 is small, try out_subblock_h * out_subblock_w >= 2 if possible
+- HiFi2 is sufficient for BFP8 multiplication and has 2x the throughput of HiFi4
+
+ 2741    2.2 %         SparseMatmulDeviceOperation active=?/32 x 32 x 2688 x 1920        3       325 μs          1 μs     60                                            LoFi BF16 x BFP4 => BFP8
+- Sparse matmul utilization is omitted because the CSV row has nnz=std::nullopt; pass --active-experts K to model K active experts per input batch group
+
+ 2753    2.2 %         SparseMatmulDeviceOperation active=?/32 x 32 x 1920 x 2816        3       323 μs          0 μs     88                                            LoFi BFP8 x BFP4 => BFP8
+- Sparse matmul utilization is omitted because the CSV row has nnz=std::nullopt; pass --active-experts K to model K active experts per input batch group
+
+ 2762    0.0 %   SLOW  MatmulDeviceOperation 32 x 32 x 1024                              2         3 μs          1 μs     32   25 GB/s   4.8 %    0.8 TFLOPs    0.9 %  HiFi2 BF16 x BF16 => BF16
+- If possible place input 0 in L1 (currently in DEV_0_DRAM_INTERLEAVED)
+- in0_block_w=1 is small, try in0_block_w=2 or above
+- Output subblock 1x1 is small, try out_subblock_h * out_subblock_w >= 2 if possible
+- If your matmuls are not FLOP-bound use HiFi4 with BF16 activations for full accuracy
+
+ 2770    0.1 %   SLOW  MatmulDeviceOperation 32 x 1024 x 2816                            2        11 μs          0 μs     88  265 GB/s  51.7 %   16.4 TFLOPs    6.8 %  HiFi2 BF16 x BFP8 => BFP8
+- Output subblock 1x1 is small, try out_subblock_h * out_subblock_w >= 2 if possible
+- If your matmuls are not FLOP-bound use HiFi4 with BF16 activations for full accuracy
+
+ 2790    0.0 %   SLOW  MatmulDeviceOperation 32 x 128 x 32                               2         2 μs          2 μs      1   18 GB/s   3.5 %    0.1 TFLOPs    9.3 %  HiFi4 FP32 x FP32 => FP32
+- If possible place input 0 in L1 (currently in DEV_0_DRAM_INTERLEAVED)
+- Output subblock 1x1 is small, try out_subblock_h * out_subblock_w >= 2 if possible
+- HiFi2 is sufficient for BFP8 multiplication and has 2x the throughput of HiFi4
+
+ 2797    0.0 %   SLOW  MatmulDeviceOperation 32 x 128 x 32                               3         2 μs          1 μs      1   18 GB/s   3.5 %    0.1 TFLOPs    9.2 %  HiFi4 FP32 x FP32 => FP32
+- If possible place input 0 in L1 (currently in DEV_0_DRAM_INTERLEAVED)
+- Output subblock 1x1 is small, try out_subblock_h * out_subblock_w >= 2 if possible
+- HiFi2 is sufficient for BFP8 multiplication and has 2x the throughput of HiFi4
+
+ 2821    2.3 %         SparseMatmulDeviceOperation active=?/32 x 32 x 2688 x 1920        3       343 μs          1 μs     60                                            LoFi BF16 x BFP4 => BFP8
+- Sparse matmul utilization is omitted because the CSV row has nnz=std::nullopt; pass --active-experts K to model K active experts per input batch group
+
+ 2833    2.3 %         SparseMatmulDeviceOperation active=?/32 x 32 x 1920 x 2816        3       334 μs          1 μs     88                                            LoFi BFP8 x BFP4 => BFP8
+- Sparse matmul utilization is omitted because the CSV row has nnz=std::nullopt; pass --active-experts K to model K active experts per input batch group
+
+ 2840    0.0 %   SLOW  MatmulDeviceOperation 32 x 32 x 1024                              0         3 μs          1 μs     32   24 GB/s   4.7 %    0.8 TFLOPs    0.9 %  HiFi2 BF16 x BF16 => BF16
+- If possible place input 0 in L1 (currently in DEV_0_DRAM_INTERLEAVED)
+- in0_block_w=1 is small, try in0_block_w=2 or above
+- Output subblock 1x1 is small, try out_subblock_h * out_subblock_w >= 2 if possible
+- If your matmuls are not FLOP-bound use HiFi4 with BF16 activations for full accuracy
+
+ 2850    0.1 %   SLOW  MatmulDeviceOperation 32 x 1024 x 2816                            2        11 μs          0 μs     88  272 GB/s  53.1 %   16.9 TFLOPs    6.9 %  HiFi2 BF16 x BFP8 => BFP8
+- Output subblock 1x1 is small, try out_subblock_h * out_subblock_w >= 2 if possible
+- If your matmuls are not FLOP-bound use HiFi4 with BF16 activations for full accuracy
+
+ 2861    0.2 %   SLOW  MatmulDeviceOperation 512 x 2688 x 960                            3        24 μs          1 μs     80  210 GB/s  40.9 %  110.2 TFLOPs   24.9 %   LoFi BF16 x BFP4 => BF16
+- If possible place input 0 in L1 (currently in DEV_0_DRAM_INTERLEAVED)
+- in0_block_w=7 and output subblock 1x3 look good 🤷
+- Use HiFi2 or HiFi4 with BF16 activations for improved accuracy
+
+ 2867    0.2 %   SLOW  MatmulDeviceOperation 512 x 960 x 2688                            1        25 μs          1 μs     88  200 GB/s  39.1 %  105.2 TFLOPs   21.6 %   LoFi BF16 x BFP4 => BF16
+- If possible place input 0 in L1 (currently in DEV_0_DRAM_INTERLEAVED)
+- in0_block_w=6 and output subblock 1x4 look good 🤷
+- Use HiFi2 or HiFi4 with BF16 activations for improved accuracy
+
+Warning: Unclassified operation 'TopKDeviceOperation' found. Please add to OPERATION_CATEGORIES for proper classification.
+Warning: Unclassified operation 'ScatterDeviceOperation' found. Please add to OPERATION_CATEGORIES for proper classification.
+Warning: Unclassified operation 'ReduceScatterMinimalAsyncDeviceOperation' found. Please add to OPERATION_CATEGORIES for proper classification.
+Warning: Unclassified operation 'AllGatherAsyncDeviceOperation' found. Please add to OPERATION_CATEGORIES for proper classification.
+
+📊 Stacked report 📊
+====================
+
+Total %  Op Code                                                          Device Time Sum  Op Count  Op Category  Min FLOPs  Max FLOPs  Mean FLOPs  Std FLOPs  Weighted Mean FLOPs
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+85.12 %  SparseMatmulDeviceOperation (in0:dram_interleaved)                  11,158.67 μs        32      Compute
+ 4.97 %  UnaryDeviceOperation (in0:dram_interleaved)                            651.25 μs        52      Compute
+ 2.16 %  BinaryNgDeviceOperation (in0:dram_interleaved)                         283.41 μs        23      Compute
+ 1.61 %  MatmulDeviceOperation (in0:dram_interleaved)                           210.42 μs        51      Compute     0.82 %    31.30 %      7.51 %     6.09 %              16.05 %
+ 1.37 %  ReduceScatterMinimalAsyncDeviceOperation (in0:dram_interleaved)        180.13 μs         1        Other
+ 1.35 %  MatmulDeviceOperation (in0:l1_interleaved)                             176.47 μs        16      Compute     6.56 %     7.06 %      6.88 %     0.15 %               6.88 %
+ 0.83 %  SliceDeviceOperation (in0:dram_interleaved)                            108.16 μs        66           TM
+ 0.35 %  TypecastDeviceOperation (in0:dram_interleaved)                          46.23 μs        35           TM
+ 0.35 %  BinaryNgDeviceOperation (in0:l1_interleaved)                            45.33 μs        16      Compute
+ 0.33 %  LayerNormDeviceOperation (in0:dram_interleaved)                         42.96 μs         1      Compute
+ 0.31 %  AllGatherAsyncDeviceOperation (in0:dram_interleaved)                    40.68 μs         1        Other
+ 0.30 %  UntilizeWithUnpaddingDeviceOperation (in0:dram_interleaved)             39.86 μs        18           TM
+ 0.30 %  TransposeDeviceOperation (in0:dram_interleaved)                         39.57 μs        16           TM
+ 0.24 %  ReduceDeviceOperation (in0:dram_interleaved)                            31.12 μs        18      Compute
+ 0.19 %  TopKDeviceOperation (in0:dram_interleaved)                              24.94 μs         1        Other
+ 0.10 %  ScatterDeviceOperation (in0:dram_interleaved)                           13.70 μs         1        Other
+ 0.08 %  ConcatDeviceOperation (in0:dram_interleaved)                             9.96 μs         1           TM
+ 0.03 %  UntilizeDeviceOperation (in0:dram_interleaved)                           4.21 μs         1           TM
+ 0.02 %  TilizeDeviceOperation (in0:dram_interleaved)                             2.83 μs         1           TM
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------

@@ -74,6 +74,7 @@ class NemotronGenerator(Generator):
         model=None,
         stop_on_eos=True,
         warmup=True,
+        prefill_trace=True,
         **model_kwargs,
     ):
         self.mesh = mesh_device
@@ -155,6 +156,29 @@ class NemotronGenerator(Generator):
         self._model_trace = None  # (trace_id, logits_out_tensor)
         self._sampler_trace = None  # trace_id (reads model trace logits, writes tok_dev)
         self._compiled = False
+        # Traced single-chunk prefill (stage 06): per-prompt-length prefill+
+        # first-token-sampling traces over persistent inputs. A length is run
+        # eagerly on its first visit (compiling its programs while no capture
+        # can be invalidated by them) and captured on a later visit, so the
+        # platform invariant "every live capture postdates every first
+        # program compile" (see repro_trace_prefill_hang.py) is preserved.
+        self._prefill_trace_enabled = prefill_trace
+        self._prefill_traces = {}  # prompt_len -> (trace_id, logits_out_tensor)
+        self._prefill_trace_order = []  # LRU for the trace-region budget
+        self._prefill_trace_cap = 4
+        # Only short prompts are traced: they are dispatch-bound (the TTFT
+        # regime); long single-chunk prompts are device-bound and their
+        # traces would not fit the trace region alongside the decode traces.
+        self._prefill_trace_max_len = 2048
+        self._prefill_trace_blacklist = set()  # lengths whose capture failed
+        self._prefill_tok_inputs = {}  # prompt_len -> persistent uint32 (1,1,1,S)
+        self._pt_row_dev = ttnn.from_torch(
+            self.page_table[:1],
+            dtype=ttnn.int32,
+            layout=ttnn.ROW_MAJOR_LAYOUT,
+            device=mesh_device,
+            mesh_mapper=ttnn.ReplicateTensorToMesh(mesh_device),
+        )
         # Prefill shapes whose programs were compiled BEFORE the current trace
         # capture. Reusing an eager program that was first compiled AFTER a
         # trace capture wedges the device once any replay has run (verified on
@@ -186,6 +210,7 @@ class NemotronGenerator(Generator):
         return {
             "trace_replays": 0,
             "sampler_replays": 0,
+            "prefill_trace_replays": 0,
             "token_host_writes": 0,
             "teacher_forced_token_writes": 0,
             "pos_host_writes": 0,
@@ -223,6 +248,7 @@ class NemotronGenerator(Generator):
     def _write_page_table(self, pt):
         assert pt.shape == self.page_table.shape, f"page table must be {tuple(self.page_table.shape)}"
         ttnn.copy_host_to_device_tensor(_host_i32(self.mesh, pt), self.pt_dev)
+        ttnn.copy_host_to_device_tensor(_host_i32(self.mesh, pt[:1]), self._pt_row_dev)
         self.counters["page_table_host_writes"] += 1
         self.page_table = pt.clone().to(torch.int32)
 
@@ -353,22 +379,109 @@ class NemotronGenerator(Generator):
         key = (batch, int(seq_len), mode)
         if key not in self._safe_prefill_keys:
             self._safe_prefill_keys.add(key)
-            if self._compiled:
+            if self._compiled or self._prefill_traces:
                 self._traces_dirty = True
 
     def _refresh_traces_if_dirty(self):
         """Release and re-capture the decode/sampling traces when a prefill
         compiled new programs after the current capture (reusing those
         programs after a replay wedges the device on this platform)."""
-        if self._compiled and self._traces_dirty:
+        if (self._compiled or self._prefill_traces) and self._traces_dirty:
             for tid in (self._model_trace[0] if self._model_trace else None, self._sampler_trace):
                 if tid is not None:
                     ttnn.release_trace(self.mesh, tid)
+            for tid, _ in self._prefill_traces.values():
+                ttnn.release_trace(self.mesh, tid)
+            self._prefill_traces = {}
+            self._prefill_trace_order = []
             self._model_trace = None
             self._sampler_trace = None
             self._compiled = False
-            logger.info("decode/sampling traces released for re-capture (new prefill shapes compiled)")
+            logger.info("decode/sampling/prefill traces released for re-capture (new prefill shapes compiled)")
         self._traces_dirty = False
+
+    def _pad_logits_rows(self, logits_dev):
+        """ttnn.sampling requires B user rows; single-user prefill yields 1."""
+        if self.B > 1 and logits_dev.shape[2] < self.B:
+            return ttnn.pad(logits_dev, [(0, 0), (0, 0), (0, self.B - logits_dev.shape[2]), (0, 0)], value=0.0)
+        return logits_dev
+
+    def _prefill_step_traced(self, prompt, *, known, sample_on_device=True):
+        """Single-user single-chunk prefill over persistent device inputs:
+        eager on a length's first visit (its programs compile with no live
+        capture at risk), captured on a later visit, trace replay after.
+        Returns the device logits tensor (sampler already wrote tok_dev when
+        sample_on_device)."""
+        S = prompt.shape[1]
+        m = self.model
+        tok_in = self._prefill_tok_inputs.get(S)
+        if tok_in is None:
+            tok_in = ttnn.from_torch(
+                torch.zeros(1, 1, 1, S, dtype=torch.int32),
+                dtype=ttnn.uint32,
+                layout=ttnn.ROW_MAJOR_LAYOUT,
+                device=self.mesh,
+                mesh_mapper=ttnn.ReplicateTensorToMesh(self.mesh),
+            )
+            self._prefill_tok_inputs[S] = tok_in
+        ttnn.copy_host_to_device_tensor(_host_u32(self.mesh, prompt.reshape(1, 1, 1, S).to(torch.int32)), tok_in)
+        self.counters["token_host_writes"] += 1  # request-boundary prompt write
+
+        ent = self._prefill_traces.get(S)
+        if ent is not None:
+            tid, logits_t = ent
+            ttnn.execute_trace(self.mesh, tid, cq_id=0, blocking=False)
+            self.counters["prefill_trace_replays"] += 1
+            return logits_t
+
+        # Eager pass (this IS the prefill for this request).
+        logits = m.ttnn_prefill_forward(tok_in, self._pt_row_dev, S)
+        logits = self._pad_logits_rows(logits)
+        if sample_on_device:
+            m.sample_device(
+                logits,
+                k=self._k_dev,
+                p=self._p_dev,
+                temp=self._temp_dev,
+                seeds=self._seed_dev,
+                tt_out_tok=self._tok_view(),
+            )
+        if known and not self._traces_dirty and sample_on_device and S not in self._prefill_trace_blacklist:
+            # Second visit of an already-compiled length: capture (records
+            # without executing; programs are warm from the pass above).
+            tid = None
+            try:
+                tid = ttnn.begin_trace_capture(self.mesh, cq_id=0)
+                lg_t = m.ttnn_prefill_forward(tok_in, self._pt_row_dev, S)
+                lg_t = self._pad_logits_rows(lg_t)
+                m.sample_device(
+                    lg_t,
+                    k=self._k_dev,
+                    p=self._p_dev,
+                    temp=self._temp_dev,
+                    seeds=self._seed_dev,
+                    tt_out_tok=self._tok_view(),
+                )
+                ttnn.end_trace_capture(self.mesh, tid, cq_id=0)
+            except Exception as e:  # noqa: BLE001 — degrade to eager prefill for this length
+                logger.warning(f"prefill trace capture failed for length {S} (staying eager for it): {e}")
+                self._prefill_trace_blacklist.add(S)
+                if tid is not None:
+                    try:  # best-effort: close/free a half-open capture
+                        ttnn.end_trace_capture(self.mesh, tid, cq_id=0)
+                        ttnn.release_trace(self.mesh, tid)
+                    except Exception:  # noqa: BLE001
+                        pass
+                return logits
+            self._prefill_traces[S] = (tid, lg_t)
+            self._prefill_trace_order.append(S)
+            if len(self._prefill_trace_order) > self._prefill_trace_cap:
+                old = self._prefill_trace_order.pop(0)
+                old_tid, _ = self._prefill_traces.pop(old)
+                ttnn.release_trace(self.mesh, old_tid)
+                logger.info(f"prefill trace for length {old} evicted (LRU cap {self._prefill_trace_cap})")
+            logger.info(f"prefill trace captured for prompt length {S}")
+        return logits
 
     def _traced_step(self, *, sample_on_device=True):
         """One decode step. Returns the device logits tensor of this step
@@ -529,40 +642,52 @@ class NemotronGenerator(Generator):
         teacher_forcing = next_input is not None
 
         # -- prefill (slot 0) ------------------------------------------------
-        self._note_prefill_shape(1, prompt_len)
-        logits_dev = self.model.prefill_tokens(
-            prompt,
-            page_table_dev=ttnn.from_torch(
-                self.page_table[:1],
-                dtype=ttnn.int32,
-                layout=ttnn.ROW_MAJOR_LAYOUT,
-                device=self.mesh,
-                mesh_mapper=ttnn.ReplicateTensorToMesh(self.mesh),
-            ),
-            user_ids=[0],
-            return_device_last=True,
-        )
-        if host_sampling:
-            host = self.model.logits_to_host(logits_dev)[:1]
-            self.counters["logit_readbacks"] += 1
-            p0 = int(torch.argmax(host[0]).item())
-        else:
-            # First token through the same on-device sampler (eager call —
-            # prefill is not the traced region). The single-user prefill
-            # yields 1-row logits; the sampler is configured for B user rows.
-            if self.B > 1 and logits_dev.shape[2] < self.B:
-                logits_dev = ttnn.pad(
-                    logits_dev, [(0, 0), (0, 0), (0, self.B - logits_dev.shape[2]), (0, 0)], value=0.0
-                )
-            self.model.sample_device(
-                logits_dev,
-                k=self._k_dev,
-                p=self._p_dev,
-                temp=self._temp_dev,
-                seeds=self._seed_dev,
-                tt_out_tok=self._tok_view(),
-            )
+        use_ptrace = self._prefill_trace_enabled and not host_sampling and prompt_len <= self._prefill_trace_max_len
+        # The persistent-input traced path gets its own shape key ("ptrace"):
+        # its first visit must mark the traces dirty even when the host-token
+        # eager path already compiled this length, so any programs unique to
+        # the persistent-input path compile with no live capture at risk
+        # (the repro_trace_prefill_hang.py wedge invariant).
+        mode_key = "ptrace" if use_ptrace else "last"
+        key_known = (1, prompt_len, mode_key) in self._safe_prefill_keys
+        self._note_prefill_shape(1, prompt_len, mode_key)
+        if use_ptrace:
+            # Traced single-chunk prefill path (persistent token/page-table
+            # inputs; sampler writes tok_dev inside the same trace).
+            self._refresh_traces_if_dirty()
+            self._prefill_step_traced(prompt, known=key_known)
             p0 = int(self._read_tokens()[0].item())
+        else:
+            logits_dev = self.model.prefill_tokens(
+                prompt,
+                page_table_dev=ttnn.from_torch(
+                    self.page_table[:1],
+                    dtype=ttnn.int32,
+                    layout=ttnn.ROW_MAJOR_LAYOUT,
+                    device=self.mesh,
+                    mesh_mapper=ttnn.ReplicateTensorToMesh(self.mesh),
+                ),
+                user_ids=[0],
+                return_device_last=True,
+            )
+            if host_sampling:
+                host = self.model.logits_to_host(logits_dev)[:1]
+                self.counters["logit_readbacks"] += 1
+                p0 = int(torch.argmax(host[0]).item())
+            else:
+                # First token through the same on-device sampler (eager call —
+                # this prefill path is not the traced region). The single-user
+                # prefill yields 1-row logits; the sampler expects B user rows.
+                logits_dev = self._pad_logits_rows(logits_dev)
+                self.model.sample_device(
+                    logits_dev,
+                    k=self._k_dev,
+                    p=self._p_dev,
+                    temp=self._temp_dev,
+                    seeds=self._seed_dev,
+                    tt_out_tok=self._tok_view(),
+                )
+                p0 = int(self._read_tokens()[0].item())
 
         predictions = [p0]
         forced0 = next_input(0, p0) if teacher_forcing else p0
@@ -610,7 +735,9 @@ class NemotronGenerator(Generator):
         self._write_tokens(torch.zeros(self.B, dtype=torch.int32))
 
     def teardown(self):
-        for tid in [self._model_trace[0] if self._model_trace else None, self._sampler_trace]:
+        tids = [self._model_trace[0] if self._model_trace else None, self._sampler_trace]
+        tids += [tid for tid, _ in self._prefill_traces.values()]
+        for tid in tids:
             if tid is not None:
                 try:
                     ttnn.release_trace(self.mesh, tid)
@@ -618,6 +745,8 @@ class NemotronGenerator(Generator):
                     pass
         self._model_trace = None
         self._sampler_trace = None
+        self._prefill_traces = {}
+        self._prefill_trace_order = []
         self._compiled = False
         self._traces_dirty = False
 

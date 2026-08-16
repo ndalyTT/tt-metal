@@ -432,6 +432,24 @@ class NemotronLightningModel(LightweightModule):
         ttnn.plus_one(cur_pos_dev)
         return logits
 
+    def ttnn_prefill_forward(self, tok_dev, page_table_dev, S):
+        """Device-only single-user single-chunk prefill: persistent token ids
+        (uint32 RM (1,1,1,S) replicated) -> last-position vocab-sharded
+        sampler-ready logits (1,1,1,vocab_local). Trace-capturable: no host
+        tensors, S and chunk_start=0 are compile-time constants of the trace.
+
+        Runs against user slot 0 (`page_table_dev` is that user's page-table
+        row) — the same contract generate() uses.
+        """
+        assert S <= self.fpol.prefill_chunk
+        x = self.embed_device(tok_dev)  # (1,1,S,hidden)
+        x = ttnn.reshape(x, (1, 1, S, self.hidden))
+        for layer in self.layers:
+            x = layer.prefill_forward(x, user_id=0, user_ids=[0], page_table=page_table_dev, chunk_start_idx=0)
+        rows = ttnn.reshape(x, (1, 1, S, self.hidden))
+        last = ttnn.slice(rows, (0, 0, S - 1, 0), (1, 1, S, self.hidden))
+        return self.lm_head_decode(last)
+
     def sample_device(self, logits_dev, *, k=None, p=None, temp=None, seeds=None, tt_out_tok=None):
         """Split-sampling stage over vocab-sharded logits. Greedy is the
         semantically greedy path through the same sampler: k=1, p=0, temp=1."""
