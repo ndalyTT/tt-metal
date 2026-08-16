@@ -178,8 +178,10 @@ final path, per the multichip skill).
   evidence, context contract)
 - 9184b63e27aa — stage review round-1 fixes (regenerated CCL logs, 1-link
   prose, mamba table, CCL-cache hardening)
-- 181b58f68bc82e1f7984511ad19f025d82dd928a — perf_summary bfp8-candidate pointer + review clean-pass record
-  (this commit amended to include this line)
+- c077cde1cab — perf_summary bfp8-candidate pointer + review clean-pass
+  record
+- (this SHA-recording line lands in a final follow-up commit, same pattern as
+  stages 01/02)
 
 ## Evidence checklist (filled as produced)
 
