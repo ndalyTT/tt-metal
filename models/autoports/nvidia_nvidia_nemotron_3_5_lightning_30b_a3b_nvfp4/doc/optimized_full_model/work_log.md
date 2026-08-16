@@ -337,7 +337,13 @@ hypothesis, <=2048 traced-prefill coverage).
 
 - repo: tt-metal, branch agentic-research/hous/multigoal-claude (local
   only, never pushed)
-- stage commit SHA(s): appended below after the commit.
+- stage commit: 716108e21d1 (optimized-full-model stage: EP prefill MoE
+  + traced single-chunk prefill, tests, doc/optimized_full_model
+  evidence, context_contract recompute; pre-commit hooks reformatted the
+  staged Python/JSON, AST-preserving — black ran after the on-device
+  test rerun, consistent with the stage-05 precedent).
+- SHA-record commit: appended to this file in the follow-up bookkeeping
+  commit.
 
 ## Step 5 — traced single-chunk prefill in the generator
 
