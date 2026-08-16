@@ -164,6 +164,23 @@ final path, per the multichip skill).
       untraced by profiler necessity while headline numbers come from traced
       replays.
 
+11. **Stage review round 2: verdict `clean-pass`** (same independent
+    reviewer, delta review of git diff 5b509d7cc8fe..9184b63e27aa). Both P2
+    findings verified closed against the raw artifacts; the regenerated CCL
+    logs re-derive every mesh_plan decision-table row within 0.1-0.4 µs and
+    additionally capture the 2-link corruption live. Reviewer's one
+    non-blocking pointer fix (bfp8-CCL candidate missing from
+    perf_summary.json named limitations) applied in the checkpoint commit.
+
+## Checkpoint commits (branch agentic-research/hous/multigoal-claude, local only, never pushed)
+
+- 5b509d7cc8fe — multichip decoder stage (implementation, tests, docs,
+  evidence, context contract)
+- 9184b63e27aa — stage review round-1 fixes (regenerated CCL logs, 1-link
+  prose, mamba table, CCL-cache hardening)
+- 181b58f68bc82e1f7984511ad19f025d82dd928a — perf_summary bfp8-candidate pointer + review clean-pass record
+  (this commit amended to include this line)
+
 ## Evidence checklist (filled as produced)
 
 - [x] Mesh/CCL characterization logs (`ccl_*.log`)
