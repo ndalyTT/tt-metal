@@ -109,6 +109,8 @@ class OptPolicy:
     moe_combine_ibw: int = 16  # in0_block_w for the combine matmul (K=E tiles)
     router_l1: bool = False  # anchor router logits (and the inheriting
     # sigmoid/topk/scatter chain) in L1 instead of DRAM interleaved
+    router_hifi2: bool = False  # HiFi2 (no fp32 acc) for the gate matmul
+    # instead of HiFi4+fp32acc (tt-perf-report row advice)
     mamba_state_l1: bool = False  # persistent conv/SSM state in L1 (batch<=8)
 
     def __post_init__(self):
@@ -1464,7 +1466,7 @@ class _MoEMixer:
         logits = ttnn.matmul(
             gate_in,
             self.gate_w,
-            compute_kernel_config=self.hifi4,
+            compute_kernel_config=self.hifi2 if self.pol.router_hifi2 else self.hifi4,
             dtype=ttnn.float32,
             program_config=self.gate_pc if T == TILE else None,
             # Anchor the decode router chain in L1: downstream sigmoid/add/

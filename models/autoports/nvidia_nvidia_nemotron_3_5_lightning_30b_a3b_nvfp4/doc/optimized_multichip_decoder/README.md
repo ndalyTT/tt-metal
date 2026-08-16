@@ -117,9 +117,11 @@ per-op dispatch (mamba). See `perf_summary.json`.
 
 - One CCL pair per layer as designed; AG rows now BFP8 with persistent
   output (17.7-19.8 µs). No unplanned collectives or inter-layer reshards.
-- MoE: combine multiply/expert-sum/permute rows are gone; gate matmul
-  4.1 µs (BF16, was 14-15 fp32); TopK 24.6 µs single-core (padding probe:
-  wider inputs are slower — 29.5/49.9/89.4 µs at 128/256/512).
+- MoE: combine multiply/expert-sum/permute rows are gone; gate matmul row
+  9.5 µs (BF16×BF16→FP32, was 14-15 µs FP32×FP32; the nearby ~4.1 µs
+  `32x128x4096` row is the combine weight-replication matmul, not the
+  gate); TopK 24.6 µs single-core (padding probe: wider inputs are slower
+  — 29.5/49.9/89.4 µs at 128/256/512).
 - Remaining advice all addressed or evidence-rejected: "HiFi2/HiFi4 with
   BF16 activations" contradicts the real-weight-selected BFP4+LoFi policy
   (stages 02-04 evidence); "subblock 1x1 small" rows are M=1-tile decode
@@ -141,8 +143,11 @@ per-op dispatch (mamba). See `perf_summary.json`.
 - `mamba_state_l1`: −1 µs decode but OOMs the 32K-chunk prefill L1 budget
   (exact allocator failure recorded); DRAM state kept — context contract
   preserved over a decode micro-win.
-- `moe_act_dtype=bf16`, `moe_combine_lofi`, TopK padding, `moe_up_dec`
-  ibw 8/32: measured slower or no gain.
+- `moe_act_dtype=bf16`, `moe_combine_lofi`, `moe_combine_ibw` 8/32, TopK
+  padding: measured slower or no gain.
+- `router_hifi2` (gate matmul HiFi2 per row advice): no e2e gain
+  (347-348 vs 348 µs) and a small real-weight PCC cost (prefill 0.99897 vs
+  0.99914) — HiFi4 + fp32 acc kept (`router_hifi2_ab.log`).
 - RS-carried (fractured) residual family: decode stays 1-collective —
   column-parallel first projections need full hidden, so the fractured
   contract costs ≥2 CCLs/layer at the measured ~8 µs/op CCL floor plus a

@@ -30,7 +30,7 @@ Decode device-time vs e2e (per step): attention ~102 µs device / 118 e2e
 
 | # | Path element | Current op sequence | Cost /step/dev | Candidate lower-movement/fused replacement | Dtype/fidelity constraint | Action |
 |---|---|---|---|---|---|---|
-| T1 | decode all-reduce (all kinds) | [i2s→L1] + all_gather_async(dim0, BF16 attn/mamba, BFP8 moe) + fast_reduce_nc + slice | AG 26.5 µs (bf16) / 20.5 µs (bfp8) + 2.3 + 2 | (a) BFP8 payload for attn/mamba (halves gather bytes; MoE already BFP8); (b) persistent_output_tensor on AG; (c) one-shot ttnn.all_reduce | partial K-sums quantized to BFP8 before reduction → PCC gate | try all three |
+| T1 | decode all-reduce (all kinds) | [i2s→L1] + all_gather_async(dim0, BF16 attn/mamba, BFP8 moe) + fast_reduce_nc + slice | AG 26.5 µs (bf16) / 20.5 µs (bfp8) + 2.3 + 2 | (a) BFP8 payload for attn/mamba (halves gather bytes; MoE already BFP8); (b) persistent_output_tensor on AG; (c) one-shot ttnn.all_reduce — already blocked in stage 03 (work_log step 2: `all_reduce_async` TypeError, needs a from/to_remote semaphore variant not exposed in this checkout; AG-alone 33.5 µs vs AG+fast_reduce 34.6 µs bounds one-shot headroom at ~1-2 µs) | partial K-sums quantized to BFP8 before reduction → PCC gate | try a, b; c re-cited from stage-03 blocker |
 | T2 | inter-layer residual | layer I/O replicated DRAM interleaved; every layer does i2s(28-core width shard) at entry + s2i at exit | ~2×1.3 µs + 2 dispatches | keep residual width-sharded L1 across layers (contract change, documented for full model) | none | try |
 | T3 | prefill all-reduce | reduce_scatter_minimal_async + all_gather_async @1 link BF16 (2-link composite corrupts — pinned, repro) | 478 µs @S=2048 | (a) BFP8 payload (~half); (b) mixed links rs@2+ag@1 (corruption repro gate); (c) matmul_reduce_scatter_async fused with the row-parallel projection; (d) persistent_output_buffers | BFP8 partial quantization → PCC gate | try a,b,c,d |
 | T4 | MoE combine (dense over E=128) | typecast+permute w → multiply (1,128,32,2816)×w_e 45 µs → sum(dim=1) 15 µs | ~67 µs (+transpose 7) | combine-as-matmul: A=(w@R)*IdMask (1,1,32,E*32), out=A@view(down,(1,1,E*32,2816)) — one pass over down instead of two | matmul accum ≥ current bfp8 elementwise sum; garbage inactive rows killed by 0 weights (BFP8 has no NaN/inf) | try (decode+prefill chunks) |
@@ -253,6 +253,26 @@ re-cited here as the family baseline; `ccl_microbench.log`/`ccl_decode_variants.
       prefill consistently ~86 ms vs synthetic ~89.6 — weight-content
       timing noise band noted).
 
+16. **Stage review round 1** (independent xhigh subagent): verdict
+    `more-work-needed`, two P2 findings; both fixed:
+    - P2a (doc): README's perf-report section attributed the ~4.1 µs
+      `32x128x4096` combine weight-replication matmul row to the router
+      gate; the real gate row (`32x2688x128`) is 9.5 µs (was 14-15 µs
+      fp32). README corrected; router_bf16's e2e −7 µs decision unaffected.
+    - P2b (untried row advice): gate-matmul HiFi2 advice. Added
+      `router_hifi2` knob and measured (`router_hifi2_ab.log`): real
+      weights decode 347 µs (vs 348), step-0 PCC bit-identical
+      (0.9989961881512267), but prefill PCC 0.99897 vs 0.99914 and decode
+      step-1 0.999439 vs 0.999443 (HiFi2 perturbs the fp32 logits →
+      routing weights); synthetic 348 µs, no e2e gain. **Rejected**: no
+      measurable e2e win, small real-weight PCC cost. Default stays
+      HiFi4 + fp32 acc.
+    - Reviewer other-concerns addressed in-place: T1(c) one-shot
+      all-reduce now cites the stage-03 TypeError blocker + ~1-2 µs
+      headroom bound; `chunks_per_sync`/`num_workers_per_link` blocker
+      cross-cited from stage-03; the combine-ibw vs up-sparse-ibw role
+      distinction noted under the CCL table.
+
 ## CCL row table (final path; OPT-009)
 
 | CCL row | when | payload dtype | in/out memcfg | axis/dim | topology | links | persistent out | persistent intermediate | row time | decision |
@@ -265,6 +285,14 @@ re-cited here as the family baseline; `ccl_microbench.log`/`ccl_decode_variants.
 `chunks_per_sync` / `num_workers_per_link` / `num_buffers_per_channel`: left
 at op defaults; the decode AG is a latency-floor 172 KB→86 KB payload (probe
 floor ~8 µs/op) where worker-count tuning targets bandwidth-bound transfers.
+Stage-03 additionally recorded the exact blocker for the overload the model
+uses: these kwargs were not accepted by this checkout's cluster-axis
+`all_gather_async` binding (stage-03 work_log step 2).
+
+Note on sparse-matmul geometry: the MoE up-sparse `in0_block_w` role was
+swept with numbers in stage 03 (12→437, 28→425, 42→420, 84→413 µs decode;
+its work_log step 8) — the ibw 8/16/32 rows in the candidate table above
+are for this stage's new combine matmul, a different role.
 
 ## Candidate summary (traced warmed decode, µs/step; prefill S=2048)
 
@@ -285,3 +313,4 @@ floor ~8 µs/op) where worker-count tuning targets bandwidth-bound transfers.
 | prefill_ag_links=2 | corrupt | corrupt | corrupt (inf) | rejected, pinned 1 |
 | fused matmul_reduce_scatter_async (prefill wo shape) | 369-422 vs 362-366 separate | — | — | rejected after 3-round adaptation |
 | TopK pad 256/512 | — | — | 49.9/89.4 vs 29.5 | rejected |
+| router_hifi2 (gate matmul HiFi2, review P2b) | — | — | 347-348 (no gain) | rejected (real-weight PCC 0.99897 vs 0.99914 pf; no e2e win) |
