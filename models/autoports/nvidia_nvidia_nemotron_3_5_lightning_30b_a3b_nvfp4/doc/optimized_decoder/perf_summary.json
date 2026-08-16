@@ -1,0 +1,64 @@
+{
+  "stage": "optimized-decoder (per-layer-kind, single Blackhole p300c chip, batch 1)",
+  "note": "decoder/module stage: one entry per representative layer kind; full-model terms (LM head, sampling) are out of scope for this stage",
+  "workload": {
+    "profile": "single_layer_prefill_and_traced_decode",
+    "prefill_len": 2048,
+    "decode_ctx": 2048,
+    "batch": 1
+  },
+  "dram_bw_gbps": 512,
+  "kinds": {
+    "attention": {
+      "decode_ms_per_step_e2e": 0.138,
+      "decode_ms_per_step_device": 0.118,
+      "roofline_ms_per_step_estimate": 0.028,
+      "prefill_ms_e2e": 2.1,
+      "functional_baseline": {
+        "decode_ms_e2e": 0.287,
+        "prefill_ms": 5.1
+      },
+      "bytes_per_step_mb": {
+        "weights_bfp4": 13.2,
+        "kv_read_bfp8_at_2048": 1.1
+      }
+    },
+    "mamba": {
+      "decode_ms_per_step_e2e": 0.373,
+      "decode_ms_per_step_device": 0.284,
+      "roofline_ms_per_step_estimate": 0.051,
+      "prefill_ms_e2e": 24.3,
+      "functional_baseline": {
+        "decode_ms_e2e": 0.885,
+        "prefill_ms": 51.0
+      },
+      "bytes_per_step_mb": {
+        "weights_bfp4": 21.8,
+        "ssm_state_fp32_rw": 4.2
+      }
+    },
+    "moe": {
+      "decode_ms_per_step_e2e": 0.53,
+      "decode_ms_per_step_device": 0.518,
+      "roofline_ms_per_step_estimate": 0.095,
+      "prefill_ms_e2e": 168.6,
+      "functional_baseline": {
+        "decode_ms_e2e": 2.664,
+        "prefill_ms": 924.6
+      },
+      "bytes_per_step_mb": {
+        "active_expert_weights_bfp4": 35.7,
+        "shared_expert_bfp4": 11.6,
+        "router_fp32": 1.4
+      }
+    }
+  },
+  "named_limitations": [
+    "per-op trace-replay dispatch (~0.5-3 us/op) on many-small-op paths: mamba 56 ops/step (~98 us gap), moe 52 ops/step (~49 us gap)",
+    "DRAM-sharded decode matmul on Blackhole computes on the 12 bank cores only; the BFP4 mamba/attention projections are compute-floor-bound there (~230 GB/s effective); the 1D-mcast alternative was measured under both dtypes (mamba BFP4 1d ties ds at 374 us; attention BFP4 1d wins and is selected)",
+    "MoE dense-over-128-expert elementwise (relu^2, routing-weight multiply, expert reduce) moves ~27 MB/step of BFP8 intermediates regardless of the 6 active experts (~120 us/step); avoiding it needs a sparse elementwise/reduce or fused epilogue in ttnn.sparse_matmul",
+    "ttnn.sparse_matmul out_block != (1,1) silently corrupts the is_input_a_sparse path (repro: tests/repro_sparse_matmul_out_block.py), capping the down matmul at 1x1 output blocks",
+    "single-core TopKDeviceOperation (24.6 us) and ~20 launch-bound small ops in the MoE router (~120 us/step)",
+    "sparse_matmul at 60-88 cores reaches ~215-240 GB/s effective on the active-expert weight stream (~42% of DRAM peak)"
+  ]
+}
