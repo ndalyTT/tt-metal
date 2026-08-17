@@ -158,6 +158,7 @@ _FATAL_LOG_PATTERNS = (
 _MESH_SHAPES: dict[str, tuple[int, int]] = {
     "N150": (1, 1),
     "N300": (1, 2),
+    "P300x2": (1, 4),  # QuietBox2 Blackhole: 2 x p300c = 4 chips on a 1x4 ring
     "T3K": (1, 8),
     "TG": (8, 4),
 }
@@ -235,7 +236,9 @@ def _launch_server(
     # Pass TT plugin config as a single JSON dict so JSON quoting can't be
     # mangled by intermediate shells. The dict already has
     # `sample_on_device_mode` enforced; callers extend via `tt_config`.
-    cmd += ["--plugin-config", json.dumps({"tt": tt_config})]
+    # (vLLM dev HEAD reads the TT namespace from --additional-config; the
+    # older --plugin-config flag no longer exists.)
+    cmd += ["--additional-config", json.dumps({"tt": tt_config})]
     cmd += additional_args
 
     env = {

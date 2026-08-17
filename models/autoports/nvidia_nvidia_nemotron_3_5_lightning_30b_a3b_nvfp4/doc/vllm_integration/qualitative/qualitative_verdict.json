@@ -1,0 +1,14 @@
+{
+  "verdict": "pass",
+  "prompt_mode": "chat (tokenizer chat_template present; /v1/chat/completions renders it server-side)",
+  "hf_control": "doc/datatype_sweep/qualitative/hf_outputs.json (bf16 dequant reference, same 6-prompt suite, chat-rendered, greedy 128)",
+  "evidence": {
+    "chat_greedy_vs_hf": "all 6 prompts: serving chat-greedy opens identically to the HF control (e.g. prompt 0 both start \"Here's a thinking process:\\n\\n1.  **Analyze the Request:**\" and analyze the haiku task); token-level divergence after tens of tokens is consistent with the BFP4/LoFi vs bf16 reference gap measured in the datatype sweep (top-1 94%)",
+    "chat_sampled": "temp 0.7 / top-p 0.9 / seed outputs coherent, on-topic, same reasoning-style structure, no repetition loops or gibberish",
+    "raw_completions": "runner raw /v1/completions outputs are coherent CONTINUATIONS (labeled continuation stress coverage for this chat model, per $qualitative-check): haiku written, thermodynamics laws listed, French translation task continued, Fibonacci spec continued",
+    "degenerate_check": "check_degenerate_output --scope vllm: 'No degenerate output detected' (doc/vllm_integration/degenerate_check.json)",
+    "language": "English throughout; no wrong-language drift",
+    "contamination": "no cross-request leakage observed; 8-way concurrent burst with distinct prompts returns request-matched deterministic completions (readiness_vllm/vllm_direct_checks.json)"
+  },
+  "notes": "Checkpoint is a reasoning-style chat model: correct chat-format behavior is a 'thinking process' preamble, matching the HF control."
+}

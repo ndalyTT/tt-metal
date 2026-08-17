@@ -156,6 +156,13 @@ class NemotronGenerator(Generator):
         self._model_trace = None  # (trace_id, logits_out_tensor)
         self._sampler_trace = None  # trace_id (reads model trace logits, writes tok_dev)
         self._compiled = False
+        # vLLM serving rebinds the traced-prefill sampler I/O so a serving
+        # prefill can never clobber the decode sampler state of in-flight
+        # requests: `_ptrace_params` is an optional (k, p, temp, seeds)
+        # tensor tuple and `_ptrace_out_tok` an optional output-token target.
+        # Standalone mode leaves both None (decode tensors / tok_dev).
+        self._ptrace_params = None
+        self._ptrace_out_tok = None
         # Traced single-chunk prefill (stage 06): per-prompt-length prefill+
         # first-token-sampling traces over persistent inputs. A length is run
         # eagerly on its first visit (compiling its programs while no capture
@@ -414,6 +421,8 @@ class NemotronGenerator(Generator):
         sample_on_device)."""
         S = prompt.shape[1]
         m = self.model
+        pk, pp, ptemp, pseeds = self._ptrace_params or (self._k_dev, self._p_dev, self._temp_dev, self._seed_dev)
+        p_out = self._ptrace_out_tok if self._ptrace_out_tok is not None else self._tok_view()
         tok_in = self._prefill_tok_inputs.get(S)
         if tok_in is None:
             tok_in = ttnn.from_torch(
@@ -440,11 +449,11 @@ class NemotronGenerator(Generator):
         if sample_on_device:
             m.sample_device(
                 logits,
-                k=self._k_dev,
-                p=self._p_dev,
-                temp=self._temp_dev,
-                seeds=self._seed_dev,
-                tt_out_tok=self._tok_view(),
+                k=pk,
+                p=pp,
+                temp=ptemp,
+                seeds=pseeds,
+                tt_out_tok=p_out,
             )
         if known and not self._traces_dirty and sample_on_device and S not in self._prefill_trace_blacklist:
             # Second visit of an already-compiled length: capture (records
@@ -456,11 +465,11 @@ class NemotronGenerator(Generator):
                 lg_t = self._pad_logits_rows(lg_t)
                 m.sample_device(
                     lg_t,
-                    k=self._k_dev,
-                    p=self._p_dev,
-                    temp=self._temp_dev,
-                    seeds=self._seed_dev,
-                    tt_out_tok=self._tok_view(),
+                    k=pk,
+                    p=pp,
+                    temp=ptemp,
+                    seeds=pseeds,
+                    tt_out_tok=p_out,
                 )
                 ttnn.end_trace_capture(self.mesh, tid, cq_id=0)
             except Exception as e:  # noqa: BLE001 — degrade to eager prefill for this length
@@ -523,6 +532,89 @@ class NemotronGenerator(Generator):
         if kv_cache is not None:
             own = self.model.kv_cache_handles()
             assert len(kv_cache) == len(own), "external kv_cache must be the handles from kv_cache_handles()"
+
+    def allocate_vllm_kv_cache(self, kv_cache_shape, num_layers, page_table_width):
+        """vLLM cache-ownership mode: replace the construction-time paged KV
+        buffers with vLLM-sized ones and rebuild the page-table geometry.
+
+        ``kv_cache_shape`` is vLLM's per-device buffer shape ``(num_blocks,
+        n_kv_local, block_size, head_dim)``. The KV dtype stays the selected
+        precision policy's (``mixer.kv_dtype``, BFP8 by default); vLLM's torch
+        dtype is an accounting fiction on the TT backend. After this call the
+        page table is vLLM-owned: row ``i`` of every decode page table is
+        request-row ``i``'s block list (no fixed per-slot partitioning), and
+        the per-user context bound becomes ``page_table_width * block_size``.
+
+        Must run before any trace capture (the traces bake in the cache and
+        page-table tensor addresses). Returns ``[[k, v], ...]`` per attention
+        layer — the exact tensors the low-level prefill/decode paths read and
+        update in place.
+        """
+        from models.autoports.nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4.tt.functional_decoder import (
+            PagedCacheConfig,
+        )
+
+        num_blocks, n_kv, block_size, head_dim = (int(x) for x in kv_cache_shape)
+        assert not self._compiled and not self._prefill_traces, "allocate the vLLM KV cache before trace capture"
+        attn = self.model.attn_layers
+        assert num_layers >= len(attn), f"vLLM allocated {num_layers} attention layers; model has {len(attn)}"
+        m0 = attn[0].mixer
+        assert n_kv == m0.n_kv, f"per-device KV heads mismatch: vLLM {n_kv} vs model {m0.n_kv}"
+        assert block_size == m0.paged.block_size, f"block size mismatch: vLLM {block_size} vs {m0.paged.block_size}"
+        assert head_dim == m0.head_dim, f"head dim mismatch: vLLM {head_dim} vs {m0.head_dim}"
+
+        paged = PagedCacheConfig(block_size=block_size, max_num_blocks=num_blocks)
+        zeros = torch.zeros(num_blocks, n_kv, block_size, head_dim)
+        caches = []
+        for layer in attn:
+            mixer = layer.mixer
+            ttnn.deallocate(mixer.k_cache)
+            ttnn.deallocate(mixer.v_cache)
+            new_kv = []
+            for _ in range(2):
+                new_kv.append(
+                    ttnn.from_torch(
+                        zeros,
+                        dtype=mixer.kv_dtype,
+                        layout=ttnn.TILE_LAYOUT,
+                        device=self.mesh,
+                        memory_config=ttnn.DRAM_MEMORY_CONFIG,
+                        mesh_mapper=ttnn.ReplicateTensorToMesh(self.mesh),
+                    )
+                )
+            mixer.k_cache, mixer.v_cache = new_kv
+            mixer.paged = paged
+            caches.append([mixer.k_cache, mixer.v_cache])
+        self.model.paged = paged
+
+        # vLLM-owned page-table geometry: (B, page_table_width) row-indexed.
+        W = int(page_table_width)
+        self.blocks_per_user = W
+        self.block_size = block_size
+        self.max_tokens_per_user = W * block_size
+        self._default_page_table = torch.zeros(self.B, W, dtype=torch.int32)
+        self.page_table = self._default_page_table.clone()
+        ttnn.deallocate(self.pt_dev)
+        ttnn.deallocate(self._pt_row_dev)
+        self.pt_dev = ttnn.from_torch(
+            self.page_table,
+            dtype=ttnn.int32,
+            layout=ttnn.ROW_MAJOR_LAYOUT,
+            device=self.mesh,
+            mesh_mapper=ttnn.ReplicateTensorToMesh(self.mesh),
+        )
+        self._pt_row_dev = ttnn.from_torch(
+            self.page_table[:1],
+            dtype=ttnn.int32,
+            layout=ttnn.ROW_MAJOR_LAYOUT,
+            device=self.mesh,
+            mesh_mapper=ttnn.ReplicateTensorToMesh(self.mesh),
+        )
+        logger.info(
+            f"vLLM KV cache bound: {len(attn)} attention layers x (num_blocks={num_blocks}, "
+            f"n_kv={n_kv}, block={block_size}, head={head_dim}) {mixer.kv_dtype}, page table {self.B}x{W}"
+        )
+        return caches
 
     def prefill_forward(
         self,

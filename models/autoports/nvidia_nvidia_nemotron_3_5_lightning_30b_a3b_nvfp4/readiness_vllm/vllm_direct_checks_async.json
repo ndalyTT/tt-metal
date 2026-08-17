@@ -1,0 +1,83 @@
+{
+ "nonaligned": [
+  {
+   "prompt_len": 33,
+   "divisible_by": {
+    "tile32": false,
+    "block64": false,
+    "k512": false
+   },
+   "completion": " mechanical calculators, vacuum tubes, transistors, and integrated circuits. Each generation reduced cost and size while increasing reliability. The history of computing spans mechanical calculators,",
+   "deterministic": true
+  },
+  {
+   "prompt_len": 333,
+   "divisible_by": {
+    "tile32": false,
+    "block64": false,
+    "k512": false
+   },
+   "completion": " increasing reliability. The history of computing spans mechanical calculators, vacuum tubes, transistors, and integrated circuits. Each generation reduced cost and size while increasing reliability. The",
+   "deterministic": true
+  },
+  {
+   "prompt_len": 1000,
+   "divisible_by": {
+    "tile32": false,
+    "block64": false,
+    "k512": false
+   },
+   "completion": " reduced cost and size while increasing reliability. The history of computing spans mechanical calculators, vacuum tubes, transistors, and integrated circuits. Each generation reduced cost and size",
+   "deterministic": true
+  },
+  {
+   "prompt_len": 2049,
+   "divisible_by": {
+    "tile32": false,
+    "block64": false,
+    "k512": false
+   },
+   "completion": " mechanical calculators, vacuum tubes, transistors, and integrated circuits. Each generation reduced cost and size while increasing reliability. The history of computing spans mechanical calculators,",
+   "deterministic": true
+  }
+ ],
+ "burst": {
+  "n": 8,
+  "deterministic_across_runs": true,
+  "outputs": [
+   {
+    "prompt": "Photosynthesis converts ",
+    "completion": "6CO2 + 6H2O + light energy \u2192 C6H12O6 + 6O2.  \nThe equation shows that 6 molecules of CO2 react with 6 molecules of H2O to"
+   },
+   {
+    "prompt": "The French Revolution began ",
+    "completion": "1789, so 1788 is before the revolution, during the reign of Louis XVI. The financial crisis was a cause of the revolution, not a result of it. So this is not an event during the French"
+   },
+   {
+    "prompt": "In linear algebra, an eigenvector ",
+    "completion": "\nof a linear transformation \nis a nonzero vector \nsuch that applying the transformation results in a scalar multiple of \n. The corresponding eigenvalue \nis the scalar \n. An eigenvector is sometimes defined as a fixed point"
+   },
+   {
+    "prompt": "The Pacific Ocean is ",
+    "completion": "15,500 miles around.  \nThe Atlantic Ocean is 30,000 miles around.  \nThe Indian Ocean is 7,000 miles around.  \nThe Arctic Ocean is 1"
+   },
+   {
+    "prompt": "A compiler translates ",
+    "completion": "1000 lines of code per minute. How many lines of code can it translate in 1 hour?  \nOptions:  \nA. 60,000  \nB. 50,00"
+   },
+   {
+    "prompt": "Newton's second law states ",
+    "completion": "\n\n\\[\nF = ma\n\\]\n\nwhere \\( F \\) is the net force applied to an object, \\( m \\) is the mass of the object, and \\( a \\) is the acceleration.\n\n### 3.3 The"
+   },
+   {
+    "prompt": "The human heart pumps ",
+    "completion": "5 liters of blood per minute. If the blood travels at a speed of 100 cm/s, what is the diameter of the blood vessel in centimeters?\n\n**Solution:**\n\nThe volume flow rate \\( Q \\) is given"
+   },
+   {
+    "prompt": "Jazz music originated ",
+    "completion": "100 years ago in New Orleans, blending African rhythms with European harmonies. It quickly spread across the United States, influencing many other genres. In the 1920s, known as the \"Jazz Age,\" the"
+   }
+  ]
+ },
+ "pass": true
+}
