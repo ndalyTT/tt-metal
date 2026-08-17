@@ -1,0 +1,75 @@
+INFO 08-17 05:45:01 [__init__.py:44] Available plugins for group vllm.platform_plugins:
+INFO 08-17 05:45:01 [__init__.py:46] - tt -> vllm_tt_plugin.entrypoints:platform_plugin
+INFO 08-17 05:45:01 [__init__.py:49] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+2026-08-17 05:45:02.835 | DEBUG    | ttnn:<module>:79 - Initial ttnn.CONFIG:
+Config{cache_path=/home/ttuser/.cache/ttnn,model_cache_path=/home/ttuser/.cache/ttnn/models,tmp_dir=/tmp/ttnn,enable_model_cache=false,enable_fast_runtime_mode=true,throw_exception_on_fallback=false,enable_logging=false,enable_graph_report=false,enable_graph_python_stack_traces=false,enable_detailed_buffer_report=false,enable_detailed_tensor_report=false,enable_comparison_mode=false,comparison_mode_should_raise_exception=false,comparison_mode_pcc=0.9999,root_report_path=generated/ttnn/reports,report_name=std::nullopt,std::nullopt}
+INFO 08-17 05:45:02 [__init__.py:212] Platform plugin tt is activated
+INFO 08-17 05:45:04 [importing.py:44] Triton is installed but 0 active driver(s) found (expected 1). Disabling Triton to prevent runtime errors.
+INFO 08-17 05:45:04 [importing.py:68] Triton not installed or not compatible; certain GPU-related functions will not be available.
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+INFO 08-17 05:45:05 [model.py:526] Resolved architecture: NemotronHForCausalLM
+INFO 08-17 05:45:05 [model.py:1550] Using max model len 4096
+INFO 08-17 05:45:05 [scheduler.py:224] Chunked prefill is enabled with max_num_batched_tokens=2048.
+INFO 08-17 05:45:05 [config.py:578] Updating mamba_ssm_cache_dtype to 'float32' for NemotronH model
+INFO 08-17 05:45:05 [config.py:504] Setting attention block size to 2096 tokens to ensure that attention page size is >= mamba page size.
+INFO 08-17 05:45:05 [config.py:535] Padding mamba page size by 0.58% to ensure that mamba page size and attention page size are exactly equal.
+INFO 08-17 05:45:05 [vllm.py:698] Asynchronous scheduling is enabled.
+WARNING 08-17 05:45:05 [vllm.py:743] Inductor compilation was disabled by user settings, optimizations settings that are only active during inductor compilation will be ignored.
+INFO 08-17 05:45:05 [platform.py:64] Chunked prefill is not validated for `model_type=nemotron_h`; disabling it.
+WARNING 08-17 05:45:05 [platform.py:73] `max_num_batched_tokens=2048 < max_model_len=4096` with chunked prefill disabled, bumping `max_num_batched_tokens` to match.
+INFO 08-17 05:45:05 [platform.py:721] Restoring TT KV block size 64 (config hooks set 2096)
+INFO 08-17 05:45:05 [platform.py:809] Automatic prefix caching is disabled
+RESOLUTION: async_scheduling flag=None -> resolved=True
+INFO 08-17 05:45:06 [model.py:526] Resolved architecture: NemotronHForCausalLM
+INFO 08-17 05:45:06 [model.py:1550] Using max model len 4096
+INFO 08-17 05:45:06 [scheduler.py:224] Chunked prefill is enabled with max_num_batched_tokens=2048.
+INFO 08-17 05:45:06 [config.py:578] Updating mamba_ssm_cache_dtype to 'float32' for NemotronH model
+INFO 08-17 05:45:06 [config.py:504] Setting attention block size to 2096 tokens to ensure that attention page size is >= mamba page size.
+INFO 08-17 05:45:06 [config.py:535] Padding mamba page size by 0.58% to ensure that mamba page size and attention page size are exactly equal.
+WARNING 08-17 05:45:06 [vllm.py:743] Inductor compilation was disabled by user settings, optimizations settings that are only active during inductor compilation will be ignored.
+INFO 08-17 05:45:06 [platform.py:64] Chunked prefill is not validated for `model_type=nemotron_h`; disabling it.
+WARNING 08-17 05:45:06 [platform.py:73] `max_num_batched_tokens=2048 < max_model_len=4096` with chunked prefill disabled, bumping `max_num_batched_tokens` to match.
+INFO 08-17 05:45:06 [platform.py:721] Restoring TT KV block size 64 (config hooks set 2096)
+INFO 08-17 05:45:06 [platform.py:809] Automatic prefix caching is disabled
+RESOLUTION: async_scheduling flag=True -> resolved=True
+INFO 08-17 05:45:06 [model.py:526] Resolved architecture: NemotronHForCausalLM
+INFO 08-17 05:45:06 [model.py:1550] Using max model len 4096
+INFO 08-17 05:45:06 [scheduler.py:224] Chunked prefill is enabled with max_num_batched_tokens=2048.
+INFO 08-17 05:45:06 [config.py:578] Updating mamba_ssm_cache_dtype to 'float32' for NemotronH model
+INFO 08-17 05:45:06 [config.py:504] Setting attention block size to 2096 tokens to ensure that attention page size is >= mamba page size.
+INFO 08-17 05:45:06 [config.py:535] Padding mamba page size by 0.58% to ensure that mamba page size and attention page size are exactly equal.
+INFO 08-17 05:45:06 [vllm.py:698] Asynchronous scheduling is disabled.
+WARNING 08-17 05:45:06 [vllm.py:743] Inductor compilation was disabled by user settings, optimizations settings that are only active during inductor compilation will be ignored.
+INFO 08-17 05:45:06 [platform.py:64] Chunked prefill is not validated for `model_type=nemotron_h`; disabling it.
+WARNING 08-17 05:45:06 [platform.py:73] `max_num_batched_tokens=2048 < max_model_len=4096` with chunked prefill disabled, bumping `max_num_batched_tokens` to match.
+INFO 08-17 05:45:06 [platform.py:721] Restoring TT KV block size 64 (config hooks set 2096)
+INFO 08-17 05:45:06 [platform.py:809] Automatic prefix caching is disabled
+RESOLUTION: async_scheduling flag=False -> resolved=False
+nanobind: leaked 1 instances!
+ - leaked instance 0x78f298392208 of type "ttnn._ttnn.tensor.CoreRangeSet"
+nanobind: leaked 20 types!
+ - leaked type "ttnn._ttnn.operations.matmul.MatmulMultiCoreReuseMultiCast1DProgramConfig"
+ - leaked type "ttnn._ttnn.operations.matmul.MatmulInputs"
+ - leaked type "ttnn._ttnn.operations.matmul.MatmulMultiCoreReuseMultiCastBatchedDRAMShardedProgramConfig"
+ - leaked type "BufferType"
+ - leaked type "UnaryOpType"
+ - leaked type "Layout"
+ - leaked type "ttnn._ttnn.operations.matmul.MatmulMultiCoreReuseOptimizedProgramFactory"
+ - leaked type "ttnn._ttnn.operations.matmul.MatmulParams"
+ - leaked type "ttnn._ttnn.tensor.CoreRangeSet"
+ - leaked type "DataType"
+ - ... skipped remainder
+nanobind: leaked 247 functions!
+ - leaked function ""
+ - leaked function ""
+ - leaked function ""
+ - leaked function "dram_grid_size"
+ - leaked function "compute_program_hash"
+ - leaked function ""
+ - leaked function "buffer_num_pages"
+ - leaked function "id"
+ - leaked function ""
+ - leaked function ""
+ - ... skipped remainder
+nanobind: this is likely caused by a reference counting issue in the binding code.
+See https://nanobind.readthedocs.io/en/latest/refleaks.html

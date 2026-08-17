@@ -1,0 +1,40 @@
+[32mPASSED[0m models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/test_vllm_adapter_sampled.py::[1mtest_multirow_neargreedy_matches_greedy[0m
+[32mPASSED[0m models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tests/test_vllm_adapter_sampled.py::[1mtest_mixed_penalty_greedy_rows_deterministic[0m
+[33m======================== [32m9 passed[0m, [33m[1m2 warnings[0m[33m in 26.91s[0m[33m ========================[0m
+sys:1: DeprecationWarning: builtin type swigvarlink has no __module__ attribute
+nanobind: leaked 3 instances!
+ - leaked instance 0x705b976b12d8 of type "ttnn._ttnn.tensor.CoreRangeSet"
+ - leaked instance 0x705b971ca988 of type "ttnn._ttnn.tensor.MemoryConfig"
+ - leaked instance 0x705b977c57b8 of type "ttnn._ttnn.device.DispatchCoreConfig"
+nanobind: leaked 35 types!
+ - leaked type "DispatchCoreAxis"
+ - leaked type "ttnn._ttnn.device.SubDeviceManagerId"
+ - leaked type "MathFidelity"
+ - leaked type "ttnn._ttnn.operations.matmul.MatmulMultiCoreReuseMultiCast1DProgramConfig"
+ - leaked type "ttnn._ttnn.operations.matmul.MatmulInputs"
+ - leaked type "ttnn._ttnn.operations.matmul.MatmulMultiCoreReuseMultiCastBatchedDRAMShardedProgramConfig"
+ - leaked type "BufferType"
+ - leaked type "UnaryOpType"
+ - leaked type "Layout"
+ - leaked type "ttnn._ttnn.operations.matmul.MatmulMultiCoreReuseOptimizedProgramFactory"
+ - ... skipped remainder
+nanobind: leaked 305 functions!
+ - leaked function "buffer_aligned_page_size"
+ - leaked function "EnableMemoryReports"
+ - leaked function "experimental_set_per_core_allocation"
+ - leaked function ""
+ - leaked function "from_json"
+ - leaked function ""
+ - leaked function "__init__"
+ - leaked function "__init__"
+ - leaked function "__repr__"
+ - leaked function "RegisterProgramRealtimeProfilerCallback"
+ - ... skipped remainder
+nanobind: this is likely caused by a reference counting issue in the binding code.
+See https://nanobind.readthedocs.io/en/latest/refleaks.html2026-08-17 04:10:46.792 | info     |    BuildKernels | JIT cache stats: 1384/1384 hits (100.0%) [1384 cached, 2578 build-once dedup, 0 merged artifacts, 0 merged genfiles] (build_cache_telemetry.cpp:207)
+2026-08-17 04:10:46.792 | info     |    BuildKernels | JIT telemetry: 3 registered TelemetryTokens (build_cache_telemetry.cpp:230)
+2026-08-17 04:10:46.811 | info     |          Device | Closing user mode device drivers (tt_cluster.cpp:512)
+2026-08-17 04:10:46.811 | info     |             UMD | Closing devices in cluster (cluster.cpp:1037)
+2026-08-17 04:10:47.397 | info     |             UMD | Closing devices in cluster completed. (cluster.cpp:1046)
+2026-08-17 04:10:47.397 | info     |             UMD | Cluster destructor started. (cluster.cpp:754)
+2026-08-17 04:10:47.397 | info     |             UMD | Cluster destructor completed. (cluster.cpp:757)

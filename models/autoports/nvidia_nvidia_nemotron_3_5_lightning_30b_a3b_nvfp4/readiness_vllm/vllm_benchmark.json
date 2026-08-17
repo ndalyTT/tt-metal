@@ -45,38 +45,38 @@
     "dataset_name": "random",
     "ignore_eos": true
   },
-  "elapsed_s": 2.067742626997642,
+  "elapsed_s": 2.066814791003708,
   "completed_requests": 1,
   "total_input_tokens": 128.0,
   "total_output_tokens": 128.0,
   "requested_output_tokens": 128,
   "missing_output_tokens": 0,
   "ttft_ms": {
-    "p50": 109.24519298714586,
-    "p99": 109.24519298714586,
-    "mean": 109.24519298714586
+    "p50": 109.4165789836552,
+    "p99": 109.4165789836552,
+    "mean": 109.4165789836552
   },
   "tpot_ms": {
-    "p50": 15.418410126127185,
-    "p99": 15.418410126127185,
-    "mean": 15.418410126127185
+    "p50": 15.410295803343702,
+    "p99": 15.410295803343702,
+    "mean": 15.410295803343702
   },
   "itl_ms": {
-    "p50": 15.400695003336295,
-    "p99": 15.829789032577535,
-    "mean": 15.418411070970437
+    "p50": 15.390409011160955,
+    "p99": 15.791117138578555,
+    "mean": 15.410296984455057
   },
   "e2el_ms": {
-    "p50": 2067.3832790052984,
-    "p99": 2067.3832790052984,
-    "mean": 2067.3832790052984
+    "p50": 2066.5241460083053,
+    "p99": 2066.5241460083053,
+    "mean": 2066.5241460083053
   },
-  "itl_p50_decode_tps": 64.93213454219872,
-  "itl_mean_decode_tps": 64.8575262001404,
-  "vllm_mean_tpot_decode_tps": 64.85753017462257,
-  "mean_per_request_decode_tps": 64.85753017462257,
+  "itl_p50_decode_tps": 64.97553114246743,
+  "itl_mean_decode_tps": 64.89167606625216,
+  "vllm_mean_tpot_decode_tps": 64.89168103982932,
+  "mean_per_request_decode_tps": 64.89168103982932,
   "mean_per_request_decode_tps_basis": "1000 / mean_tpot_ms from vllm bench serve; this is the TPOT-derived decode value. For burst-serving profiles, scheduler admission and chunked prefill can affect TPOT, so use the single-user profile for headline decode t/s/u.",
-  "output_throughput_tok_per_s": 61.903255428774386,
-  "request_throughput_per_s": 0.4836191830372999,
-  "total_token_throughput_tok_per_s": 123.80651085754877
+  "output_throughput_tok_per_s": 61.93104508306684,
+  "request_throughput_per_s": 0.4838362897114597,
+  "total_token_throughput_tok_per_s": 123.86209016613368
 }

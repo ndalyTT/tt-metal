@@ -1,0 +1,80 @@
+{
+  "source": "vllm bench serve",
+  "profile": "ci_serving_burst",
+  "comparison_scope": "vLLM-nightly-style 100/100/32 serving-burst profile for CI parity and serving capacity. Do not use as headline decode t/s/u because burst admission and chunked prefill can affect TPOT.",
+  "raw_result_file": "/home/ttuser/nemo35lightning/tt-metal/models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/readiness_vllm/vllm_ci_serving_result.json",
+  "command": [
+    "/home/ttuser/nemo35lightning/tt-metal/python_env/bin/vllm",
+    "bench",
+    "serve",
+    "--backend",
+    "vllm",
+    "--model",
+    "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4",
+    "--base-url",
+    "http://localhost:8000",
+    "--endpoint",
+    "/v1/completions",
+    "--dataset-name",
+    "random",
+    "--random-input-len",
+    "100",
+    "--random-output-len",
+    "100",
+    "--num-prompts",
+    "32",
+    "--ignore-eos",
+    "--percentile-metrics",
+    "ttft,tpot,itl,e2el",
+    "--save-result",
+    "--result-filename",
+    "/home/ttuser/nemo35lightning/tt-metal/models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/readiness_vllm/vllm_ci_serving_result.json",
+    "--temperature",
+    "0.0"
+  ],
+  "command_string": "/home/ttuser/nemo35lightning/tt-metal/python_env/bin/vllm bench serve --backend vllm --model nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4 --base-url http://localhost:8000 --endpoint /v1/completions --dataset-name random --random-input-len 100 --random-output-len 100 --num-prompts 32 --ignore-eos --percentile-metrics ttft,tpot,itl,e2el --save-result --result-filename /home/ttuser/nemo35lightning/tt-metal/models/autoports/nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/readiness_vllm/vllm_ci_serving_result.json --temperature 0.0",
+  "config": {
+    "prompt_len": 100,
+    "output_len": 100,
+    "num_requests": 32,
+    "concurrency": null,
+    "temperature": 0.0,
+    "generation_config_mode": "explicit",
+    "dataset_name": "random",
+    "ignore_eos": true
+  },
+  "elapsed_s": 10.713228009000886,
+  "completed_requests": 32,
+  "total_input_tokens": 3200.0,
+  "total_output_tokens": 3200.0,
+  "requested_output_tokens": 3200,
+  "missing_output_tokens": 0,
+  "ttft_ms": {
+    "p50": 5369.937159499386,
+    "p99": 5371.273271058744,
+    "mean": 5210.303330719398
+  },
+  "tpot_ms": {
+    "p50": 53.953375131264565,
+    "p99": 89.60431510534654,
+    "mean": 55.567871401827425
+  },
+  "itl_ms": {
+    "p50": 51.28515700926073,
+    "p99": 141.21378879701209,
+    "mean": 55.56787204985618
+  },
+  "e2el_ms": {
+    "p50": 10711.451055496582,
+    "p99": 10712.717393799394,
+    "mean": 10711.522599500313
+  },
+  "itl_p50_decode_tps": 19.498819118744763,
+  "itl_mean_decode_tps": 17.996010340341765,
+  "vllm_mean_tpot_decode_tps": 17.99601055021002,
+  "mean_per_request_decode_tps": 17.99601055021002,
+  "mean_per_request_decode_tps_basis": "1000 / mean_tpot_ms from vllm bench serve; this is the TPOT-derived decode value. For burst-serving profiles, scheduler admission and chunked prefill can affect TPOT, so use the single-user profile for headline decode t/s/u.",
+  "output_throughput_tok_per_s": 298.69615370003044,
+  "request_throughput_per_s": 2.9869615370003046,
+  "total_token_throughput_tok_per_s": 597.3923074000609
+}

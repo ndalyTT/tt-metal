@@ -1,0 +1,48 @@
+{
+  "workload": {
+    "profile": "single_user_decode",
+    "prompt_len": 128,
+    "gen_len": 128,
+    "batch": 1,
+    "server": "vLLM TT plugin, --max-num-seqs 1, default engine mode (no scheduling flag; vLLM resolves async_scheduling=True for this model+adapter), sample_on_device_mode=all, greedy --temperature 0.0, ignore_eos, mesh P300x2 (1,4) FABRIC_1D_RING, max_model_len 1048576, trace_region_size 536870912",
+    "resolved_async_scheduling": true
+  },
+  "ttft_ms": 109.42,
+  "decode_ms_per_token_e2e": 15.41,
+  "decode_ms_per_token_device": null,
+  "device_time_null_reason": "vllm_serving_profiler_disabled_to_protect_hardware; device-time context comes from earlier non-serving stages: optimized full-model traced token-out 15.40 ms/tok e2e with 13.05 ms device-bound floor (doc/optimized_full_model/, doc/datatype_sweep/)",
+  "roofline_ms_per_token_estimate": null,
+  "roofline_null_reason": "no profiler collection in vLLM stages; the non-serving reconciliation lives in doc/optimized_full_model/perf_summary.json — serving adds no measurable per-token cost on top of that path (15.410 vs 15.40 ms/tok, +0.07%)",
+  "before_after": {
+    "primary_single_user_128_128_1": {
+      "regime": "both runs: default launch, resolved_async_scheduling=true (same regime; verified by offline create_engine_config preflight and the AFTER server.log)",
+      "before": {"ttft_p50_ms": 109.25, "tpot_mean_ms": 15.418, "itl_p50_ms": 15.401, "itl_p99_ms": 15.830, "output_tok_per_s": 61.90, "decode_tsu": 64.86},
+      "after": {"ttft_p50_ms": 109.42, "tpot_mean_ms": 15.410, "itl_p50_ms": 15.390, "itl_p99_ms": 15.791, "output_tok_per_s": 61.93, "decode_tsu": 64.89}
+    },
+    "ci_serving_burst_100_100_32": {
+      "regime": "both runs: --async-scheduling flag (redundant with default resolution), resolved_async_scheduling=true",
+      "before": {"ttft_p50_ms": 5083.4, "tpot_mean_ms": 54.50, "tpot_p99_ms": 86.49, "output_tok_per_s": 309.77},
+      "after": {"ttft_p50_ms": 5230.6, "tpot_mean_ms": 54.82, "tpot_p99_ms": 87.96, "output_tok_per_s": 304.65},
+      "repeat_run_this_stage_tok_per_s": 303.14,
+      "note": "secondary capacity/nightly-parity evidence only; burst admission + serialized single-request prefills dominate TTFT/TPOT"
+    }
+  },
+  "engine_mode_controls": {
+    "b1_forced_sync_warmed": {"resolved_async_scheduling": false, "ttft_p50_ms": 109.61, "tpot_mean_ms": 15.851, "decode_tsu": 63.09, "conclusion": "default async-resolved mode is 2.9% faster at B=1; kept"},
+    "b32_forced_sync_ci_burst": {"resolved_async_scheduling": false, "ttft_p50_ms": 5369.9, "tpot_mean_ms": 55.57, "output_tok_per_s": 298.70, "conclusion": "engine mode has ~1.5-2% burst effect; stage-08's 230.8 tok/s 'sync' burst does not reproduce and its +34% flag attribution is refuted"},
+    "b32_single_user_tpot_band_ms": {"stage08_labeled_sync": 40.2, "this_stage_async": [43.58, 43.74], "this_stage_forced_sync": 45.94, "stage08_labeled_async": 51.4, "conclusion": "~40-52 ms variance band independent of engine mode (MoE expert-union over 32 rows)"}
+  },
+  "full_model_comparison": {
+    "standalone_traced_token_out_ms_per_token": 15.40,
+    "standalone_ttft_ms": 109.0,
+    "serving_delta_pct": 0.07
+  },
+  "adapter_host_cost_per_steady_step_ms": {"prep": 0.07, "submit": 0.01, "read_wait": 0.02, "sync_steps": "2/192 (request boundaries only)"},
+  "named_limitations": [
+    "decode is at the optimized full-model layer-stack bound (stage-04/06): further gains need mamba op-count reduction in the decoder stack, not serving work",
+    "batch-32 decode TPOT ~40-52 ms/tok across runs and engine modes is the MoE expert-union + routing device cost over 32 rows plus run-to-run variance, not serving overhead",
+    "burst prefills serialize by model contract (mamba integrates pad rows; TT plugin force-disables chunked prefill for non-chunking model types)",
+    "a novel prompt length's first request pays eager prefill and a one-time prefill-trace capture inside that request's TTFT (~650 ms at length 128); the generator LRU (4 lengths <=2048) then serves replays",
+    "seeded-sampling reproducibility is subject to the staged ttnn.sampling per-core RNG platform bug (stage-08 repro chain); it affects seeded sampled requests on this serving config generally (the 32-row sampler draws on padding rows too, so single-request seeded tests on the B=32 server also flake); greedy is deterministic everywhere probed"
+  ]
+}

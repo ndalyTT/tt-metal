@@ -335,3 +335,28 @@ Stage checkpoint commits: d76ee95f663ec33900d2253552c6e218af367bae
 (adapter + serving evidence) and e9e38d42de8ce8a5f29beebe290b0e9aa3e36ef2
 (stage-review clean-pass round + finding fixes); vllm checkout commit
 8aebd49515449643f3c6199e4e8f9cd2de662090. Local only; never pushed.
+
+## Erratum (added by stage 09, 2026-08-17)
+
+Stage-09's engine-mode investigation (doc/optimized_vllm/work_log.md
+Step 10) established that vLLM resolves `async_scheduling=None → True`
+for this model+adapter (offline `create_engine_config` preflight:
+None→True, True→True, False→False; the TT plugin disables async only
+when `supports_async_decode` is absent). Corrections to this log and the
+stage-08 README:
+
+1. Launches labeled "sync engine" / "default sync engine" here (the
+   `--max-num-seqs 32` cycle 1 and the `--max-num-seqs 1` primary cycle)
+   were flag-less DEFAULT launches, which resolve to async scheduling ON
+   under the committed checkout. The primary benchmark numbers themselves
+   are unaffected (stage-09 reproduced them within 0.05% under the same
+   default launch).
+2. The benchmark-matrix rows attributing burst 230.8 vs 309.8 tok/s and
+   B=32 single-user 40.2 vs 51.4 ms to sync-vs-async are NOT reproduced
+   by genuine engine-mode controls: with `--no-async-scheduling`
+   (log-verified disabled), stage 09 measured burst 298.7 tok/s (≈ the
+   async band 303–310) and B=32 single-user TPOT 45.9 ms (inside the
+   40–52 ms variance band seen across all runs/modes). The 230.8/8604 ms
+   run does not reproduce and is unattributable (its server log was
+   overwritten; plausibly an earlier mid-stage working-tree state). Do
+   not cite those deltas as scheduling-flag effects.
