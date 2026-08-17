@@ -280,3 +280,53 @@ different_presence run (8 same-prompt rows -> identical outputs) and
 bitwise by tests/repro_logit_batch_coupling.py (row-0 logits invariant to
 other-row content; standalone baseline). The classified sampled-mode
 reproducibility exception is documented in Step 5.
+
+## Step 7 — cleanup, commits
+
+- Process audit: no vLLM/EngineCore/pytest/repro processes left after each
+  server cycle (graceful SIGTERM path; kill -9 only after SIGTERM, always
+  followed by tt-smi reset + recovery). Devices healthy (tt-smi list OK).
+- Hardware notes: this board's eth core 29-25 wedges whenever a
+  fabric-active process dies non-gracefully; recovered each time with the
+  bounded tt-smi -r sequence (twice needed once) + mesh smoke, per
+  $tt-device-usage. Infrastructure recovery only — no model impact.
+- Autofix discipline note: the sampled-reproducibility diagnosis was run
+  as a serial verify/refute loop in the main context (device-exclusive
+  hardware makes parallel forked debugging impractical); every hypothesis,
+  experiment command, and verdict is recorded in Step 5 and the repro
+  scripts.
+- Commits (local only, never pushed):
+  - tt-metal branch agentic-research/hous/multigoal-claude:
+    d76ee95f663ec33900d2253552c6e218af367bae (adapter, generator vLLM
+    cache mode, runner fixes, tests, repros, docs, artifacts).
+  - vllm checkout (dev @ bf98d556b + local):
+    8aebd49515449643f3c6199e4e8f9cd2de662090 (TTNemotronHForCausalLM
+    registration + tt_kv_block_size restore in platform.py).
+
+## Step 8 — stage review round 1: clean-pass; findings addressed
+
+Independent stage-review subagent verdict: **clean-pass** (no required
+work; 2x P2 + 3x P3 findings). Reviewer independently verified the
+benchmark numbers, the sampling-failure classification and its repro
+chain, the tokenizer artifact, the adapter contract (no hidden sampling
+fallbacks), registration, context, and non-aligned coverage — and found
+STRONGER qualitative evidence: serving chat-greedy output is
+byte-identical on all 6 prompts to the datatype-sweep standalone TT
+control (zero serving-path regression). Fixes applied:
+
+- P2 (volatile evidence): raw repro outputs copied from /tmp to
+  doc/vllm_integration/repro_logs/ (loop divergence logs with
+  `logits_equal=True token_equal=False`, batch-coupling VERDICT, sampler
+  isolation matrices, penalized-loop log).
+- P2 (penalized-greedy watch item): tests/repro_adapter_sampled_loop.py
+  grew a `--penalized` mode (all-greedy rows, presence 1.5 on odd rows,
+  histories passed like the plugin does). Result at 32 rows / 60 steps /
+  2 runs on the reduced target: **LOOP_STABLE** — 0 row mismatches, 0
+  cross-run mismatches, 0 cross-device divergences; the per-step logit
+  delta equals exactly the presence penalty on the penalized entries
+  (repro_logs/repro_pen_loop.log). The full-server mixed-batch flakiness
+  therefore remains bucketed with the classified full-model in-situ
+  sampler glitch; watch item stands for stage 09.
+- P3: README qualitative phrasing corrected (byte-identical TT control
+  cited; HF prefix-match quantified), top-k<=128 clamp added to
+  limitations, artifact list corrected (pytest_adapter_reduced.log.gz).

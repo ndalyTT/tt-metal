@@ -93,9 +93,13 @@ OPERATOR upstream filing (not filed from autonomous runs).
 ## Qualitative verdict: PASS
 
 Chat model (chat_template present) judged from `/v1/chat/completions`
-(`doc/vllm_integration/qualitative/`): greedy openings match the HF bf16
-dequant control verbatim on all 6 prompts (reasoning-style "thinking
-process" preamble is the checkpoint's expected chat behavior); sampled
+(`doc/vllm_integration/qualitative/`): serving chat-greedy output is
+**byte-identical on all 6 prompts to the previous-stage standalone TT
+control** (`doc/datatype_sweep/qualitative/tt_outputs.json`) — zero
+serving-path regression — and shares 34-154-character verbatim openings
+with the HF bf16 dequant control before the already-accepted BFP4-vs-bf16
+divergence (datatype-sweep top-1 94%); the reasoning-style "thinking
+process" preamble is the checkpoint's expected chat behavior; sampled
 (temp 0.7 / top-p 0.9) coherent and on-topic; runner raw completions kept
 as labeled continuation stress (coherent continuations); no repetition
 loops, gibberish, wrong-language drift, or cross-request contamination;
@@ -184,6 +188,9 @@ backend never uses — weights load through `tt/hf_weights.py`.)
   replays. Long-prompt prefill is eager-chunked (16384-token chunks).
 - `test_allowed_token_ids` is unpassable for this tokenizer (special-token
   ids render empty text); the mask itself is enforced.
+- `top_k` is bounded by the split sampler's gathered candidate set: k is
+  clamped to 128 (32 per device x 4), and vLLM's `top_k<=0` ("all vocab")
+  maps to top-128 — the generator's own documented sampling bound.
 - Prefix caching not implemented (`supports_prefix_caching=False`).
 
 ## Artifacts
@@ -196,6 +203,6 @@ backend never uses — weights load through `tt/hf_weights.py`.)
 - `doc/vllm_integration/`: work_log.md, qualitative/ (chat outputs,
   prompt-format metadata, verdict, raw copy), degenerate_check.json,
   bench_b32_async_primary.json, bench_b32_async_ci_burst.json,
-  pytest_adapter_reduced.log, pytest_adapter_final.log
+  pytest_adapter_reduced.log.gz (intermediate 6/7 run), pytest_adapter_final.log (final 9/9), repro_logs/ (raw outputs of the root-cause repro chain)
 - Repros (staged for OPERATOR): `tests/repro_adapter_sampled_loop.py`,
   `tests/repro_sampling_multirow.py`, `tests/repro_logit_batch_coupling.py`
