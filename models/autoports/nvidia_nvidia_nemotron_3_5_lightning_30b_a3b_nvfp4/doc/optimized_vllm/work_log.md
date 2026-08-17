@@ -359,3 +359,14 @@ server logs would close this class of gap); the forced-sync B=1 delta is
 a single warmed run — re-measure rather than cite 15.851 as a precise
 constant; the historical stage-08 230.8 tok/s run and 2.2 ms submit
 reading remain unexplained but are quarantined by the erratum.
+
+## Checkpoint commits
+
+- tt-metal branch `agentic-research/hous/multigoal-claude` (local only,
+  never pushed): **eb9afc661877e2bd12c74392e73216710dda8d6d**
+  (optimized-vllm stage: docs, perf_summary, before/after + control
+  artifacts, erratum; no implementation changes) + the follow-up
+  SHA-record commit.
+- vllm checkout: unchanged this stage (still
+  `8aebd49515449643f3c6199e4e8f9cd2de662090`, dev @ bf98d556b + stage-08
+  local commit; worktree clean).
