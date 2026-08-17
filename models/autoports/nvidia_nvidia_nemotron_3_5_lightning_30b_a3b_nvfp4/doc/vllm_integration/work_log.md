@@ -330,3 +330,8 @@ control (zero serving-path regression). Fixes applied:
 - P3: README qualitative phrasing corrected (byte-identical TT control
   cited; HF prefix-match quantified), top-k<=128 clamp added to
   limitations, artifact list corrected (pytest_adapter_reduced.log.gz).
+
+Stage checkpoint commits: d76ee95f663ec33900d2253552c6e218af367bae
+(adapter + serving evidence) and e9e38d42de8ce8a5f29beebe290b0e9aa3e36ef2
+(stage-review clean-pass round + finding fixes); vllm checkout commit
+8aebd49515449643f3c6199e4e8f9cd2de662090. Local only; never pushed.
