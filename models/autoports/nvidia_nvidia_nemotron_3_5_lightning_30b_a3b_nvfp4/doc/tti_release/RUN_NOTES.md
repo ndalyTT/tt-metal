@@ -450,3 +450,23 @@ ran end-to-end (the spec_tests report above). Log:
 - All vLLM servers, watchdog, release clients stopped; final bounded
   `tt-smi -r` returned all 4 chips (8 UMD rows); no tmux (not installed),
   no Docker containers used; TTI checkout `.env` (empty file) removed.
+
+## Checkpoint commits
+
+- tt-metal branch `agentic-research/hous/multigoal-claude` (local only, never
+  pushed):
+  - `023bd912440` — implementation: `tt_metal/distributed/mesh_trace.cpp`
+    (count trace buffers only after successful create; fixes the failed-
+    capture counter poison, A/B-verified), `tt/generator.py` prefill-trace
+    LRU evict-before-capture, and the three staged platform repro tests.
+  - `1f9e569993a` — stage evidence: `doc/tti_release/` (authoritative report
+    + data + run spec + benchmark/eval JSONs + triage + RUN_NOTES;
+    stage-review clean-pass after one remediation round).
+  - plus this SHA-record commit.
+- vllm checkout: unchanged this stage (still `8aebd4951544`, dev @ bf98d556b
+  + stage-08 local commit; worktree clean).
+- tt-inference-server checkout (`/home/ttuser/nemo35lightning/tti-release/`,
+  not a stage-owned repo): base `2b6e251a` + the six uncommitted local edits
+  listed under "TTI version" (left uncommitted by design — the checkout is a
+  disposable work root; the edits are fully described here and the authored
+  spec/scripts are copied into this directory).
