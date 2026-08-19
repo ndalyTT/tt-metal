@@ -57,7 +57,6 @@ void MeshTrace::populate_mesh_buffer(
     size_t padded_size = round_up(unpadded_size, page_size);
 
     const auto current_trace_buffers_size = mesh_cq.device()->get_trace_buffers_size();
-    mesh_cq.device()->set_trace_buffers_size(current_trace_buffers_size + padded_size);
     auto trace_region_size = mesh_cq.device()->allocator_impl()->get_config().trace_region_size;
 
     // When trace_region_size is 0, use dynamic allocation mode (allocate in DRAM, top-down)
@@ -71,9 +70,9 @@ void MeshTrace::populate_mesh_buffer(
     } else {
         // Traditional mode: use dedicated trace region
         TT_FATAL(
-            mesh_cq.device()->get_trace_buffers_size() <= trace_region_size,
+            current_trace_buffers_size + padded_size <= trace_region_size,
             "Creating trace buffers of size {}B on MeshDevice {}, but only {}B is allocated for trace region.",
-            mesh_cq.device()->get_trace_buffers_size(),
+            current_trace_buffers_size + padded_size,
             mesh_cq.device()->id(),
             trace_region_size);
     }
@@ -90,6 +89,12 @@ void MeshTrace::populate_mesh_buffer(
 
     trace_buffer->mesh_buffer =
         MeshBuffer::create(global_trace_buf_config, device_local_trace_buf_config, mesh_cq.device());
+    // Count the buffer against the trace region only once it actually exists.
+    // ~MeshTraceBuffer only decrements when mesh_buffer is set, so counting
+    // before a failed validation/creation permanently consumed trace-region
+    // budget: each failed capture poisoned the counter until every later
+    // capture (however small) hit the TT_FATAL above with phantom bytes.
+    mesh_cq.device()->set_trace_buffers_size(current_trace_buffers_size + padded_size);
 
     // In dynamic allocation mode, validate that trace buffer doesn't overlap with allocations during trace
     DeviceAddr dram_high_water_mark = std::max(dram_allocation_high_water_mark, dram_deletion_high_water_mark);

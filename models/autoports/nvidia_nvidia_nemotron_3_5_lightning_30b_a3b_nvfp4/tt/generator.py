@@ -458,6 +458,16 @@ class NemotronGenerator(Generator):
         if known and not self._traces_dirty and sample_on_device and S not in self._prefill_trace_blacklist:
             # Second visit of an already-compiled length: capture (records
             # without executing; programs are warm from the pass above).
+            # Make room BEFORE capturing: with eviction only after append, up
+            # to cap+1 large prefill traces coexisted transiently, which can
+            # exceed the trace region (a ~1300-token 52-layer prefill trace is
+            # ~100+ MB; observed overflowing the 512 MB region in the TTI
+            # release run's mmlu_pro traffic).
+            while len(self._prefill_trace_order) >= self._prefill_trace_cap:
+                old = self._prefill_trace_order.pop(0)
+                old_tid, _ = self._prefill_traces.pop(old)
+                ttnn.release_trace(self.mesh, old_tid)
+                logger.info(f"prefill trace for length {old} evicted pre-capture (LRU cap {self._prefill_trace_cap})")
             tid = None
             try:
                 tid = ttnn.begin_trace_capture(self.mesh, cq_id=0)
@@ -484,11 +494,6 @@ class NemotronGenerator(Generator):
                 return logits
             self._prefill_traces[S] = (tid, lg_t)
             self._prefill_trace_order.append(S)
-            if len(self._prefill_trace_order) > self._prefill_trace_cap:
-                old = self._prefill_trace_order.pop(0)
-                old_tid, _ = self._prefill_traces.pop(old)
-                ttnn.release_trace(self.mesh, old_tid)
-                logger.info(f"prefill trace for length {old} evicted (LRU cap {self._prefill_trace_cap})")
             logger.info(f"prefill trace captured for prompt length {S}")
         return logits
 
