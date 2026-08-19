@@ -1,0 +1,33 @@
+2026-08-19T02:08:37Z === attempt 1 starting ===
+Resetting all PCI devices: [0, 1, 2, 3]
+[95m Re-initializing boards after reset.... [0m
+2026-08-19T02:09:28Z reset done, p300c rows=8
+2026-08-19T02:13:28Z server healthy (attempt 1)
+2026-08-19T02:13:28Z release pid=112924 (attempt 1)
+2026-08-19T06:43:29Z freeze check: gen=1.482634e+06 unchanged over 4min with running=1.0 (strike 1)
+2026-08-19T06:49:29Z freeze check: gen=1.482634e+06 unchanged over 4min with running=1.0 (strike 2)
+2026-08-19T06:49:29Z HANG DETECTED (attempt 1): gen frozen >=8min with running>0 — recovering
+2026-08-19T06:49:29Z === attempt 2 starting ===
+Resetting all PCI devices: [0, 1, 2, 3]
+[95m Re-initializing boards after reset.... [0m
+2026-08-19T06:50:30Z reset done, p300c rows=8
+2026-08-19T06:54:30Z server healthy (attempt 2)
+2026-08-19T06:54:30Z release pid=280601 (attempt 2)
+2026-08-19T11:56:32Z release exited (attempt 2): 2026-08-19 11:54:28,555 - run.py:1174 - ERROR: run.py failed (rc=1). See logs above for details.
+2026-08-19T11:56:32Z release exited nonzero WITH a report — stopping for analysis
+2026-08-19T12:25:42Z === attempt 1 starting ===
+Resetting all PCI devices: [0, 1, 2, 3]
+[95m Re-initializing boards after reset.... [0m
+2026-08-19T12:26:43Z reset done, p300c rows=8
+2026-08-19T12:30:43Z server healthy (attempt 1)
+2026-08-19T12:30:43Z release pid=478955 (attempt 1)
+2026-08-19T17:12:44Z freeze check: gen=1.486986e+06 unchanged over 4min with running=1.0 (strike 1)
+2026-08-19T17:18:44Z freeze check: gen=1.486986e+06 unchanged over 4min with running=1.0 (strike 2)
+2026-08-19T17:18:44Z HANG DETECTED (attempt 1): gen frozen >=8min with running>0 — recovering
+2026-08-19T17:18:44Z === attempt 2 starting ===
+Resetting all PCI devices: [0, 1, 2, 3]
+[95m Re-initializing boards after reset.... [0m
+2026-08-19T17:19:45Z reset done, p300c rows=8
+2026-08-19T17:23:45Z server healthy (attempt 2)
+2026-08-19T17:23:45Z release pid=654449 (attempt 2)
+17:35 watchdog rerun stopped BY USER DECISION: proceed with existing evidence, wedge documented as known issue

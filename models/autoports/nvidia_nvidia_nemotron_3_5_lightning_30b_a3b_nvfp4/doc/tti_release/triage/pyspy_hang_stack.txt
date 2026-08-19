@@ -1,0 +1,53 @@
+py-spy dump of the hang (occurrence #1, 2026-08-18 ~20:56 UTC, EngineCore pid
+3937068, release attempt 4 stalled at benchmark row 8 isl-2048/c32 request 33).
+
+PROVENANCE NOTE: the original `py-spy dump | head > file` capture wrote a
+0-byte file (py-spy printed to the terminal but the redirect raced a
+Permission-Denied retry). The stack below is transcribed VERBATIM from the
+live capture output recorded in the stage agent's session transcript at
+capture time (same session, same command); the later hang occurrences were
+only counter/utime-verified (see watchdog.log.txt). Treat this as a
+transcribed observation, not a raw tool artifact; the artifact-backed
+first-party chain for the wedge is: /v1/metrics generation_tokens_total
+frozen over repeated windows with num_requests_running=1, /proc utime deltas
+(EngineCore ~1 CPU busy-wait), and tt-triage all-pass (devices idle).
+
+Process 3937068: VLLM::EngineCore
+Python v3.12.13 (/home/ttuser/.local/share/uv/python/cpython-3.12.13-linux-x86_64-gnu/bin/python3.12)
+
+Thread 3937068 (active): "MainThread"
+    __call__ (ttnn/decorators.py:473)
+    _experts_ep (nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tt/multichip_decoder.py:812)
+    _experts (nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tt/multichip_decoder.py:722)
+    _forward_rows (nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tt/optimized_decoder.py:1683)
+    prefill (nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tt/optimized_decoder.py:1693)
+    prefill_forward (nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tt/multichip_decoder.py:1003)
+    prefill_tokens (nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tt/model.py:528)
+    prefill_forward (nvidia_nvidia_nemotron_3_5_lightning_30b_a3b_nvfp4/tt/generator_vllm.py:454)
+    submit_prefill (vllm_tt_plugin/model_runner.py:2692)
+    _forward_with_model_input (vllm_tt_plugin/model_runner.py:2718)
+    execute_model (vllm_tt_plugin/model_runner.py:2383)
+    decorate_context (torch/utils/_contextlib.py:124)
+    execute_model (vllm_tt_plugin/worker.py:343)
+    execute_model (vllm/v1/worker/worker_base.py:361)
+    run_method (vllm/v1/serial_utils.py:459)
+    collective_rpc (vllm/v1/executor/uniproc_executor.py:79)
+    execute_model (vllm/v1/executor/uniproc_executor.py:100)
+    step_with_batch_queue (vllm/v1/engine/core.py:481)
+    _process_engine_step (vllm/v1/engine/core.py:1088)
+    run_busy_loop (vllm/v1/engine/core.py:1053)
+    run_engine_core (vllm/v1/engine/core.py:1026)
+    run (multiprocessing/process.py:108)
+    _bootstrap (multiprocessing/process.py:314)
+    _main (multiprocessing/spawn.py:135)
+    spawn_main (multiprocessing/spawn.py:122)
+    <module> (<string>:1)
+Thread 3939237 (idle): "Thread-1 (process_input_sockets)"
+Thread 3939238 (idle): "Thread-2 (process_output_sockets)"
+Thread 3939427 (idle): "WorkerAsyncOutput_0"
+
+Interpretation: MainThread is blocked inside a ttnn op __call__ under the EP
+MoE prefill combine tail (tt/multichip_decoder.py:812 — the `ttnn.slice`
+hidden-pad trim after the expert combine); all service threads idle. With
+devices idle (tt-triage) and EngineCore burning ~1 core, this is a host-side
+busy-wait on a dispatch/completion that never arrives.

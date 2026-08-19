@@ -1,0 +1,3 @@
+CONTENT: 'The capital of France is Paris.'
+REASONING (first 150): None
+finish: stop usage: 118
