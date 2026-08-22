@@ -231,4 +231,4 @@ Additional final validation includes JSON parsing, `py_compile`, `git diff --che
 ## Review and commits
 
 - Stage review: `clean-pass`; see `stage_review.md` for the independent rereview and remediation verification.
-- Local fused-stage implementation/evidence commit: pending checkpoint; never push.
+- Local fused-stage implementation/evidence commit: `c2a825d4e323bd2b2130857cc6faac4c17d115ec`; never pushed.
