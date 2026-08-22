@@ -575,3 +575,11 @@ context oracles, and the separate watcher evidence. Verdict: `clean-pass`.
 Required work: none. Hard-check gaps: none. The reviewer confirmed that the
 remaining superseded `final_default_*` files are historical only and that all
 closure references consistently select `final_remediated_*` artifacts.
+
+## 2026-08-22: local checkpoints
+
+- Repository starting point: `9817c76d18`.
+- Completed fused-decoder checkpoint: `c2a825d4e3`.
+- Optimized-decoder implementation, tests, contract, and frozen evidence:
+  `bbb5d3812c9633ac31e7c6c95ccfa30bde3e1691`.
+- No commits were pushed.
