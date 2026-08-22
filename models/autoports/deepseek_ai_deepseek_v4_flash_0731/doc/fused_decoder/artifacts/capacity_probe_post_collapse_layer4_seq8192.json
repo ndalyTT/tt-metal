@@ -1,0 +1,107 @@
+{
+  "advancing_decode_steps": 0,
+  "batch_size": 1,
+  "build_seconds": 18.379054391989484,
+  "checkpoint": "/home/ttuser/deepseekv4flash/model_assets/DeepSeek-V4-Flash-0731",
+  "command": [
+    "/home/ttuser/deepseekv4flash/tt-metal/python_env/bin/python",
+    "models/autoports/deepseek_ai_deepseek_v4_flash_0731/tests/run_fused_decoder_gate.py",
+    "--checkpoint",
+    "/home/ttuser/deepseekv4flash/model_assets/DeepSeek-V4-Flash-0731",
+    "--layer",
+    "4",
+    "--seq-len",
+    "8192",
+    "--max-context",
+    "1048576",
+    "--skip-reference",
+    "--device-zero-input",
+    "--artifact-json",
+    "models/autoports/deepseek_ai_deepseek_v4_flash_0731/doc/fused_decoder/artifacts/capacity_probe_post_collapse_layer4_seq8192.json"
+  ],
+  "decode_position": 8192,
+  "decode_trace_replays": 0,
+  "device_zero_input": true,
+  "dram_after_build": {
+    "allocated_bytes": 14283866112,
+    "free_bytes": 19626429440,
+    "largest_contiguous_free_bytes": 19607653376,
+    "num_banks": 8,
+    "total_bytes": 33910295552
+  },
+  "error": "TT_FATAL @ /home/ttuser/deepseekv4flash/tt-metal/tt_metal/impl/allocator/bank_manager.cpp:462: false\ninfo:\nOut of Memory: Not enough space to allocate 4294967296 B DRAM buffer across 8 banks, where each bank needs to store 536870912 B, but bank size is 4238786944 B (allocated: 3123624320 B, free: 1115162624 B, largest free block: 491190656 B)\nbacktrace:\n --- /home/ttuser/deepseekv4flash/tt-metal/ttnn/ttnn/../../build/lib/libtt_metal.so(+0x9b7e41) [0x7c05e7fb7e41]\n --- tt::tt_metal::BankManager::allocate_buffer(unsigned long, unsigned long, bool, tt::tt_metal::CoreRangeSet const&, std::optional<unsigned int>, ttsl::StrongType<unsigned int, tt::tt_metal::AllocatorIDTag>, std::vector<std::pair<unsigned long, unsigned long>, std::allocator<std::pair<unsigned long, unsigned long> > > const&)\n --- tt::tt_metal::AllocatorImpl::allocate_buffer(tt::tt_metal::Buffer*)\n --- tt::tt_metal::Buffer::allocate_impl()\n --- tt::tt_metal::Buffer::create(tt::tt_metal::IDevice*, unsigned long, unsigned long, tt::tt_metal::BufferType, tt::tt_metal::BufferShardingArgs const&, std::optional<bool>, std::optional<ttsl::StrongType<unsigned char, tt::tt_metal::SubDeviceIdTag> >)\n --- tt::tt_metal::distributed::MeshBuffer::create(std::variant<tt::tt_metal::distributed::ReplicatedBufferConfig, tt::tt_metal::distributed::ShardedBufferConfig> const&, tt::tt_metal::distributed::DeviceLocalBufferConfig const&, tt::tt_metal::distributed::MeshDevice*, std::optional<unsigned long>)\n --- tt::tt_metal::tensor_impl::allocate_device_buffer(tt::tt_metal::distributed::MeshDevice*, tt::tt_metal::TensorSpec const&)\n --- tt::tt_metal::allocate_mesh_tensor_on_device_with_topology(tt::tt_metal::distributed::MeshDevice&, tt::tt_metal::TensorSpec, tt::tt_metal::TensorTopology)\n --- ttnn::create_device_tensor(tt::tt_metal::TensorSpec const&, tt::tt_metal::distributed::MeshDevice*, std::optional<tt::tt_metal::TensorTopology>)\n --- ttnn::prim::MatmulDeviceOperation::create_output_tensors(ttnn::prim::MatmulParams const&, ttnn::prim::MatmulInputs const&)\n --- /home/ttuser/deepseekv4flash/tt-metal/ttnn/ttnn/../../build/lib/_ttnncpp.so(_ZN4ttnn16device_operation6detail6launchITkNS0_22DeviceOperationConceptENS_4prim21MatmulDeviceOperationEEENT_21tensor_return_value_tERKNS5_22operation_attributes_tERKNS5_13tensor_args_tE+0x2e5) [0x7c05e9be33d5]\n --- ttnn::prim::matmul(ttnn::Tensor const&, ttnn::Tensor const&, std::optional<ttnn::Tensor> const&, std::optional<ttnn::Tensor> const&, ttnn::prim::MatmulParams const&)\n --- /home/ttuser/deepseekv4flash/tt-metal/ttnn/ttnn/../../build/lib/_ttnncpp.so(+0xf746e4) [0x7c05e9b746e4]\n --- /home/ttuser/deepseekv4flash/tt-metal/ttnn/ttnn/../../build/lib/_ttnncpp.so(_ZN4ttnn10operations6matmul6matmulERKNS_6TensorES4_bbRKSt8optionalIKN2tt8tt_metal12MemoryConfigEES5_IKNS7_8DataTypeEERKS5_IKSt7variantIJNS1_28MatmulMultiCoreProgramConfigENS1_33MatmulMultiCoreReuseProgramConfigENS1_42MatmulMultiCoreReuseMultiCastProgramConfigENS1_44MatmulMultiCoreReuseMultiCast1DProgramConfigENS1_53MatmulMultiCoreReuseMultiCastDRAMShardedProgramConfigENS1_60MatmulMultiCoreReuseMultiCastBatchedDRAMShardedProgramConfigEEEERKS5_IKSG_IJNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEENS0_5unary19BasicUnaryWithParamIJfEEEEEES5_IKNS_19ComputeKernelConfigEES5_IKNS_5types8CoreGridEERKS5_IKNS7_4TileEES5_IS2_ERKS5_IKNS7_12experimental20GlobalCircularBufferEERKS5_IN4ttsl10StrongTypeIhNS7_14SubDeviceIdTagEEEE+0x2d9) [0x7c05e9b73779]\n --- /home/ttuser/deepseekv4flash/tt-metal/ttnn/ttnn/_ttnn.so(+0x778598) [0x7c05ebb78598]\n --- /home/ttuser/deepseekv4flash/tt-metal/ttnn/ttnn/_ttnn.so(+0x7782b6) [0x7c05ebb782b6]\n --- /home/ttuser/deepseekv4flash/tt-metal/ttnn/ttnn/_ttnn.so(+0x366f24) [0x7c05eb766f24]\n --- python_env/bin/python() [0x1ab4762]\n --- python_env/bin/python() [0x18a1ef2]\n --- python_env/bin/python(_PyEval_EvalFrameDefault+0xa992) [0x181e052]\n --- python_env/bin/python() [0x1ab4762]\n --- python_env/bin/python() [0x18a1ef2]\n --- python_env/bin/python(_PyEval_EvalFrameDefault+0x1a8c) [0x181514c]\n --- python_env/bin/python(PyEval_EvalCode+0xde) [0x189efa0]\n --- python_env/bin/python() [0x18af2c9]\n --- python_env/bin/python() [0x19f7ec5]\n --- python_env/bin/python(_PyRun_SimpleFileObject+0x106) [0x19f7906]\n --- python_env/bin/python(_PyRun_AnyFileObject+0x4a) [0x19f768a]\n --- python_env/bin/python() [0x19f7610]\n --- python_env/bin/python() [0x19f751d]\n --- python_env/bin/python() [0x1ad74a3]\n --- python_env/bin/python() [0x198135f]\n --- python_env/bin/python() [0x198116c]\n --- /lib/x86_64-linux-gnu/libc.so.6(+0x2a1ca) [0x7c066ac2a1ca]\n --- /lib/x86_64-linux-gnu/libc.so.6(__libc_start_main+0x8b) [0x7c066ac2a28b]\n --- python_env/bin/python(_start+0x29) [0x19aaa29]\n",
+  "error_type": "RuntimeError",
+  "layer": 4,
+  "layer_kind": {
+    "attention": "compressed_sparse_attention",
+    "router": "learned_moe"
+  },
+  "materialize_seconds": 21.113354598055594,
+  "max_context": 1048576,
+  "mesh_graph_descriptor": null,
+  "minimum_pcc": 0.995,
+  "page_tables": {
+    "compressed": {
+      "algorithm": "identity",
+      "first_pages": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "last_pages": [
+        8184,
+        8185,
+        8186,
+        8187,
+        8188,
+        8189,
+        8190,
+        8191
+      ],
+      "non_identity": false,
+      "page_count": 8192,
+      "sha256": "f759f4b9e3e85c19989726686d7877dbf5ad8fa13fd7f1d739ef871344ae8f74"
+    },
+    "compressor_history": "identity (internal exact logical-row history)",
+    "indexer_history": "identity (internal exact logical-row history)",
+    "local": {
+      "algorithm": "identity",
+      "first_pages": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "last_pages": [
+        32760,
+        32761,
+        32762,
+        32763,
+        32764,
+        32765,
+        32766,
+        32767
+      ],
+      "non_identity": false,
+      "page_count": 32768,
+      "sha256": "ec54175a66d76debb755ca021f41f8ada6a28390f93882a529f621840002831b"
+    }
+  },
+  "prefill_warmup_replays": 0,
+  "schema_version": 1,
+  "seed": 29,
+  "seq_len": 8192,
+  "status": "failed",
+  "timestamp_utc": "2026-08-22T15:01:43.126490+00:00",
+  "trace_region_size": 268435456,
+  "ttnn_config": "Config{cache_path=/home/ttuser/.cache/ttnn,model_cache_path=/home/ttuser/.cache/ttnn/models,tmp_dir=/tmp/ttnn,enable_model_cache=false,enable_fast_runtime_mode=true,validate_program_args=false,throw_exception_on_fallback=false,enable_logging=false,enable_graph_report=false,enable_graph_python_stack_traces=false,enable_detailed_buffer_report=false,enable_detailed_tensor_report=false,enable_comparison_mode=false,comparison_mode_should_raise_exception=false,comparison_mode_pcc=0.9999,root_report_path=generated/ttnn/reports,report_name=std::nullopt,std::nullopt}"
+}

@@ -1,0 +1,153 @@
+{
+  "cache_oracle": {
+    "compressed": [
+      {
+        "exact": true,
+        "logical_row": 0,
+        "physical_row": 262112
+      },
+      {
+        "exact": true,
+        "logical_row": 820,
+        "physical_row": 261332
+      },
+      {
+        "exact": true,
+        "logical_row": 1639,
+        "physical_row": 260487
+      }
+    ],
+    "indexer": [
+      {
+        "exact": true,
+        "logical_row": 0,
+        "physical_row": 0
+      },
+      {
+        "exact": true,
+        "logical_row": 820,
+        "physical_row": 820
+      },
+      {
+        "exact": true,
+        "logical_row": 1639,
+        "physical_row": 1639
+      }
+    ],
+    "local": [
+      {
+        "exact": true,
+        "logical_row": 6433,
+        "physical_row": 1042113
+      },
+      {
+        "exact": true,
+        "logical_row": 6529,
+        "physical_row": 1042017
+      },
+      {
+        "exact": true,
+        "logical_row": 6560,
+        "physical_row": 1041984
+      }
+    ]
+  },
+  "checkpoint": "/home/ttuser/deepseekv4flash/model_assets/DeepSeek-V4-Flash-0731",
+  "command": [
+    "/home/ttuser/deepseekv4flash/tt-metal/python_env/bin/python",
+    "models/autoports/deepseek_ai_deepseek_v4_flash_0731/tests/run_fused_long_context_oracle.py",
+    "--checkpoint",
+    "/home/ttuser/deepseekv4flash/model_assets/DeepSeek-V4-Flash-0731",
+    "--layer",
+    "4",
+    "--seq-len",
+    "6561",
+    "--max-context",
+    "1048576",
+    "--artifact-json",
+    "models/autoports/deepseek_ai_deepseek_v4_flash_0731/doc/fused_decoder/artifacts/long_context_oracle_layer4_seq6561.json"
+  ],
+  "input": "deterministic nonzero BF16 normal",
+  "last_chunk_attention_oracle": {
+    "max_abs": 0.003811746835708618,
+    "padded_selected_rows": 640,
+    "pcc": 0.9999409190566053,
+    "pcc_pass": true
+  },
+  "last_output": {
+    "finite": true,
+    "max": 3.234375,
+    "mean": 0.003003346733748913,
+    "min": -3.359375,
+    "std": 0.9652798771858215
+  },
+  "layer": 4,
+  "layer_kind": {
+    "attention": "compressed_sparse_attention",
+    "router": "learned_moe"
+  },
+  "max_context": 1048576,
+  "mesh_graph_descriptor": null,
+  "minimum_pcc": 0.995,
+  "oracle": "last logical attention chunk in independent Torch plus exact physical cache samples",
+  "page_tables": {
+    "compressed": {
+      "algorithm": "reverse",
+      "first_pages": [
+        8191,
+        8190,
+        8189,
+        8188,
+        8187,
+        8186,
+        8185,
+        8184
+      ],
+      "last_pages": [
+        7,
+        6,
+        5,
+        4,
+        3,
+        2,
+        1,
+        0
+      ],
+      "non_identity": true,
+      "page_count": 8192,
+      "sha256": "bb3cda5a856b204c581377951ca0b6e17277dde3f70931341cc28da25d8d69f8"
+    },
+    "local": {
+      "algorithm": "reverse",
+      "first_pages": [
+        32767,
+        32766,
+        32765,
+        32764,
+        32763,
+        32762,
+        32761,
+        32760
+      ],
+      "last_pages": [
+        7,
+        6,
+        5,
+        4,
+        3,
+        2,
+        1,
+        0
+      ],
+      "non_identity": true,
+      "page_count": 32768,
+      "sha256": "be8ba1981640a827c3565f9731954d76227f85a745256ed38d872b11c6bc00bb"
+    }
+  },
+  "prefill_seconds": 21.17754849093035,
+  "schema_version": 1,
+  "seq_len": 6561,
+  "status": "passed",
+  "timestamp_utc": "2026-08-22T16:10:35.429933+00:00",
+  "trace_region_size": 268435456
+}

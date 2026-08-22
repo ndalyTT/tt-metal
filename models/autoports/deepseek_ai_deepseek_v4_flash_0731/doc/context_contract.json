@@ -1,15 +1,15 @@
 {
   "schema_version": 2,
   "model_id": "deepseek-ai/DeepSeek-V4-Flash-0731",
-  "stage": "functional-decoder",
+  "stage": "fused-decoder",
   "hf_advertised_context": 1048576,
   "original_yarn_context": 65536,
   "supported_context": {
-    "prefill": 6592,
+    "prefill": 6616,
     "decode": 1048576
   },
   "largest_tested": {
-    "prefill": 6592,
+    "prefill": 6616,
     "decode_current_position": 1048575,
     "decode_cache_capacity": 1048576,
     "batch": 32
@@ -34,21 +34,21 @@
       "attention": "sliding_window",
       "router": "hash_moe",
       "full_context_decode_tested": true,
-      "full_context_attention_pcc": 0.9999982457206633
+      "full_context_attention_pcc": 0.999992426659015
     },
     {
       "representative_layer": 2,
       "attention": "compressed_sparse_attention",
       "router": "hash_moe",
       "full_context_decode_tested": true,
-      "full_context_attention_pcc": 0.9999963809827799
+      "full_context_attention_pcc": 0.9999627851341265
     },
     {
       "representative_layer": 3,
       "attention": "heavily_compressed_attention",
       "router": "learned_moe",
       "full_context_decode_tested": true,
-      "full_context_attention_pcc": 0.9999969767568819,
+      "full_context_attention_pcc": 0.9998586402055696,
       "hca_cache_gather_chunk_rows": 1024,
       "gathered_rows": 8320
     },
@@ -57,7 +57,7 @@
       "attention": "compressed_sparse_attention",
       "router": "learned_moe",
       "full_context_decode_tested": true,
-      "full_context_attention_pcc": 0.9999963419159926
+      "full_context_attention_pcc": 0.9997580538285441
     }
   ],
   "prefill_reduction": {
@@ -67,44 +67,48 @@
     "advertised_logical_bf16_hidden_input_bytes": 34359738368,
     "usable_device_dram_bytes_with_trace_reservation": 33910295552,
     "advertised_input_exceeds_usable_dram_bytes": 449442816,
-    "note": "The advertised logical BF16 hidden-stream input alone exceeds usable DRAM before weights, full-context caches, output, or scratch buffers. TT TILE layout also pads the four-stream axis to 32 during the mHC path.",
+    "note": "The advertised logical BF16 hidden-stream input alone exceeds usable DRAM before weights, full-context caches, output, or scratch buffers. The fused decoder folds static mHC parameters and packs shared storage, but exact FP32 mHC reduction still reaches a hard single-device DRAM boundary.",
     "largest_success": {
-      "seq_len": 6592,
-      "artifact": "functional_decoder/artifacts/long_prefill_layer4_seq6592.json",
-      "warmed_seconds": 41.69461206399137
+      "seq_len": 6616,
+      "artifact": "fused_decoder/artifacts/final_capacity_probe_layer4_seq6616.json",
+      "warmed_seconds": 31.339207782992162
     },
     "first_adjacent_failure": {
-      "seq_len": 6593,
-      "artifact": "functional_decoder/artifacts/long_prefill_layer4_seq6593.json",
-      "failure": "second mHC reduction requested 3456630784 bytes; each DRAM bank required 432078848 bytes but the largest free block was 431741696 bytes"
+      "seq_len": 6617,
+      "artifact": "fused_decoder/artifacts/final_capacity_layer4_seq6617.json",
+      "failure": "exact mHC reduction requested 3469213696 bytes; each DRAM bank required 433651712 bytes but the largest contiguous free block was 424201600 bytes"
     }
   },
   "decode_full_context_evidence": [
-    "functional_decoder/artifacts/full_context_oracle_layer0.json",
-    "functional_decoder/artifacts/full_context_oracle_layer2.json",
-    "functional_decoder/artifacts/full_context_oracle_layer3.json",
-    "functional_decoder/artifacts/full_context_oracle_layer4.json"
+    "fused_decoder/artifacts/full_context_oracle_layer0.json",
+    "fused_decoder/artifacts/full_context_oracle_layer2.json",
+    "fused_decoder/artifacts/full_context_oracle_layer3.json",
+    "fused_decoder/artifacts/full_context_oracle_layer4.json"
   ],
   "long_context_correctness_evidence": {
     "seq_len": 6561,
     "nonzero_input": true,
     "reverse_page_tables": true,
-    "attention_pcc": 0.9999972230595134,
+    "attention_pcc": 0.9999409190566053,
     "physical_cache_samples_exact": true,
-    "artifact": "functional_decoder/artifacts/long_context_oracle_layer4_seq6561.json"
+    "artifact": "fused_decoder/artifacts/long_context_oracle_layer4_seq6561.json"
   },
   "non_aligned_coverage": {
     "small": [1, 5],
     "tile_page_boundary": [32, 33],
     "window_boundary": [128, 129],
     "long_non_divisible": 6561,
+    "largest_supported": 6616,
     "largest_supported_aligned": 6592,
     "exact_boundary_artifacts": [
-      "functional_decoder/artifacts/real_layer0_seq32.json",
-      "functional_decoder/artifacts/real_layer0_seq128.json"
+      "fused_decoder/artifacts/final_layer0_permuted_seq33.json",
+      "fused_decoder/artifacts/final_layer2_permuted_seq5.json",
+      "fused_decoder/artifacts/final_layer3_permuted_seq129.json",
+      "fused_decoder/artifacts/final_capacity_probe_layer4_seq6616.json",
+      "fused_decoder/artifacts/final_capacity_layer4_seq6617.json"
     ],
-    "permuted_advancing_artifact": "functional_decoder/artifacts/real_layer4_permuted_advancing_seq33.json"
+    "permuted_advancing_artifact": "fused_decoder/artifacts/final_layer4_permuted_advancing_seq33.json"
   },
   "profiled_layer_kinds": [0, 2, 3, 4],
-  "remaining_risk": "The functional implementation is correctness-first and serializes independent batch cache lanes. Prefill above 6592 requires a lower-memory mHC representation or additional devices and is outside this single-chip functional stage. The HCA full-bank path uses a verified 1024-row gather workaround for a Blackhole row-major multi-core page-table gather defect."
+  "remaining_risk": "Prefill above 6616 requires a lower-memory exact mHC representation or additional devices. The fused full-context cache path uses a row-LUT gather below TTNN's single-core L1 sizing limit and exact inline device page-table arithmetic above it; no host mapping fallback is used. Independent batch cache lanes remain serialized by the inherited public cache contract."
 }

@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "status": "rejected",
+  "candidate": "replace exact FP32 mul-plus-sum mHC stream collapse with batched matmul",
+  "candidate_source_artifact": "candidate_hc_collapse_matmul_layer0_seq33.json",
+  "cross_kind_gate": {
+    "layer": 2,
+    "attention": "compressed_sparse_attention",
+    "router": "hash_moe",
+    "seq_len": 5,
+    "minimum_pcc": 0.995,
+    "prefill_pcc": 0.9992624183210089,
+    "decode_pcc": 0.9887799552150305,
+    "decode_pcc_pass": false,
+    "decode_max_abs": 0.8125
+  },
+  "command": "TTNN_CONFIG_OVERRIDES='{\"throw_exception_on_fallback\":true}' PYTHONPATH=build_Release python_env/bin/python models/autoports/deepseek_ai_deepseek_v4_flash_0731/tests/run_fused_decoder_gate.py --checkpoint /home/ttuser/deepseekv4flash/model_assets/DeepSeek-V4-Flash-0731 --layer 2 --seq-len 5 --max-context 256 --permute-pages --prefill-warmup-replays 1 --decode-trace-replays 20",
+  "source_log": "/home/ttuser/deepseekv4flash/artifacts/session_logs/multigoal-decoder/02-02-fused-decoder.resume-1.jsonl",
+  "source_log_event_timestamp": "20260822T155103Z",
+  "resolution": "Restored ttnn.mul followed by exact FP32 ttnn.sum; the refreshed final_layer2_permuted_seq5.json passes decode PCC 0.9974659515893508."
+}

@@ -1,0 +1,62 @@
+{
+  "schema_version": 2,
+  "capture_date_utc": "2026-08-22",
+  "checkpoint": "/home/ttuser/deepseekv4flash/model_assets/DeepSeek-V4-Flash-0731",
+  "layer": 3,
+  "layer_kind": {"attention": "heavily_compressed_attention", "router": "learned_moe"},
+  "shape": {"batch": 1, "prefill_seq_len": 33, "decode_position": 33, "max_context": 256, "active_experts": 6},
+  "environment": {
+    "architecture": "blackhole",
+    "mesh": "1x1 submesh of local 2x2 p300c parent",
+    "mesh_graph_descriptor": "build_Release/libexec/tt-metalium/tt_metal/fabric/mesh_graph_descriptors/p150_x4_mesh_graph_descriptor.textproto",
+    "tt_metal_base_commit": "faed88c379101717ce16b9f0ca3acbcf1597b285",
+    "starting_repo_commit": "7f01175b8174604ab8905ea2bc93558a672a39dc",
+    "tt_perf_report_version": "1.2.8",
+    "aiclk_note": "all four local chips reported 800 MHz after the captures"
+  },
+  "capture": {
+    "exit_status": 0,
+    "command": "TT_MESH_GRAPH_DESC_PATH=build_Release/libexec/tt-metalium/tt_metal/fabric/mesh_graph_descriptors/p150_x4_mesh_graph_descriptor.textproto PYTHONPATH=build_Release python_env/bin/python -m tracy -r -p -v --check-exit-code --dump-device-data-mid-run --disable-device-data-push-to-tracy --op-support-count 4000 -o models/autoports/deepseek_ai_deepseek_v4_flash_0731/doc/fused_decoder/tracy/layer3 models/autoports/deepseek_ai_deepseek_v4_flash_0731/tests/run_fused_decoder_gate.py --checkpoint /home/ttuser/deepseekv4flash/model_assets/DeepSeek-V4-Flash-0731 --layer 3 --seq-len 33 --max-context 256 --prefill-warmup-replays 1 --decode-trace-replays 1 --skip-reference --flush-device-profiler --artifact-json models/autoports/deepseek_ai_deepseek_v4_flash_0731/doc/fused_decoder/tracy/layer3/runner_metrics.json",
+    "profiler_scope": "active 1x1 submesh",
+    "teardown": "trace release, parent quiesce, parent close",
+    "merged_ops_archive": "ops.csv.xz",
+    "compactness_note": "The merged CSV was compared byte-for-byte to the generated report before lossless xz compression; duplicate Tracy runtime copies were moved to recoverable trash."
+  },
+  "reports": {
+    "prefill_command": "python_env/bin/tt-perf-report ops.csv --start-signpost PERF_PREFILL --end-signpost PERF_PREFILL_END --active-experts 6 --no-host-ops --no-summary --no-color --csv prefill_perf_report.csv",
+    "decode_command": "python_env/bin/tt-perf-report ops.csv --start-signpost PERF_DECODE --end-signpost PERF_DECODE_END --active-experts 6 --no-host-ops --no-summary --no-color --csv decode_perf_report.csv",
+    "exit_status": 0,
+    "prefill_csv": "prefill_perf_report.csv",
+    "decode_csv": "decode_perf_report.csv"
+  },
+  "filtered_results": {
+    "time_unit": "microseconds",
+    "prefill": {"device_ops": 1225, "device_time_us": 53790.991, "op_to_op_gap_us": 3324.955},
+    "decode": {"device_ops": 531, "device_time_us": 6440.294, "op_to_op_gap_us": 503.393}
+  },
+  "layout_audit": {
+    "reshard_ops": 0,
+    "required_decode_interleaved_to_sharded_ops": 3,
+    "host_conversion_or_fallback_ops": 0,
+    "prefill_tilize_untilize_ops": 275,
+    "decode_tilize_untilize_ops": 24,
+    "conclusion": "Remaining layout kernels are emitted inside TTNN op contracts (principally sparse expert dispatch, embeddings/gathers, slices, and typecasts). The three decode interleaved-to-sharded conversions are the required L1 height-sharded input contract of paged_update_cache; the fused graph adds no host conversion, generic reshard, or avoidable layout round-trip."
+  },
+  "compute_policy_audit": {
+    "conclusion": "Measured policy is mixed: packed attention/Q and remaining dense projections without an explicit compute configuration use TTNN-default HiFi2 BF16 x BF16; explicitly configured fused mHC, attention, and MoE calls account for the HiFi4 families.",
+    "prefill": {
+      "hifi2_bf16_x_bf16_dense": {"ops": 4, "device_time_us": 974.702},
+      "hifi4_bf16_x_bf16_dense": {"ops": 37, "device_time_us": 783.460},
+      "hifi4_bf16_x_bfp8_dense": {"ops": 4, "device_time_us": 228.048},
+      "hifi4_bf16_x_bfp8_sparse": {"ops": 66, "device_time_us": 41587.110},
+      "hifi4_fp32_x_fp32_dense": {"ops": 4, "device_time_us": 457.154}
+    },
+    "decode": {
+      "hifi2_bf16_x_bf16_dense": {"ops": 4, "device_time_us": 898.868},
+      "hifi4_bf16_x_bf16_dense": {"ops": 3, "device_time_us": 14.884},
+      "hifi4_bf16_x_bfp8_dense": {"ops": 2, "device_time_us": 113.999},
+      "hifi4_bf16_x_bfp8_sparse": {"ops": 2, "device_time_us": 1260.375},
+      "hifi4_fp32_x_fp32_dense": {"ops": 3, "device_time_us": 315.611}
+    }
+  }
+}
