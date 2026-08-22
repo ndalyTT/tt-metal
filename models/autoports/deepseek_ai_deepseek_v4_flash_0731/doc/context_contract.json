@@ -1,0 +1,110 @@
+{
+  "schema_version": 2,
+  "model_id": "deepseek-ai/DeepSeek-V4-Flash-0731",
+  "stage": "functional-decoder",
+  "hf_advertised_context": 1048576,
+  "original_yarn_context": 65536,
+  "supported_context": {
+    "prefill": 6592,
+    "decode": 1048576
+  },
+  "largest_tested": {
+    "prefill": 6592,
+    "decode_current_position": 1048575,
+    "decode_cache_capacity": 1048576,
+    "batch": 32
+  },
+  "cache_contract": {
+    "page_size": 32,
+    "sliding_window": 128,
+    "logical_to_physical_page_tables": true,
+    "permuted_page_tables_tested": true,
+    "reverse_page_tables_tested": true,
+    "tensor_current_positions": true,
+    "decode_trace_replay": true,
+    "trace_inputs_advanced_between_replays": true,
+    "distinct_physical_cache_writes_verified": true,
+    "populated_full_context_cache_oracle": true,
+    "independent_torch_attention_oracle": true,
+    "cache_isolation_per_batch_lane": true
+  },
+  "layer_kinds": [
+    {
+      "representative_layer": 0,
+      "attention": "sliding_window",
+      "router": "hash_moe",
+      "full_context_decode_tested": true,
+      "full_context_attention_pcc": 0.9999982457206633
+    },
+    {
+      "representative_layer": 2,
+      "attention": "compressed_sparse_attention",
+      "router": "hash_moe",
+      "full_context_decode_tested": true,
+      "full_context_attention_pcc": 0.9999963809827799
+    },
+    {
+      "representative_layer": 3,
+      "attention": "heavily_compressed_attention",
+      "router": "learned_moe",
+      "full_context_decode_tested": true,
+      "full_context_attention_pcc": 0.9999969767568819,
+      "hca_cache_gather_chunk_rows": 1024,
+      "gathered_rows": 8320
+    },
+    {
+      "representative_layer": 4,
+      "attention": "compressed_sparse_attention",
+      "router": "learned_moe",
+      "full_context_decode_tested": true,
+      "full_context_attention_pcc": 0.9999963419159926
+    }
+  ],
+  "prefill_reduction": {
+    "required": true,
+    "reason": "hard single-device DRAM capacity",
+    "configured_trace_region_bytes": 268435456,
+    "advertised_logical_bf16_hidden_input_bytes": 34359738368,
+    "usable_device_dram_bytes_with_trace_reservation": 33910295552,
+    "advertised_input_exceeds_usable_dram_bytes": 449442816,
+    "note": "The advertised logical BF16 hidden-stream input alone exceeds usable DRAM before weights, full-context caches, output, or scratch buffers. TT TILE layout also pads the four-stream axis to 32 during the mHC path.",
+    "largest_success": {
+      "seq_len": 6592,
+      "artifact": "functional_decoder/artifacts/long_prefill_layer4_seq6592.json",
+      "warmed_seconds": 41.69461206399137
+    },
+    "first_adjacent_failure": {
+      "seq_len": 6593,
+      "artifact": "functional_decoder/artifacts/long_prefill_layer4_seq6593.json",
+      "failure": "second mHC reduction requested 3456630784 bytes; each DRAM bank required 432078848 bytes but the largest free block was 431741696 bytes"
+    }
+  },
+  "decode_full_context_evidence": [
+    "functional_decoder/artifacts/full_context_oracle_layer0.json",
+    "functional_decoder/artifacts/full_context_oracle_layer2.json",
+    "functional_decoder/artifacts/full_context_oracle_layer3.json",
+    "functional_decoder/artifacts/full_context_oracle_layer4.json"
+  ],
+  "long_context_correctness_evidence": {
+    "seq_len": 6561,
+    "nonzero_input": true,
+    "reverse_page_tables": true,
+    "attention_pcc": 0.9999972230595134,
+    "physical_cache_samples_exact": true,
+    "artifact": "functional_decoder/artifacts/long_context_oracle_layer4_seq6561.json"
+  },
+  "non_aligned_coverage": {
+    "small": [1, 5],
+    "tile_page_boundary": [32, 33],
+    "window_boundary": [128, 129],
+    "long_non_divisible": 6561,
+    "largest_supported_aligned": 6592,
+    "exact_boundary_artifacts": [
+      "functional_decoder/artifacts/real_layer0_seq32.json",
+      "functional_decoder/artifacts/real_layer0_seq128.json"
+    ],
+    "permuted_advancing_artifact": "functional_decoder/artifacts/real_layer4_permuted_advancing_seq33.json"
+  },
+  "profiled_layer_kinds": [0, 2, 3, 4],
+  "remaining_risk": "The functional implementation is correctness-first and serializes independent batch cache lanes. Prefill above 6592 requires a lower-memory mHC representation or additional devices and is outside this single-chip functional stage. The HCA full-bank path uses a verified 1024-row gather workaround for a Blackhole row-major multi-core page-table gather defect."
+}

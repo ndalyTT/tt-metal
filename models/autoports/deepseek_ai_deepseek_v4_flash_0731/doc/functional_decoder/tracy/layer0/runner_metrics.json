@@ -1,0 +1,90 @@
+{
+  "advancing_decode_steps": 0,
+  "batch_size": 1,
+  "build_seconds": 15.097038457053714,
+  "checkpoint": "/home/ttuser/deepseekv4flash/model_assets/DeepSeek-V4-Flash-0731",
+  "command": [
+    "/home/ttuser/deepseekv4flash/tt-metal/python_env/bin/python",
+    "models/autoports/deepseek_ai_deepseek_v4_flash_0731/tools/run_real_layer_gate.py",
+    "--checkpoint",
+    "/home/ttuser/deepseekv4flash/model_assets/DeepSeek-V4-Flash-0731",
+    "--layer",
+    "0",
+    "--seq-len",
+    "33",
+    "--max-context",
+    "256",
+    "--prefill-warmup-replays",
+    "1",
+    "--decode-trace-replays",
+    "1",
+    "--skip-reference",
+    "--flush-device-profiler",
+    "--artifact-json",
+    "models/autoports/deepseek_ai_deepseek_v4_flash_0731/doc/functional_decoder/tracy/layer0/runner_metrics.json"
+  ],
+  "decode_position": 33,
+  "decode_trace_capture_seconds": 0.6910994909703732,
+  "decode_trace_replays": 1,
+  "device_zero_input": false,
+  "dram_after_build": {
+    "allocated_bytes": 7104049664,
+    "free_bytes": 26691045888,
+    "largest_contiguous_free_bytes": 26657061888,
+    "num_banks": 8,
+    "total_bytes": 33795095552
+  },
+  "layer": 0,
+  "layer_kind": {
+    "attention": "sliding_window",
+    "router": "hash_moe"
+  },
+  "materialize_seconds": 20.286862023058347,
+  "max_context": 256,
+  "mesh_graph_descriptor": "build_Release/libexec/tt-metalium/tt_metal/fabric/mesh_graph_descriptors/p150_x4_mesh_graph_descriptor.textproto",
+  "minimum_pcc": 0.995,
+  "page_tables": {
+    "compressed": null,
+    "compressor_history": "identity (internal exact logical-row history)",
+    "indexer_history": "identity (internal exact logical-row history)",
+    "local": {
+      "algorithm": "identity",
+      "first_pages": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "last_pages": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "non_identity": false,
+      "page_count": 8,
+      "sha256": "1eacc8c10d0cdd8e4fef3d60fc25e5f32b3e29675e63ec3cbe4d9f244d1bfb40"
+    }
+  },
+  "prefill_warmup_replays": 1,
+  "schema_version": 1,
+  "seed": 29,
+  "seq_len": 33,
+  "status": "passed",
+  "timestamp_utc": "2026-08-22T03:09:52.722088+00:00",
+  "trace_region_size": 268435456,
+  "traced_decode_average_seconds": 0.0131334129255265,
+  "traced_decode_deterministic": true,
+  "traced_decode_total_seconds": 0.0131334129255265,
+  "traced_decode_validation_replays": 2,
+  "ttnn_config": "Config{cache_path=/home/ttuser/.cache/ttnn,model_cache_path=/home/ttuser/.cache/ttnn/models,tmp_dir=/tmp/ttnn,enable_model_cache=false,enable_fast_runtime_mode=true,validate_program_args=false,throw_exception_on_fallback=false,enable_logging=false,enable_graph_report=false,enable_graph_python_stack_traces=false,enable_detailed_buffer_report=false,enable_detailed_tensor_report=false,enable_comparison_mode=false,comparison_mode_should_raise_exception=false,comparison_mode_pcc=0.9999,root_report_path=generated/ttnn/reports,report_name=std::nullopt,std::nullopt}",
+  "warmed_prefill_seconds": 0.1414690400706604
+}

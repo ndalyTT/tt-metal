@@ -1,0 +1,48 @@
+{
+  "batch_size": 1,
+  "build_seconds": 18.245152191026136,
+  "checkpoint": "/home/ttuser/deepseekv4flash/model_assets/DeepSeek-V4-Flash-0731",
+  "command": [
+    "/home/ttuser/deepseekv4flash/tt-metal/python_env/bin/python",
+    "models/autoports/deepseek_ai_deepseek_v4_flash_0731/tools/run_real_layer_gate.py",
+    "--checkpoint",
+    "/home/ttuser/deepseekv4flash/model_assets/DeepSeek-V4-Flash-0731",
+    "--layer",
+    "4",
+    "--seq-len",
+    "6337",
+    "--max-context",
+    "1048576",
+    "--skip-reference",
+    "--device-zero-input",
+    "--artifact-json",
+    "models/autoports/deepseek_ai_deepseek_v4_flash_0731/doc/functional_decoder/artifacts/long_prefill_layer4_seq6337.json"
+  ],
+  "decode_position": 6337,
+  "decode_trace_replays": 0,
+  "device_zero_input": true,
+  "dram_after_build": {
+    "allocated_bytes": 14572192768,
+    "free_bytes": 19338102784,
+    "largest_contiguous_free_bytes": 19329809408,
+    "num_banks": 8,
+    "total_bytes": 33910295552
+  },
+  "layer": 4,
+  "layer_kind": {
+    "attention": "compressed_sparse_attention",
+    "router": "learned_moe"
+  },
+  "materialize_seconds": 19.086807003011927,
+  "max_context": 1048576,
+  "mesh_graph_descriptor": "build_Release/libexec/tt-metalium/tt_metal/fabric/mesh_graph_descriptors/p150_x4_mesh_graph_descriptor.textproto",
+  "minimum_pcc": 0.995,
+  "prefill_warmup_replays": 0,
+  "schema_version": 1,
+  "seed": 29,
+  "seq_len": 6337,
+  "status": "passed",
+  "timestamp_utc": "2026-08-22T00:47:09.896111+00:00",
+  "ttnn_config": "Config{cache_path=/home/ttuser/.cache/ttnn,model_cache_path=/home/ttuser/.cache/ttnn/models,tmp_dir=/tmp/ttnn,enable_model_cache=false,enable_fast_runtime_mode=true,validate_program_args=false,throw_exception_on_fallback=false,enable_logging=false,enable_graph_report=false,enable_graph_python_stack_traces=false,enable_detailed_buffer_report=false,enable_detailed_tensor_report=false,enable_comparison_mode=false,comparison_mode_should_raise_exception=false,comparison_mode_pcc=0.9999,root_report_path=generated/ttnn/reports,report_name=std::nullopt,std::nullopt}",
+  "warmed_prefill_seconds": 51.35750059096608
+}

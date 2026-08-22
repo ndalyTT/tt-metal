@@ -1,0 +1,54 @@
+{
+  "schema_version": 2,
+  "capture_date_utc": "2026-08-22",
+  "checkpoint": "/home/ttuser/deepseekv4flash/model_assets/DeepSeek-V4-Flash-0731",
+  "layer": 0,
+  "layer_kind": {
+    "attention": "sliding_window",
+    "router": "hash_moe"
+  },
+  "shape": {
+    "batch": 1,
+    "prefill_seq_len": 33,
+    "decode_position": 33,
+    "max_context": 256,
+    "active_experts": 6
+  },
+  "environment": {
+    "architecture": "blackhole",
+    "mesh": "1x1 submesh of local 2x2 p300c parent",
+    "mesh_graph_descriptor": "build_Release/libexec/tt-metalium/tt_metal/fabric/mesh_graph_descriptors/p150_x4_mesh_graph_descriptor.textproto",
+    "tt_metal_base_commit": "faed88c379101717ce16b9f0ca3acbcf1597b285",
+    "tt_perf_report_version": "1.2.8",
+    "aiclk_note": "two local chips were clamped to 800 MHz by max-arbiter index 5"
+  },
+  "capture": {
+    "exit_status": 0,
+    "command": "TT_MESH_GRAPH_DESC_PATH=build_Release/libexec/tt-metalium/tt_metal/fabric/mesh_graph_descriptors/p150_x4_mesh_graph_descriptor.textproto PYTHONPATH=build_Release python_env/bin/python -m tracy -r -p -v --check-exit-code --dump-device-data-mid-run --disable-device-data-push-to-tracy --op-support-count 4000 -o models/autoports/deepseek_ai_deepseek_v4_flash_0731/doc/functional_decoder/tracy/layer0 models/autoports/deepseek_ai_deepseek_v4_flash_0731/tools/run_real_layer_gate.py --checkpoint /home/ttuser/deepseekv4flash/model_assets/DeepSeek-V4-Flash-0731 --layer 0 --seq-len 33 --max-context 256 --prefill-warmup-replays 1 --decode-trace-replays 1 --skip-reference --flush-device-profiler --artifact-json models/autoports/deepseek_ai_deepseek_v4_flash_0731/doc/functional_decoder/tracy/layer0/runner_metrics.json",
+    "profiler_scope": "active 1x1 submesh",
+    "teardown": "trace release, parent quiesce, parent close",
+    "merged_ops_csv": "ops.csv",
+    "merged_ops_archive": "ops.csv.xz",
+    "compactness_note": "The merged per-op CSV is retained losslessly as an xz archive alongside filtered reports; duplicate multi-gigabyte Tracy runtime copies were removed after successful post-processing."
+  },
+  "reports": {
+    "prefill_command": "python_env/bin/tt-perf-report ops.csv --start-signpost PERF_PREFILL --end-signpost PERF_PREFILL_END --active-experts 6 --no-host-ops --no-summary --no-color --csv prefill_perf_report.csv",
+    "decode_command": "python_env/bin/tt-perf-report ops.csv --start-signpost PERF_DECODE --end-signpost PERF_DECODE_END --active-experts 6 --no-host-ops --no-summary --no-color --csv decode_perf_report.csv",
+    "exit_status": 0,
+    "prefill_csv": "prefill_perf_report.csv",
+    "decode_csv": "decode_perf_report.csv"
+  },
+  "filtered_results": {
+    "time_unit": "microseconds",
+    "prefill": {
+      "device_ops": 1446,
+      "device_time_us": 136931.157,
+      "op_to_op_gap_us": 4128.113
+    },
+    "decode": {
+      "device_ops": 573,
+      "device_time_us": 12125.745,
+      "op_to_op_gap_us": 935.066
+    }
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "command": [
+    "/home/ttuser/deepseekv4flash/tt-metal/python_env/bin/python",
+    "models/autoports/deepseek_ai_deepseek_v4_flash_0731/tools/run_hca_softmax_probe.py",
+    "--artifact-json",
+    "models/autoports/deepseek_ai_deepseek_v4_flash_0731/doc/functional_decoder/artifacts/hca_softmax_probe_width8321.json"
+  ],
+  "logical_shape": [
+    1,
+    1,
+    64,
+    8321
+  ],
+  "mesh_graph_descriptor": "build_Release/libexec/tt-metalium/tt_metal/fabric/mesh_graph_descriptors/p150_x4_mesh_graph_descriptor.textproto",
+  "physical_width": 8352,
+  "schema_version": 1,
+  "seed": 41,
+  "status": "passed",
+  "timestamp_utc": "2026-08-22T01:59:43.595758+00:00",
+  "variants": {
+    "decoder_config_explicit_padding": {
+      "finite": true,
+      "max_abs": 9.18353907763958e-06,
+      "pcc": 0.999997206393935,
+      "pcc_pass": true,
+      "probability_sum_max": 1.001082181930542,
+      "probability_sum_min": 0.9980783462524414
+    },
+    "decoder_config_stable": {
+      "finite": true,
+      "max_abs": 9.18353907763958e-06,
+      "pcc": 0.999997206393935,
+      "pcc_pass": true,
+      "probability_sum_max": 1.001082181930542,
+      "probability_sum_min": 0.9980783462524414
+    },
+    "default_stable": {
+      "finite": true,
+      "max_abs": 0.00023071514442563057,
+      "pcc": 0.9987269029714159,
+      "pcc_pass": true,
+      "probability_sum_max": 1.0904357433319092,
+      "probability_sum_min": 0.9200446605682373
+    },
+    "default_unstable_diagnostic": {
+      "finite": true,
+      "max_abs": 0.0001335951965302229,
+      "pcc": 0.9992744137402841,
+      "pcc_pass": true,
+      "probability_sum_max": 1.0404880046844482,
+      "probability_sum_min": 0.9338362812995911
+    }
+  }
+}
