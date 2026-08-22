@@ -1,0 +1,128 @@
+{
+  "checkpoint": "/home/ttuser/deepseekv4flash/model_assets/DeepSeek-V4-Flash-0731",
+  "command": [
+    "/home/ttuser/deepseekv4flash/tt-metal/python_env/bin/python",
+    "/home/ttuser/deepseekv4flash/tt-metal/models/autoports/deepseek_ai_deepseek_v4_flash_0731/tests/run_optimized_full_context_oracle.py",
+    "--checkpoint",
+    "/home/ttuser/deepseekv4flash/model_assets/DeepSeek-V4-Flash-0731",
+    "--layer",
+    "0",
+    "--max-context",
+    "1048576",
+    "--trace-replays",
+    "3",
+    "--artifact-json",
+    "models/autoports/deepseek_ai_deepseek_v4_flash_0731/doc/optimized_decoder/artifacts/full_context_oracle_layer0.json"
+  ],
+  "decode_output": {
+    "finite": true,
+    "mean": -0.005158341955393553,
+    "std": 0.8709259033203125
+  },
+  "decode_position": 1048575,
+  "dram_after_build": {
+    "allocated_bytes": 4627443712,
+    "free_bytes": 29282851840,
+    "total_bytes": 33910295552
+  },
+  "gathered_attention_oracle": {
+    "actual_finite": true,
+    "bank_finite": true,
+    "bank_nonfinite_first_rows": [],
+    "bank_nonfinite_last_rows": [],
+    "bank_nonfinite_row_count": 0,
+    "capture_phase": "first synchronized eager warmup inside gathered attention",
+    "compressed_bank_nonfinite_row_count": 0,
+    "expected_finite": true,
+    "gathered_bank_rows": 128,
+    "local_bank_nonfinite_row_count": 0,
+    "logits_finite": true,
+    "logits_max": 5.39705228805542,
+    "logits_min": -3.3808484077453613,
+    "max_abs": 0.024089455604553223,
+    "pcc": 0.999992667155519,
+    "pcc_pass": true,
+    "probabilities_finite": true,
+    "probability_sum_max": 0.9978146553039551,
+    "probability_sum_min": 0.9622516632080078,
+    "q_finite": true,
+    "selected_rows_per_query": 128
+  },
+  "gathered_softmax_variant": "current",
+  "layer": 0,
+  "layer_kind": {
+    "attention": "sliding_window",
+    "router": "hash_moe"
+  },
+  "max_context": 1048576,
+  "mesh_graph_descriptor": "build_Release/libexec/tt-metalium/tt_metal/fabric/mesh_graph_descriptors/p150_x4_mesh_graph_descriptor.textproto",
+  "minimum_pcc": 0.995,
+  "oracle": "independent Torch gathered-attention math plus exact physical cache samples",
+  "page_tables": {
+    "compressed": null,
+    "local": {
+      "algorithm": "reverse",
+      "first_pages": [
+        32767,
+        32766,
+        32765,
+        32764,
+        32763,
+        32762,
+        32761,
+        32760
+      ],
+      "last_pages": [
+        7,
+        6,
+        5,
+        4,
+        3,
+        2,
+        1,
+        0
+      ],
+      "non_identity": true,
+      "page_count": 32768,
+      "sha256": "be8ba1981640a827c3565f9731954d76227f85a745256ed38d872b11c6bc00bb"
+    }
+  },
+  "schema_version": 1,
+  "seeded_cache_ranges": {
+    "local": [
+      {
+        "cache_dtype": "DataType.BFLOAT8_B",
+        "logical_page_end": 32768,
+        "logical_page_start": 32764,
+        "physical_pages": [
+          3,
+          2,
+          1,
+          0
+        ],
+        "samples": [
+          {
+            "exact": true,
+            "logical_row": 1048448,
+            "physical_row": 96
+          },
+          {
+            "exact": true,
+            "logical_row": 1048512,
+            "physical_row": 32
+          },
+          {
+            "exact": true,
+            "logical_row": 1048575,
+            "physical_row": 31
+          }
+        ]
+      }
+    ]
+  },
+  "status": "passed",
+  "timestamp_utc": "2026-08-22T20:49:29.842326+00:00",
+  "trace_region_size": 268435456,
+  "trace_replays": 3,
+  "traced_decode_deterministic": true
+}

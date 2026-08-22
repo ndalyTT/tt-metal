@@ -1,0 +1,153 @@
+{
+  "cache_oracle": {
+    "compressed": [
+      {
+        "exact": true,
+        "logical_row": 0,
+        "physical_row": 2016
+      },
+      {
+        "exact": true,
+        "logical_row": 1020,
+        "physical_row": 1052
+      },
+      {
+        "exact": true,
+        "logical_row": 2039,
+        "physical_row": 23
+      }
+    ],
+    "indexer": [
+      {
+        "exact": true,
+        "logical_row": 0,
+        "physical_row": 0
+      },
+      {
+        "exact": true,
+        "logical_row": 1020,
+        "physical_row": 1020
+      },
+      {
+        "exact": true,
+        "logical_row": 2039,
+        "physical_row": 2039
+      }
+    ],
+    "local": [
+      {
+        "exact": true,
+        "logical_row": 8033,
+        "physical_row": 129
+      },
+      {
+        "exact": true,
+        "logical_row": 8129,
+        "physical_row": 33
+      },
+      {
+        "exact": true,
+        "logical_row": 8160,
+        "physical_row": 0
+      }
+    ]
+  },
+  "checkpoint": "/home/ttuser/deepseekv4flash/model_assets/DeepSeek-V4-Flash-0731",
+  "command": [
+    "/home/ttuser/deepseekv4flash/tt-metal/python_env/bin/python",
+    "/home/ttuser/deepseekv4flash/tt-metal/models/autoports/deepseek_ai_deepseek_v4_flash_0731/tests/run_optimized_long_context_oracle.py",
+    "--checkpoint",
+    "/home/ttuser/deepseekv4flash/model_assets/DeepSeek-V4-Flash-0731",
+    "--layer",
+    "4",
+    "--seq-len",
+    "8161",
+    "--max-context",
+    "8192",
+    "--artifact-json",
+    "models/autoports/deepseek_ai_deepseek_v4_flash_0731/doc/optimized_decoder/artifacts/long_context_oracle_layer4_seq8161.json"
+  ],
+  "input": "deterministic nonzero BF16 normal",
+  "last_chunk_attention_oracle": {
+    "max_abs": 0.0033142119646072388,
+    "padded_selected_rows": 640,
+    "pcc": 0.999930083432462,
+    "pcc_pass": true
+  },
+  "last_output": {
+    "finite": true,
+    "max": 3.203125,
+    "mean": 0.0002440373064018786,
+    "min": -3.078125,
+    "std": 0.9100046753883362
+  },
+  "layer": 4,
+  "layer_kind": {
+    "attention": "compressed_sparse_attention",
+    "router": "learned_moe"
+  },
+  "max_context": 8192,
+  "mesh_graph_descriptor": "build_Release/libexec/tt-metalium/tt_metal/fabric/mesh_graph_descriptors/p150_x4_mesh_graph_descriptor.textproto",
+  "minimum_pcc": 0.995,
+  "oracle": "last logical attention chunk in independent Torch plus exact physical cache samples",
+  "page_tables": {
+    "compressed": {
+      "algorithm": "reverse",
+      "first_pages": [
+        63,
+        62,
+        61,
+        60,
+        59,
+        58,
+        57,
+        56
+      ],
+      "last_pages": [
+        7,
+        6,
+        5,
+        4,
+        3,
+        2,
+        1,
+        0
+      ],
+      "non_identity": true,
+      "page_count": 64,
+      "sha256": "1bd779b98c08d9c040556cc632e71c30977687c78dcdca516a21340073cdf4d7"
+    },
+    "local": {
+      "algorithm": "reverse",
+      "first_pages": [
+        255,
+        254,
+        253,
+        252,
+        251,
+        250,
+        249,
+        248
+      ],
+      "last_pages": [
+        7,
+        6,
+        5,
+        4,
+        3,
+        2,
+        1,
+        0
+      ],
+      "non_identity": true,
+      "page_count": 256,
+      "sha256": "5f5e4d1d4656f3fc33f789fb891964ea4918598f7179f3228e1839db47dae0f3"
+    }
+  },
+  "prefill_seconds": 19.793658984010108,
+  "schema_version": 1,
+  "seq_len": 8161,
+  "status": "passed",
+  "timestamp_utc": "2026-08-22T20:55:14.773404+00:00",
+  "trace_region_size": 268435456
+}

@@ -1,0 +1,35 @@
+{
+  "checkout_base_commit": "9817c76d18633d402f72f580eddee481c40daf08",
+  "fused_decoder_commit": "c2a825d4e3",
+  "capture_timestamp_utc": "2026-08-22T22:46:11.982183+00:00",
+  "optimized_decoder_sha256": "ed9583f6ebaaa72cc19e9c00820014f6a09cbef75f4fd3d1364241b4738c171c",
+  "runner_sha256": "f50f4c1e0c2515ae27c29cd9e4d5ac9c819ddfa0c8386337e883a47ef5f02091",
+  "policy": "optimized",
+  "layer": 2,
+  "seq_len": 33,
+  "command": "TTNN_CONFIG_OVERRIDES='{\"throw_exception_on_fallback\":true}' TT_MESH_GRAPH_DESC_PATH=build_Release/libexec/tt-metalium/tt_metal/fabric/mesh_graph_descriptors/p150_x4_mesh_graph_descriptor.textproto PYTHONPATH=build_Release python_env/bin/python -m tracy -r -p --check-exit-code --dump-device-data-mid-run --disable-device-data-push-to-tracy --op-support-count 5000 -o models/autoports/deepseek_ai_deepseek_v4_flash_0731/doc/optimized_decoder/tracy/final_capture_layer2_raw models/autoports/deepseek_ai_deepseek_v4_flash_0731/tests/run_optimized_decoder_gate.py --checkpoint /home/ttuser/deepseekv4flash/model_assets/DeepSeek-V4-Flash-0731 --layer 2 --seq-len 33 --max-context 256 --prefill-warmup-replays 1 --decode-trace-replays 1 --skip-reference --flush-device-profiler --artifact-json models/autoports/deepseek_ai_deepseek_v4_flash_0731/doc/optimized_decoder/tracy/final_capture_layer2_raw/runner_metrics.json",
+  "tt_perf_report_version": "1.2.8",
+  "dense_weight_dtype": "bfp4",
+  "prefill": {
+    "ops": 1278,
+    "device_us": 21688.244,
+    "op_gap_us": 6056.493,
+    "csv_sha256": "d1b41bbdf78062e40b97d536e89c79f5964c9a0c2e5edfc65136db55d7913b1e",
+    "text_sha256": "e3d3642e49c85faf0c0ea73ffe8da40a91b5c6e3f094c33ebc320241266bb29b"
+  },
+  "decode": {
+    "ops": 492,
+    "device_us": 3670.695,
+    "op_gap_us": 461.706,
+    "profiler_e2e_us": 4180.537,
+    "profiler_e2e_minus_device_us": 509.842,
+    "csv_sha256": "435ba33c8eebf40ecd5998ef6320e0dd767c65b34908e015399c4c229722f9ee",
+    "text_sha256": "deb9ad1aa7397ac59e0b64a95963c1b8adccc368ccd388faeaf4316e7c3dd007"
+  },
+  "runner_metrics_sha256": "96843016c639a7f71c1fe4f888c80a81cbb55e3aa744178aa2b8b18c42aee8f3",
+  "ops_csv_xz_sha256": "4a20b27060939e1c9bbb9c71ddfe2f63a4b14eeda598394f72c1a8dbaae8b3fb",
+  "report_commands": {
+    "text": "python_env/bin/tt-perf-report <(xzcat ops.csv.xz) --start-signpost PERF_PHASE --end-signpost PERF_PHASE_END --active-experts 6 --no-host-ops --no-summary --no-color > PHASE_perf_report.txt",
+    "csv": "python_env/bin/tt-perf-report <(xzcat ops.csv.xz) --start-signpost PERF_PHASE --end-signpost PERF_PHASE_END --active-experts 6 --no-host-ops --no-summary --no-color --csv PHASE_perf_report.csv > PHASE_perf_report.console.log"
+  }
+}

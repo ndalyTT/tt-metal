@@ -1,0 +1,15 @@
+{
+  "timestamp_utc": "2026-08-22T22:54:29.748740+00:00",
+  "checkout_base_commit": "9817c76d18633d402f72f580eddee481c40daf08",
+  "fused_decoder_commit": "c2a825d4e3",
+  "optimized_decoder_sha256": "ed9583f6ebaaa72cc19e9c00820014f6a09cbef75f4fd3d1364241b4738c171c",
+  "runner_sha256": "f50f4c1e0c2515ae27c29cd9e4d5ac9c819ddfa0c8386337e883a47ef5f02091",
+  "artifact_sha256": "64ff745db93d4a5929fdd85d924800cba2d37987479e7b31e04b3f5d82859c71",
+  "watcher_log_xz_sha256": "2fa068514817bdcb12ac6c4ec06d33a612ea806e2120ec00227196a23f75804f",
+  "console_log_sha256": "5b2722633e8a17c162cfdd3ad9a1886d03ca52303cc22cdf6e8f409857e451b3",
+  "watcher_log_lines": 6592,
+  "console_log_lines": 75,
+  "suspicious_signature_count": 0,
+  "status": "passed",
+  "command": "timeout --signal=TERM --kill-after=30s 900s env PYTHONPATH=build_Release TT_MESH_GRAPH_DESC_PATH=build_Release/libexec/tt-metalium/tt_metal/fabric/mesh_graph_descriptors/p150_x4_mesh_graph_descriptor.textproto TTNN_CONFIG_OVERRIDES='{\"throw_exception_on_fallback\":true}' TT_METAL_WATCHER=10 TT_METAL_WATCHER_APPEND=0 python_env/bin/python -u models/autoports/deepseek_ai_deepseek_v4_flash_0731/tests/run_optimized_decoder_gate.py --checkpoint /home/ttuser/deepseekv4flash/model_assets/DeepSeek-V4-Flash-0731 --layer 4 --seq-len 33 --max-context 256 --permute-pages --prefill-warmup-replays 1 --decode-trace-replays 2 --skip-reference --artifact-json models/autoports/deepseek_ai_deepseek_v4_flash_0731/doc/optimized_decoder/artifacts/final_remediated_watcher_layer4.json"
+}

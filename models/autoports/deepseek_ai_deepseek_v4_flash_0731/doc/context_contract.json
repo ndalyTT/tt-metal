@@ -1,15 +1,15 @@
 {
   "schema_version": 2,
   "model_id": "deepseek-ai/DeepSeek-V4-Flash-0731",
-  "stage": "fused-decoder",
+  "stage": "optimized-decoder",
   "hf_advertised_context": 1048576,
   "original_yarn_context": 65536,
   "supported_context": {
-    "prefill": 6616,
+    "prefill": 8192,
     "decode": 1048576
   },
   "largest_tested": {
-    "prefill": 6616,
+    "prefill": 8192,
     "decode_current_position": 1048575,
     "decode_cache_capacity": 1048576,
     "batch": 32
@@ -26,7 +26,8 @@
     "distinct_physical_cache_writes_verified": true,
     "populated_full_context_cache_oracle": true,
     "independent_torch_attention_oracle": true,
-    "cache_isolation_per_batch_lane": true
+    "cache_isolation_per_batch_lane": true,
+    "dtype": "TT BFP8_B"
   },
   "layer_kinds": [
     {
@@ -34,21 +35,21 @@
       "attention": "sliding_window",
       "router": "hash_moe",
       "full_context_decode_tested": true,
-      "full_context_attention_pcc": 0.999992426659015
+      "full_context_attention_pcc": 0.9999924143216572
     },
     {
       "representative_layer": 2,
       "attention": "compressed_sparse_attention",
       "router": "hash_moe",
       "full_context_decode_tested": true,
-      "full_context_attention_pcc": 0.9999627851341265
+      "full_context_attention_pcc": 0.9999934807430324
     },
     {
       "representative_layer": 3,
       "attention": "heavily_compressed_attention",
       "router": "learned_moe",
       "full_context_decode_tested": true,
-      "full_context_attention_pcc": 0.9998586402055696,
+      "full_context_attention_pcc": 0.9998789528215033,
       "hca_cache_gather_chunk_rows": 1024,
       "gathered_rows": 8320
     },
@@ -57,58 +58,59 @@
       "attention": "compressed_sparse_attention",
       "router": "learned_moe",
       "full_context_decode_tested": true,
-      "full_context_attention_pcc": 0.9997580538285441
+      "full_context_attention_pcc": 0.9997771101713853
     }
   ],
   "prefill_reduction": {
     "required": true,
-    "reason": "hard single-device DRAM capacity",
+    "reason": "single-device measured capability below the advertised million-token logical input",
     "configured_trace_region_bytes": 268435456,
     "advertised_logical_bf16_hidden_input_bytes": 34359738368,
     "usable_device_dram_bytes_with_trace_reservation": 33910295552,
     "advertised_input_exceeds_usable_dram_bytes": 449442816,
-    "note": "The advertised logical BF16 hidden-stream input alone exceeds usable DRAM before weights, full-context caches, output, or scratch buffers. The fused decoder folds static mHC parameters and packs shared storage, but exact FP32 mHC reduction still reaches a hard single-device DRAM boundary.",
+    "note": "The advertised logical BF16 hidden-stream input alone exceeds usable DRAM before weights, full-context caches, output, or scratch buffers. BFP4 experts and BFP8 caches raise the fully executed single-device prefill boundary from 6616 to the measured 8192-token target without changing public alignment semantics.",
     "largest_success": {
-      "seq_len": 6616,
-      "artifact": "fused_decoder/artifacts/final_capacity_probe_layer4_seq6616.json",
-      "warmed_seconds": 31.339207782992162
+      "seq_len": 8192,
+      "artifact": "optimized_decoder/artifacts/final_remediated_capacity_layer4_seq8192.json",
+      "warmed_seconds": 17.108998897019774
     },
-    "first_adjacent_failure": {
-      "seq_len": 6617,
-      "artifact": "fused_decoder/artifacts/final_capacity_layer4_seq6617.json",
-      "failure": "exact mHC reduction requested 3469213696 bytes; each DRAM bank required 433651712 bytes but the largest contiguous free block was 424201600 bytes"
+    "upper_probe": {
+      "seq_len": 16384,
+      "artifact": "optimized_decoder/triage/capacity_seq16384_live.txt",
+      "result": "not a capacity failure: bounded 900-second host graph-preparation timeout; live tt-triage found no running/stalled device operation and healthy ~10 Hz ARC heartbeats"
     }
   },
   "decode_full_context_evidence": [
-    "fused_decoder/artifacts/full_context_oracle_layer0.json",
-    "fused_decoder/artifacts/full_context_oracle_layer2.json",
-    "fused_decoder/artifacts/full_context_oracle_layer3.json",
-    "fused_decoder/artifacts/full_context_oracle_layer4.json"
+    "optimized_decoder/artifacts/final_remediated_full_context_layer0.json",
+    "optimized_decoder/artifacts/final_remediated_full_context_layer2.json",
+    "optimized_decoder/artifacts/final_remediated_full_context_layer3.json",
+    "optimized_decoder/artifacts/final_remediated_full_context_layer4.json"
   ],
   "long_context_correctness_evidence": {
-    "seq_len": 6561,
+    "seq_len": 8161,
     "nonzero_input": true,
     "reverse_page_tables": true,
-    "attention_pcc": 0.9999409190566053,
+    "attention_pcc": 0.999930083432462,
+    "prefill_seconds": 17.378275868017226,
     "physical_cache_samples_exact": true,
-    "artifact": "fused_decoder/artifacts/long_context_oracle_layer4_seq6561.json"
+    "artifact": "optimized_decoder/artifacts/final_remediated_long_context_layer4_seq8161.json"
   },
   "non_aligned_coverage": {
     "small": [1, 5],
     "tile_page_boundary": [32, 33],
     "window_boundary": [128, 129],
-    "long_non_divisible": 6561,
-    "largest_supported": 6616,
-    "largest_supported_aligned": 6592,
+    "long_non_divisible": 8161,
+    "largest_supported": 8192,
+    "largest_supported_aligned": 8192,
     "exact_boundary_artifacts": [
-      "fused_decoder/artifacts/final_layer0_permuted_seq33.json",
-      "fused_decoder/artifacts/final_layer2_permuted_seq5.json",
-      "fused_decoder/artifacts/final_layer3_permuted_seq129.json",
-      "fused_decoder/artifacts/final_capacity_probe_layer4_seq6616.json",
-      "fused_decoder/artifacts/final_capacity_layer4_seq6617.json"
+      "optimized_decoder/artifacts/final_remediated_layer0_seq33.json",
+      "optimized_decoder/artifacts/final_remediated_layer2_seq5.json",
+      "optimized_decoder/artifacts/final_remediated_layer3_seq129.json",
+      "optimized_decoder/artifacts/final_remediated_capacity_layer4_seq8192.json",
+      "optimized_decoder/artifacts/final_remediated_long_context_layer4_seq8161.json"
     ],
-    "permuted_advancing_artifact": "fused_decoder/artifacts/final_layer4_permuted_advancing_seq33.json"
+    "permuted_advancing_artifact": "optimized_decoder/artifacts/final_remediated_layer4_seq33.json"
   },
   "profiled_layer_kinds": [0, 2, 3, 4],
-  "remaining_risk": "Prefill above 6616 requires a lower-memory exact mHC representation or additional devices. The fused full-context cache path uses a row-LUT gather below TTNN's single-core L1 sizing limit and exact inline device page-table arithmetic above it; no host mapping fallback is used. Independent batch cache lanes remain serialized by the inherited public cache contract."
+  "remaining_risk": "Prefill above the measured 8192-token target is not advertised: a 16384-token probe spent the 900-second bound in host graph preparation with healthy idle devices, so it was neither accepted nor mislabeled as a physical-capacity failure. The optimized full-context cache path uses a row-LUT gather below TTNN's single-core L1 sizing limit and exact inline device page-table arithmetic above it; no host mapping fallback is used. Independent batch cache lanes remain serialized by the inherited public cache contract."
 }

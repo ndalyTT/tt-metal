@@ -1,0 +1,473 @@
+
+dump_configuration.py:
+Scope,Name,Value
+environment,TTNN_CONFIG_OVERRIDES,"{""throw_exception_on_fallback"":true}"
+environment,TT_MESH_GRAPH_DESC_PATH,build_Release/libexec/tt-metalium/tt_metal/fabric/mesh_graph_descriptors/p150_x4_mesh_graph_descriptor.textproto
+rtOptions,arc_debug_buffer_size,0
+rtOptions,arch_name,
+rtOptions,build_map_enabled,false
+rtOptions,cache_dir,(unset)
+rtOptions,clear_dram,false
+rtOptions,clear_l1,false
+rtOptions,compile_hash_string,0000000000000_0nulloptnulloptnulloptnulloptnulloptnullopt_false_false_true_true_false_0_false_false_false_0
+rtOptions,core_grid_override_todeprecate,(unset)
+rtOptions,custom_fabric_mesh_graph_desc_path,build_Release/libexec/tt-metalium/tt_metal/fabric/mesh_graph_descriptors/p150_x4_mesh_graph_descriptor.textproto
+rtOptions,disable_dma_ops,false
+rtOptions,disable_fabric_2_erisc_mode,false
+rtOptions,disable_precompiled_fw,false
+rtOptions,disable_sfploadmacro,false
+rtOptions,disable_xip_dump,false
+rtOptions,dispatch_core_config_axis,COL
+rtOptions,dispatch_core_config_type,WORKER
+rtOptions,dispatch_data_collection_enabled,false
+rtOptions,dispatch_progress_update_ms,100
+rtOptions,dispatch_timeout_command_to_execute,
+rtOptions,dram_backed_cq,false
+rtOptions,dump_build_commands,false
+rtOptions,enable_2_erisc_mode,true
+rtOptions,enable_channel_trimming_capture,false
+rtOptions,enable_fabric_bw_telemetry,false
+rtOptions,enable_fabric_code_profiling_rx_ch_fwd,false
+rtOptions,enable_fabric_mesh_pass_through,false
+rtOptions,enable_fabric_telemetry,false
+rtOptions,enable_fabric_vc2,false
+rtOptions,erisc_iram_enabled,true
+rtOptions,experimental_noc_debug_dump_enabled,false
+rtOptions,fabric_kernel_opt_level,(unset)
+rtOptions,fabric_router_sync_timeout_ms,(unset)
+rtOptions,fabric_telemetry_channels_monitor_all,true
+rtOptions,fabric_telemetry_chips_monitor_all,true
+rtOptions,fabric_telemetry_enabled,false
+rtOptions,fabric_telemetry_eriscs_monitor_all,true
+rtOptions,fabric_telemetry_stats_mask,15
+rtOptions,fabric_trimming_override_path,
+rtOptions,fabric_trimming_profile_path,
+rtOptions,fast_dispatch,true
+rtOptions,feature_ATOMIC_DEBUG_DELAY_all_chips,true
+rtOptions,feature_ATOMIC_DEBUG_DELAY_enabled,false
+rtOptions,feature_ATOMIC_DEBUG_DELAY_file_name,
+rtOptions,feature_ATOMIC_DEBUG_DELAY_one_file_per_risc,false
+rtOptions,feature_ATOMIC_DEBUG_DELAY_prepend_device_core_risc,true
+rtOptions,feature_DPRINT_all_chips,true
+rtOptions,feature_DPRINT_enabled,false
+rtOptions,feature_DPRINT_file_name,
+rtOptions,feature_DPRINT_one_file_per_risc,false
+rtOptions,feature_DPRINT_prepend_device_core_risc,true
+rtOptions,feature_ENABLE_L1_DATA_CACHE_all_chips,true
+rtOptions,feature_ENABLE_L1_DATA_CACHE_enabled,false
+rtOptions,feature_ENABLE_L1_DATA_CACHE_file_name,
+rtOptions,feature_ENABLE_L1_DATA_CACHE_one_file_per_risc,false
+rtOptions,feature_ENABLE_L1_DATA_CACHE_prepend_device_core_risc,true
+rtOptions,feature_READ_DEBUG_DELAY_all_chips,true
+rtOptions,feature_READ_DEBUG_DELAY_enabled,false
+rtOptions,feature_READ_DEBUG_DELAY_file_name,
+rtOptions,feature_READ_DEBUG_DELAY_one_file_per_risc,false
+rtOptions,feature_READ_DEBUG_DELAY_prepend_device_core_risc,true
+rtOptions,feature_WRITE_DEBUG_DELAY_all_chips,true
+rtOptions,feature_WRITE_DEBUG_DELAY_enabled,false
+rtOptions,feature_WRITE_DEBUG_DELAY_file_name,
+rtOptions,feature_WRITE_DEBUG_DELAY_one_file_per_risc,false
+rtOptions,feature_WRITE_DEBUG_DELAY_prepend_device_core_risc,true
+rtOptions,force_context_reinit,false
+rtOptions,force_jit_compile,false
+rtOptions,gathering_enabled,false
+rtOptions,hw_cache_invalidation_enabled,false
+rtOptions,inspector_capture_tensor_specs,true
+rtOptions,inspector_enabled,true
+rtOptions,inspector_initialization_is_important,false
+rtOptions,inspector_log_mesh_buffers,false
+rtOptions,inspector_log_path,/home/ttuser/deepseekv4flash/tt-metal/generated/inspector
+rtOptions,inspector_log_runtime_entries,false
+rtOptions,inspector_rpc_server_enabled,true
+rtOptions,inspector_rpc_server_host,localhost
+rtOptions,inspector_rpc_server_port,50051
+rtOptions,inspector_warn_on_write_exceptions,true
+rtOptions,jit_analytics_enabled,false
+rtOptions,kernel_dir,(unset)
+rtOptions,kernels_early_return,false
+rtOptions,kernels_nullified,false
+rtOptions,lightweight_kernel_asserts,false
+rtOptions,llk_asserts,false
+rtOptions,log_kernels_compilation_commands,false
+rtOptions,logs_dir,/home/ttuser/deepseekv4flash/tt-metal/
+rtOptions,mock_cluster_desc_path,
+rtOptions,mock_enabled,false
+rtOptions,num_hw_cqs,1
+rtOptions,numa_based_affinity,false
+rtOptions,profiler_buffer_usage_enabled,false
+rtOptions,profiler_cpp_post_process,false
+rtOptions,profiler_disable_dump_to_files,false
+rtOptions,profiler_disable_push_to_tracy,false
+rtOptions,profiler_do_dispatch_cores,false
+rtOptions,profiler_enabled,false
+rtOptions,profiler_mid_run_dump,false
+rtOptions,profiler_noc_events_enabled,false
+rtOptions,profiler_noc_events_report_path,
+rtOptions,profiler_perf_counter_mode,0
+rtOptions,profiler_program_support_count,1000
+rtOptions,profiler_sum,false
+rtOptions,profiler_sync_enabled,false
+rtOptions,profiler_trace_only,false
+rtOptions,profiler_trace_tracking,false
+rtOptions,record_noc_transfers,false
+rtOptions,relaxed_memory_ordering_disabled,false
+rtOptions,reliability_mode,(unset)
+rtOptions,riscv_debug_info_enabled,true
+rtOptions,root_dir,/home/ttuser/deepseekv4flash/tt-metal/
+rtOptions,serialize_inspector_on_dispatch_timeout,true
+rtOptions,simulator_enabled,false
+rtOptions,simulator_path,
+rtOptions,skip_eth_cores_with_retrain,false
+rtOptions,skip_loading_fw,false
+rtOptions,system_kernel_dir,/usr/share/tenstorrent/kernels/
+rtOptions,target_device,0
+rtOptions,test_mode_enabled,false
+rtOptions,timeout_duration_for_operations,0s
+rtOptions,tracy_mid_run_push,false
+rtOptions,use_mesh_graph_descriptor_2_0,false
+rtOptions,validate_kernel_binaries,false
+rtOptions,visible_devices,
+rtOptions,watcher_append,false
+rtOptions,watcher_auto_unpause,false
+rtOptions,watcher_debug_delay,0
+rtOptions,watcher_disabled_features,(empty)
+rtOptions,watcher_dump_all,false
+rtOptions,watcher_enabled,false
+rtOptions,watcher_hash,0000000000000
+rtOptions,watcher_interval,0
+rtOptions,watcher_noc_sanitize_linked_transaction,false
+rtOptions,watcher_noinline,false
+rtOptions,watcher_phys_coords,false
+rtOptions,watcher_skip_logging,false
+rtOptions,watcher_text_start,false
+ttnnConfig,cache_path,/home/ttuser/.cache/ttnn
+ttnnConfig,comparison_mode_pcc,0.9999
+ttnnConfig,comparison_mode_should_raise_exception,false
+ttnnConfig,enable_comparison_mode,false
+ttnnConfig,enable_detailed_buffer_report,false
+ttnnConfig,enable_detailed_tensor_report,false
+ttnnConfig,enable_fast_runtime_mode,true
+ttnnConfig,enable_graph_python_stack_traces,false
+ttnnConfig,enable_graph_report,false
+ttnnConfig,enable_logging,false
+ttnnConfig,enable_model_cache,false
+ttnnConfig,model_cache_path,/home/ttuser/.cache/ttnn/models
+ttnnConfig,report_name,std::nullopt
+ttnnConfig,root_report_path,generated/ttnn/reports
+ttnnConfig,throw_exception_on_fallback,true
+ttnnConfig,tmp_dir,/tmp/ttnn
+ttnnConfig,validate_program_args,false
+
+check_cb_inactive.py:
+  pass
+
+check_eth_status.py:
+  pass
+
+check_l1_status.py:
+  pass
+
+check_noc_locations.py:
+  pass
+
+device_info.py:
+Dev,Tray/Board,Chip,ASIC,Arch,Board,Bus ID,PCI BDF,Unique ID,ARC FW,Postcode
+0,Board 0x4613193402c,0,1,blackhole,p300,0x01,0000:01:00.0,0x8c2632680581,19.11.0,N/A
+1,Board 0x4613193402c,1,0,blackhole,p300,0x02,0000:02:00.0,0x8c2632680580,19.11.0,N/A
+2,Board 0x46131935060,2,1,blackhole,p300,0x03,0000:03:00.0,0x8c26326a0c01,19.11.0,N/A
+3,Board 0x46131935060,3,0,blackhole,p300,0x04,0000:04:00.0,0x8c26326a0c00,19.11.0,N/A
+
+device_telemetry.py:
+Dev,AI Clk,ARC Clk,ASIC Temp,Board Temp,ETH Live,DDR Status,DDR Speed,ARC Uptime
+0,1350 MHz,800 MHz,49.6 C,0.0 C,0xC140000 (4 live),0x55555555,16000 MT/s,0:03:06
+1,1350 MHz,800 MHz,52.6 C,0.0 C,0x5C0000 (4 live),0x55555555,16000 MT/s,0:03:06
+2,1350 MHz,800 MHz,49.9 C,0.0 C,0xC140000 (4 live),0x55555555,16000 MT/s,0:03:06
+3,1350 MHz,800 MHz,53.0 C,0.0 C,0x5C0000 (4 live),0x55555555,16000 MT/s,0:03:06
+
+dump_op_mesh.py:
+R\C,C0,C1
+0,"(Device 1)\n2180: ReshapeViewDeviceOperation","(Device 0)\n(idle)"
+1,"(Device 2)\n(idle)","(Device 3)\n(idle)"
+
+dump_op_window.py:
+Op Id,Status,Op Name,Devices
+2170,,UntilizeWithUnpaddingDeviceOperation,
+2171,,UnaryDeviceOperation,
+2172,,SparseMatmulDeviceOperation,
+2173,,SliceDeviceOperation,
+2174,,SliceDeviceOperation,
+2175,,UnaryDeviceOperation,
+2176,,UnaryDeviceOperation,
+2177,,BinaryNgDeviceOperation,
+2178,,UnaryDeviceOperation,
+2179,,SparseMatmulDeviceOperation,
+2180,RUNNING,ReshapeViewDeviceOperation,1
+2181,,MatmulDeviceOperation,
+2182,,MatmulDeviceOperation,
+2183,,SliceDeviceOperation,
+2184,,SliceDeviceOperation,
+2185,,UnaryDeviceOperation,
+2186,,UnaryDeviceOperation,
+2187,,BinaryNgDeviceOperation,
+2188,,MatmulDeviceOperation,
+2189,,BinaryNgDeviceOperation,
+2190,,UntilizeWithUnpaddingDeviceOperation,
+
+dump_running_operations.py:
+Op Id,Op Name,Op Params,Prev Op Id,Prev Op Name,Prev Op Params,Device Cnt,Core Cnt,Devices,Cores
+2180,ReshapeViewDeviceOperation,"Tensor[0]\n  logical_shape: [6, 1, 4096]\n  dtype: BFLOAT16\n  tile_shape: {32, 32}\n  face_shape: {16, 16}\n  num_faces: 4\n  memory_layout: INTERLEAVED\n  buffer_type: L1\n  shard_spec: none\n  nd_shard_spec: none\n  created_with_nd_shard_spec: 0\n  per_core_allocation: 0\n  alignment: [32, 32]",2179,SparseMatmulDeviceOperation,"Tensor[0]\n  logical_shape: [1, 6, 1, 2048]\n  dtype: BFLOAT16\n  tile_shape: {32, 32}\n  face_shape: {16, 16}\n  num_faces: 4\n  memory_layout: INTERLEAVED\n  buffer_type: L1\n  shard_spec: none\n  nd_shard_spec: none\n  created_with_nd_shard_spec: 0\n  per_core_allocation: 0\n  alignment: [32, 32]\n\nTensor[1]\n  logical_shape: [1, 256, 2048, 4096]\n  dtype: BFLOAT4_B\n  tile_shape: {32, 32}\n  face_shape: {16, 16}\n  num_faces: 4\n  memory_layout: INTERLEAVED\n  buffer_type: DRAM\n  shard_spec: none\n  nd_shard_spec: none\n  created_with_nd_shard_spec: 0\n  per_core_allocation: 0\n  alignment: [32, 32]\n\nTensor[2]\n  logical_shape: [1, 1, 1, 256]\n  dtype: BFLOAT16\n  config: RowMajorPageConfig()\n  memory_layout: INTERLEAVED\n  buffer_type: DRAM\n  shard_spec: none\n  nd_shard_spec: none\n  created_with_nd_shard_spec: 0\n  per_core_allocation: 0\n  alignment: [1]\n\nTensor[3]\n  logical_shape: [1, 1, 1, 6]\n  dtype: UINT16\n  config: RowMajorPageConfig()\n  memory_layout: INTERLEAVED\n  buffer_type: DRAM\n  shard_spec: none\n  nd_shard_spec: none\n  created_with_nd_shard_spec: 0\n  per_core_allocation: 0\n  alignment: [1]",1,12,1,"1:1-10 (0,8)\n1:1-11 (0,9)\n1:1-2 (0,0)\n1:1-3 (0,1)\n1:1-4 (0,2)\n..."
+
+check_binary_integrity.py:
+  fail
+    Device 1: functional_workers [14-7 (9,5)]: brisc: Data mismatch in section .text at address 0x00019270 in ELF file /home/ttuser/.cache/tt-metal-cache/1141417705779835698/kernels/writer_unary_interleaved_start_id/9986427075569868729/brisc/brisc.elf.xip.elf.
+    Device 1: functional_workers [14-7 (9,5)]: ncrisc: Data mismatch in section .text at address 0x00019670 in ELF file /home/ttuser/.cache/tt-metal-cache/1141417705779835698/kernels/reader_unary_unpad_dims_interleaved_start_id/17059964080241036939/ncrisc/ncrisc.elf.xip.elf.
+    Device 1: functional_workers [15-7 (10,5)]: brisc: Data mismatch in section .text at address 0x00019270 in ELF file /home/ttuser/.cache/tt-metal-cache/1141417705779835698/kernels/writer_unary_interleaved_start_id/9986427075569868729/brisc/brisc.elf.xip.elf.
+    Device 1: functional_workers [15-7 (10,5)]: ncrisc: Data mismatch in section .text at address 0x00019670 in ELF file /home/ttuser/.cache/tt-metal-cache/1141417705779835698/kernels/reader_unary_unpad_dims_interleaved_start_id/17059964080241036939/ncrisc/ncrisc.elf.xip.elf.
+    Device 1: functional_workers [2-8 (1,6)]: brisc: Data mismatch in section .text at address 0x00019270 in ELF file /home/ttuser/.cache/tt-metal-cache/1141417705779835698/kernels/writer_unary_interleaved_start_id/9986427075569868729/brisc/brisc.elf.xip.elf.
+    Device 1: functional_workers [2-8 (1,6)]: ncrisc: Data mismatch in section .text at address 0x00019670 in ELF file /home/ttuser/.cache/tt-metal-cache/1141417705779835698/kernels/reader_unary_unpad_dims_interleaved_start_id/17059964080241036939/ncrisc/ncrisc.elf.xip.elf.
+    Device 1: functional_workers [3-8 (2,6)]: brisc: Data mismatch in section .text at address 0x00019270 in ELF file /home/ttuser/.cache/tt-metal-cache/1141417705779835698/kernels/writer_unary_interleaved_start_id/9986427075569868729/brisc/brisc.elf.xip.elf.
+    Device 1: functional_workers [3-8 (2,6)]: ncrisc: Data mismatch in section .text at address 0x00019670 in ELF file /home/ttuser/.cache/tt-metal-cache/1141417705779835698/kernels/reader_unary_unpad_dims_interleaved_start_id/17059964080241036939/ncrisc/ncrisc.elf.xip.elf.
+    Device 1: functional_workers [4-8 (3,6)]: brisc: Data mismatch in section .text at address 0x00019270 in ELF file /home/ttuser/.cache/tt-metal-cache/1141417705779835698/kernels/writer_unary_interleaved_start_id/9986427075569868729/brisc/brisc.elf.xip.elf.
+    Device 1: functional_workers [4-8 (3,6)]: ncrisc: Data mismatch in section .text at address 0x00019670 in ELF file /home/ttuser/.cache/tt-metal-cache/1141417705779835698/kernels/reader_unary_unpad_dims_interleaved_start_id/17059964080241036939/ncrisc/ncrisc.elf.xip.elf.
+    Device 1: functional_workers [5-8 (4,6)]: brisc: Data mismatch in section .text at address 0x00019270 in ELF file /home/ttuser/.cache/tt-metal-cache/1141417705779835698/kernels/writer_unary_interleaved_start_id/9986427075569868729/brisc/brisc.elf.xip.elf.
+    Device 1: functional_workers [5-8 (4,6)]: ncrisc: Data mismatch in section .text at address 0x00019670 in ELF file /home/ttuser/.cache/tt-metal-cache/1141417705779835698/kernels/reader_unary_unpad_dims_interleaved_start_id/17059964080241036939/ncrisc/ncrisc.elf.xip.elf.
+    Device 1: functional_workers [6-8 (5,6)]: brisc: Data mismatch in section .text at address 0x00019270 in ELF file /home/ttuser/.cache/tt-metal-cache/1141417705779835698/kernels/writer_unary_interleaved_start_id/9986427075569868729/brisc/brisc.elf.xip.elf.
+    Device 1: functional_workers [6-8 (5,6)]: ncrisc: Data mismatch in section .text at address 0x00019670 in ELF file /home/ttuser/.cache/tt-metal-cache/1141417705779835698/kernels/reader_unary_unpad_dims_interleaved_start_id/17059964080241036939/ncrisc/ncrisc.elf.xip.elf.
+    Device 1: functional_workers [7-8 (6,6)]: brisc: Data mismatch in section .text at address 0x00019270 in ELF file /home/ttuser/.cache/tt-metal-cache/1141417705779835698/kernels/writer_unary_interleaved_start_id/9986427075569868729/brisc/brisc.elf.xip.elf.
+    Device 1: functional_workers [7-8 (6,6)]: ncrisc: Data mismatch in section .text at address 0x00019670 in ELF file /home/ttuser/.cache/tt-metal-cache/1141417705779835698/kernels/reader_unary_unpad_dims_interleaved_start_id/17059964080241036939/ncrisc/ncrisc.elf.xip.elf.
+    Device 1: functional_workers [10-8 (7,6)]: brisc: Data mismatch in section .text at address 0x00019270 in ELF file /home/ttuser/.cache/tt-metal-cache/1141417705779835698/kernels/writer_unary_interleaved_start_id/9986427075569868729/brisc/brisc.elf.xip.elf.
+    Device 1: functional_workers [10-8 (7,6)]: ncrisc: Data mismatch in section .text at address 0x00019670 in ELF file /home/ttuser/.cache/tt-metal-cache/1141417705779835698/kernels/reader_unary_unpad_dims_interleaved_start_id/17059964080241036939/ncrisc/ncrisc.elf.xip.elf.
+    Device 1: functional_workers [12-8 (8,6)]: brisc: Data mismatch in section .text at address 0x00019270 in ELF file /home/ttuser/.cache/tt-metal-cache/1141417705779835698/kernels/writer_unary_interleaved_start_id/9986427075569868729/brisc/brisc.elf.xip.elf.
+    Device 1: functional_workers [12-8 (8,6)]: ncrisc: Data mismatch in section .text at address 0x00019670 in ELF file /home/ttuser/.cache/tt-metal-cache/1141417705779835698/kernels/reader_unary_unpad_dims_interleaved_start_id/17059964080241036939/ncrisc/ncrisc.elf.xip.elf.
+    Device 1: functional_workers [14-8 (9,6)]: brisc: Data mismatch in section .text at address 0x00019270 in ELF file /home/ttuser/.cache/tt-metal-cache/1141417705779835698/kernels/writer_unary_interleaved_start_id/9986427075569868729/brisc/brisc.elf.xip.elf.
+    Device 1: functional_workers [14-8 (9,6)]: ncrisc: Data mismatch in section .text at address 0x00019670 in ELF file /home/ttuser/.cache/tt-metal-cache/1141417705779835698/kernels/reader_unary_unpad_dims_interleaved_start_id/17059964080241036939/ncrisc/ncrisc.elf.xip.elf.
+    Device 1: functional_workers [15-8 (10,6)]: brisc: Data mismatch in section .text at address 0x00019270 in ELF file /home/ttuser/.cache/tt-metal-cache/1141417705779835698/kernels/writer_unary_interleaved_start_id/9986427075569868729/brisc/brisc.elf.xip.elf.
+    Device 1: functional_workers [15-8 (10,6)]: ncrisc: Data mismatch in section .text at address 0x00019670 in ELF file /home/ttuser/.cache/tt-metal-cache/1141417705779835698/kernels/reader_unary_unpad_dims_interleaved_start_id/17059964080241036939/ncrisc/ncrisc.elf.xip.elf.
+    Device 1: functional_workers [2-9 (1,7)]: brisc: Data mismatch in section .text at address 0x00019270 in ELF file /home/ttuser/.cache/tt-metal-cache/1141417705779835698/kernels/writer_unary_interleaved_start_id/9986427075569868729/brisc/brisc.elf.xip.elf.
+    Device 1: functional_workers [2-9 (1,7)]: ncrisc: Data mismatch in section .text at address 0x00019670 in ELF file /home/ttuser/.cache/tt-metal-cache/1141417705779835698/kernels/reader_unary_unpad_dims_interleaved_start_id/17059964080241036939/ncrisc/ncrisc.elf.xip.elf.
+    Device 1: functional_workers [3-9 (2,7)]: brisc: Data mismatch in section .text at address 0x00019270 in ELF file /home/ttuser/.cache/tt-metal-cache/1141417705779835698/kernels/writer_unary_interleaved_start_id/9986427075569868729/brisc/brisc.elf.xip.elf.
+    Device 1: functional_workers [3-9 (2,7)]: ncrisc: Data mismatch in section .text at address 0x00019670 in ELF file /home/ttuser/.cache/tt-metal-cache/1141417705779835698/kernels/reader_unary_unpad_dims_interleaved_start_id/17059964080241036939/ncrisc/ncrisc.elf.xip.elf.
+    Device 1: functional_workers [4-9 (3,7)]: brisc: Data mismatch in section .text at address 0x00019270 in ELF file /home/ttuser/.cache/tt-metal-cache/1141417705779835698/kernels/writer_unary_interleaved_start_id/9986427075569868729/brisc/brisc.elf.xip.elf.
+    Device 1: functional_workers [4-9 (3,7)]: ncrisc: Data mismatch in section .text at address 0x00019670 in ELF file /home/ttuser/.cache/tt-metal-cache/1141417705779835698/kernels/reader_unary_unpad_dims_interleaved_start_id/17059964080241036939/ncrisc/ncrisc.elf.xip.elf.
+    Device 1: functional_workers [5-9 (4,7)]: brisc: Data mismatch in section .text at address 0x00019270 in ELF file /home/ttuser/.cache/tt-metal-cache/1141417705779835698/kernels/writer_unary_interleaved_start_id/9986427075569868729/brisc/brisc.elf.xip.elf.
+    Device 1: functional_workers [5-9 (4,7)]: ncrisc: Data mismatch in section .text at address 0x00019670 in ELF file /home/ttuser/.cache/tt-metal-cache/1141417705779835698/kernels/reader_unary_unpad_dims_interleaved_start_id/17059964080241036939/ncrisc/ncrisc.elf.xip.elf.
+    Device 1: functional_workers [6-9 (5,7)]: brisc: Data mismatch in section .text at address 0x00019270 in ELF file /home/ttuser/.cache/tt-metal-cache/1141417705779835698/kernels/writer_unary_interleaved_start_id/9986427075569868729/brisc/brisc.elf.xip.elf.
+    Device 1: functional_workers [6-9 (5,7)]: ncrisc: Data mismatch in section .text at address 0x00019670 in ELF file /home/ttuser/.cache/tt-metal-cache/1141417705779835698/kernels/reader_unary_unpad_dims_interleaved_start_id/17059964080241036939/ncrisc/ncrisc.elf.xip.elf.
+    Device 1: functional_workers [7-9 (6,7)]: brisc: Data mismatch in section .text at address 0x00019270 in ELF file /home/ttuser/.cache/tt-metal-cache/1141417705779835698/kernels/writer_unary_interleaved_start_id/9986427075569868729/brisc/brisc.elf.xip.elf.
+    Device 1: functional_workers [7-9 (6,7)]: ncrisc: Data mismatch in section .text at address 0x00019670 in ELF file /home/ttuser/.cache/tt-metal-cache/1141417705779835698/kernels/reader_unary_unpad_dims_interleaved_start_id/17059964080241036939/ncrisc/ncrisc.elf.xip.elf.
+    Device 1: functional_workers [10-9 (7,7)]: brisc: Data mismatch in section .text at address 0x00019270 in ELF file /home/ttuser/.cache/tt-metal-cache/1141417705779835698/kernels/writer_unary_interleaved_start_id/9986427075569868729/brisc/brisc.elf.xip.elf.
+    Device 1: functional_workers [10-9 (7,7)]: ncrisc: Data mismatch in section .text at address 0x00019670 in ELF file /home/ttuser/.cache/tt-metal-cache/1141417705779835698/kernels/reader_unary_unpad_dims_interleaved_start_id/17059964080241036939/ncrisc/ncrisc.elf.xip.elf.
+    Device 1: functional_workers [12-9 (8,7)]: brisc: Data mismatch in section .text at address 0x00019270 in ELF file /home/ttuser/.cache/tt-metal-cache/1141417705779835698/kernels/writer_unary_interleaved_start_id/9986427075569868729/brisc/brisc.elf.xip.elf.
+    Device 1: functional_workers [12-9 (8,7)]: ncrisc: Data mismatch in section .text at address 0x00019670 in ELF file /home/ttuser/.cache/tt-metal-cache/1141417705779835698/kernels/reader_unary_unpad_dims_interleaved_start_id/17059964080241036939/ncrisc/ncrisc.elf.xip.elf.
+    Device 1: functional_workers [14-9 (9,7)]: brisc: Data mismatch in section .text at address 0x00019270 in ELF file /home/ttuser/.cache/tt-metal-cache/1141417705779835698/kernels/writer_unary_interleaved_start_id/9986427075569868729/brisc/brisc.elf.xip.elf.
+    Device 1: functional_workers [14-9 (9,7)]: ncrisc: Data mismatch in section .text at address 0x00019670 in ELF file /home/ttuser/.cache/tt-metal-cache/1141417705779835698/kernels/reader_unary_unpad_dims_interleaved_start_id/17059964080241036939/ncrisc/ncrisc.elf.xip.elf.
+    Device 1: functional_workers [15-9 (10,7)]: brisc: Data mismatch in section .text at address 0x00019270 in ELF file /home/ttuser/.cache/tt-metal-cache/1141417705779835698/kernels/writer_unary_interleaved_start_id/9986427075569868729/brisc/brisc.elf.xip.elf.
+    Device 1: functional_workers [15-9 (10,7)]: ncrisc: Data mismatch in section .text at address 0x00019670 in ELF file /home/ttuser/.cache/tt-metal-cache/1141417705779835698/kernels/reader_unary_unpad_dims_interleaved_start_id/17059964080241036939/ncrisc/ncrisc.elf.xip.elf.
+    Device 1: functional_workers [2-10 (1,8)]: brisc: Data mismatch in section .text at address 0x00019270 in ELF file /home/ttuser/.cache/tt-metal-cache/1141417705779835698/kernels/writer_unary_interleaved_start_id/9986427075569868729/brisc/brisc.elf.xip.elf.
+    Device 1: functional_workers [2-10 (1,8)]: ncrisc: Data mismatch in section .text at address 0x00019670 in ELF file /home/ttuser/.cache/tt-metal-cache/1141417705779835698/kernels/reader_unary_unpad_dims_interleaved_start_id/17059964080241036939/ncrisc/ncrisc.elf.xip.elf.
+    Device 1: functional_workers [3-10 (2,8)]: brisc: Data mismatch in section .text at address 0x00019270 in ELF file /home/ttuser/.cache/tt-metal-cache/1141417705779835698/kernels/writer_unary_interleaved_start_id/9986427075569868729/brisc/brisc.elf.xip.elf.
+    Device 1: functional_workers [3-10 (2,8)]: ncrisc: Data mismatch in section .text at address 0x00019670 in ELF file /home/ttuser/.cache/tt-metal-cache/1141417705779835698/kernels/reader_unary_unpad_dims_interleaved_start_id/17059964080241036939/ncrisc/ncrisc.elf.xip.elf.
+    Device 1: functional_workers [4-10 (3,8)]: brisc: Data mismatch in section .text at address 0x00019270 in ELF file /home/ttuser/.cache/tt-metal-cache/1141417705779835698/kernels/writer_unary_interleaved_start_id/9986427075569868729/brisc/brisc.elf.xip.elf.
+    Device 1: functional_workers [4-10 (3,8)]: ncrisc: Data mismatch in section .text at address 0x00019670 in ELF file /home/ttuser/.cache/tt-metal-cache/1141417705779835698/kernels/reader_unary_unpad_dims_interleaved_start_id/17059964080241036939/ncrisc/ncrisc.elf.xip.elf.
+    Device 1: functional_workers [5-10 (4,8)]: brisc: Data mismatch in section .text at address 0x00019270 in ELF file /home/ttuser/.cache/tt-metal-cache/1141417705779835698/kernels/writer_unary_interleaved_start_id/9986427075569868729/brisc/brisc.elf.xip.elf.
+    Device 1: functional_workers [5-10 (4,8)]: ncrisc: Data mismatch in section .text at address 0x00019670 in ELF file /home/ttuser/.cache/tt-metal-cache/1141417705779835698/kernels/reader_unary_unpad_dims_interleaved_start_id/17059964080241036939/ncrisc/ncrisc.elf.xip.elf.
+    Device 1: functional_workers [6-10 (5,8)]: brisc: Data mismatch in section .text at address 0x00019270 in ELF file /home/ttuser/.cache/tt-metal-cache/1141417705779835698/kernels/writer_unary_interleaved_start_id/9986427075569868729/brisc/brisc.elf.xip.elf.
+    Device 1: functional_workers [6-10 (5,8)]: ncrisc: Data mismatch in section .text at address 0x00019670 in ELF file /home/ttuser/.cache/tt-metal-cache/1141417705779835698/kernels/reader_unary_unpad_dims_interleaved_start_id/17059964080241036939/ncrisc/ncrisc.elf.xip.elf.
+    Device 1: functional_workers [7-10 (6,8)]: brisc: Data mismatch in section .text at address 0x00019270 in ELF file /home/ttuser/.cache/tt-metal-cache/1141417705779835698/kernels/writer_unary_interleaved_start_id/9986427075569868729/brisc/brisc.elf.xip.elf.
+    Device 1: functional_workers [7-10 (6,8)]: ncrisc: Data mismatch in section .text at address 0x00019670 in ELF file /home/ttuser/.cache/tt-metal-cache/1141417705779835698/kernels/reader_unary_unpad_dims_interleaved_start_id/17059964080241036939/ncrisc/ncrisc.elf.xip.elf.
+    Device 1: functional_workers [10-10 (7,8)]: brisc: Data mismatch in section .text at address 0x00019270 in ELF file /home/ttuser/.cache/tt-metal-cache/1141417705779835698/kernels/writer_unary_interleaved_start_id/9986427075569868729/brisc/brisc.elf.xip.elf.
+    Device 1: functional_workers [10-10 (7,8)]: ncrisc: Data mismatch in section .text at address 0x00019670 in ELF file /home/ttuser/.cache/tt-metal-cache/1141417705779835698/kernels/reader_unary_unpad_dims_interleaved_start_id/17059964080241036939/ncrisc/ncrisc.elf.xip.elf.
+    Device 1: functional_workers [12-10 (8,8)]: brisc: Data mismatch in section .text at address 0x00019270 in ELF file /home/ttuser/.cache/tt-metal-cache/1141417705779835698/kernels/writer_unary_interleaved_start_id/9986427075569868729/brisc/brisc.elf.xip.elf.
+    Device 1: functional_workers [12-10 (8,8)]: ncrisc: Data mismatch in section .text at address 0x00019670 in ELF file /home/ttuser/.cache/tt-metal-cache/1141417705779835698/kernels/reader_unary_unpad_dims_interleaved_start_id/17059964080241036939/ncrisc/ncrisc.elf.xip.elf.
+    Device 1: functional_workers [14-10 (9,8)]: brisc: Data mismatch in section .text at address 0x00019270 in ELF file /home/ttuser/.cache/tt-metal-cache/1141417705779835698/kernels/writer_unary_interleaved_start_id/9986427075569868729/brisc/brisc.elf.xip.elf.
+    Device 1: functional_workers [14-10 (9,8)]: ncrisc: Data mismatch in section .text at address 0x00019670 in ELF file /home/ttuser/.cache/tt-metal-cache/1141417705779835698/kernels/reader_unary_unpad_dims_interleaved_start_id/17059964080241036939/ncrisc/ncrisc.elf.xip.elf.
+    Device 1: functional_workers [15-10 (10,8)]: brisc: Data mismatch in section .text at address 0x00019270 in ELF file /home/ttuser/.cache/tt-metal-cache/1141417705779835698/kernels/writer_unary_interleaved_start_id/9986427075569868729/brisc/brisc.elf.xip.elf.
+    Device 1: functional_workers [15-10 (10,8)]: ncrisc: Data mismatch in section .text at address 0x00019670 in ELF file /home/ttuser/.cache/tt-metal-cache/1141417705779835698/kernels/reader_unary_unpad_dims_interleaved_start_id/17059964080241036939/ncrisc/ncrisc.elf.xip.elf.
+    Device 1: functional_workers [2-11 (1,9)]: brisc: Data mismatch in section .text at address 0x00019270 in ELF file /home/ttuser/.cache/tt-metal-cache/1141417705779835698/kernels/writer_unary_interleaved_start_id/9986427075569868729/brisc/brisc.elf.xip.elf.
+    Device 1: functional_workers [2-11 (1,9)]: ncrisc: Data mismatch in section .text at address 0x00019670 in ELF file /home/ttuser/.cache/tt-metal-cache/1141417705779835698/kernels/reader_unary_unpad_dims_interleaved_start_id/17059964080241036939/ncrisc/ncrisc.elf.xip.elf.
+    Device 1: functional_workers [3-11 (2,9)]: brisc: Data mismatch in section .text at address 0x00019270 in ELF file /home/ttuser/.cache/tt-metal-cache/1141417705779835698/kernels/writer_unary_interleaved_start_id/9986427075569868729/brisc/brisc.elf.xip.elf.
+    Device 1: functional_workers [3-11 (2,9)]: ncrisc: Data mismatch in section .text at address 0x00019670 in ELF file /home/ttuser/.cache/tt-metal-cache/1141417705779835698/kernels/reader_unary_unpad_dims_interleaved_start_id/17059964080241036939/ncrisc/ncrisc.elf.xip.elf.
+    Device 1: functional_workers [4-11 (3,9)]: brisc: Data mismatch in section .text at address 0x00019270 in ELF file /home/ttuser/.cache/tt-metal-cache/1141417705779835698/kernels/writer_unary_interleaved_start_id/9986427075569868729/brisc/brisc.elf.xip.elf.
+    Device 1: functional_workers [4-11 (3,9)]: ncrisc: Data mismatch in section .text at address 0x00019670 in ELF file /home/ttuser/.cache/tt-metal-cache/1141417705779835698/kernels/reader_unary_unpad_dims_interleaved_start_id/17059964080241036939/ncrisc/ncrisc.elf.xip.elf.
+    Device 1: functional_workers [5-11 (4,9)]: brisc: Data mismatch in section .text at address 0x00019270 in ELF file /home/ttuser/.cache/tt-metal-cache/1141417705779835698/kernels/writer_unary_interleaved_start_id/9986427075569868729/brisc/brisc.elf.xip.elf.
+    Device 1: functional_workers [5-11 (4,9)]: ncrisc: Data mismatch in section .text at address 0x00019670 in ELF file /home/ttuser/.cache/tt-metal-cache/1141417705779835698/kernels/reader_unary_unpad_dims_interleaved_start_id/17059964080241036939/ncrisc/ncrisc.elf.xip.elf.
+    Device 1: functional_workers [6-11 (5,9)]: brisc: Data mismatch in section .text at address 0x00019270 in ELF file /home/ttuser/.cache/tt-metal-cache/1141417705779835698/kernels/writer_unary_interleaved_start_id/9986427075569868729/brisc/brisc.elf.xip.elf.
+    Device 1: functional_workers [6-11 (5,9)]: ncrisc: Data mismatch in section .text at address 0x00019670 in ELF file /home/ttuser/.cache/tt-metal-cache/1141417705779835698/kernels/reader_unary_unpad_dims_interleaved_start_id/17059964080241036939/ncrisc/ncrisc.elf.xip.elf.
+    Device 1: functional_workers [7-11 (6,9)]: brisc: Data mismatch in section .text at address 0x00019270 in ELF file /home/ttuser/.cache/tt-metal-cache/1141417705779835698/kernels/writer_unary_interleaved_start_id/9986427075569868729/brisc/brisc.elf.xip.elf.
+    Device 1: functional_workers [7-11 (6,9)]: ncrisc: Data mismatch in section .text at address 0x00019670 in ELF file /home/ttuser/.cache/tt-metal-cache/1141417705779835698/kernels/reader_unary_unpad_dims_interleaved_start_id/17059964080241036939/ncrisc/ncrisc.elf.xip.elf.
+    Device 1: functional_workers [10-11 (7,9)]: brisc: Data mismatch in section .text at address 0x00019270 in ELF file /home/ttuser/.cache/tt-metal-cache/1141417705779835698/kernels/writer_unary_interleaved_start_id/9986427075569868729/brisc/brisc.elf.xip.elf.
+    Device 1: functional_workers [10-11 (7,9)]: ncrisc: Data mismatch in section .text at address 0x00019670 in ELF file /home/ttuser/.cache/tt-metal-cache/1141417705779835698/kernels/reader_unary_unpad_dims_interleaved_start_id/17059964080241036939/ncrisc/ncrisc.elf.xip.elf.
+    Device 1: functional_workers [12-11 (8,9)]: brisc: Data mismatch in section .text at address 0x00019270 in ELF file /home/ttuser/.cache/tt-metal-cache/1141417705779835698/kernels/writer_unary_interleaved_start_id/9986427075569868729/brisc/brisc.elf.xip.elf.
+    Device 1: functional_workers [12-11 (8,9)]: ncrisc: Data mismatch in section .text at address 0x00019670 in ELF file /home/ttuser/.cache/tt-metal-cache/1141417705779835698/kernels/reader_unary_unpad_dims_interleaved_start_id/17059964080241036939/ncrisc/ncrisc.elf.xip.elf.
+    Device 1: functional_workers [14-11 (9,9)]: brisc: Data mismatch in section .text at address 0x00019270 in ELF file /home/ttuser/.cache/tt-metal-cache/1141417705779835698/kernels/writer_unary_interleaved_start_id/9986427075569868729/brisc/brisc.elf.xip.elf.
+    Device 1: functional_workers [14-11 (9,9)]: ncrisc: Data mismatch in section .text at address 0x00019670 in ELF file /home/ttuser/.cache/tt-metal-cache/1141417705779835698/kernels/reader_unary_unpad_dims_interleaved_start_id/17059964080241036939/ncrisc/ncrisc.elf.xip.elf.
+    Device 1: functional_workers [15-11 (10,9)]: brisc: Data mismatch in section .text at address 0x00019270 in ELF file /home/ttuser/.cache/tt-metal-cache/1141417705779835698/kernels/writer_unary_interleaved_start_id/9986427075569868729/brisc/brisc.elf.xip.elf.
+    Device 1: functional_workers [15-11 (10,9)]: ncrisc: Data mismatch in section .text at address 0x00019670 in ELF file /home/ttuser/.cache/tt-metal-cache/1141417705779835698/kernels/reader_unary_unpad_dims_interleaved_start_id/17059964080241036939/ncrisc/ncrisc.elf.xip.elf.
+
+check_core_magic.py:
+  pass
+
+check_noc_status.py:
+  fail
+    Device 0: eth [15-1 (e0,3)]: Mismatched state: \nerisc1 NOC0:     NIU_MST_RD_RESP_RECEIVED noc_reads_num_issued 40437 0\n    NIU_MST_NONPOSTED_WR_REQ_SENT noc_nonposted_writes_num_issued 335 0\n    NIU_MST_WR_ACK_RECEIVED noc_nonposted_writes_acked 335 0\n    NIU_MST_POSTED_WR_REQ_SENT noc_posted_writes_num_issued 3 0\n\nEither the device is not idle and is currently processing transactions, the kernel has incorrectly modified the NOC transaction counters, or the NoC is hung.
+    Device 1: eth [12-1 (e0,7)]: Mismatched state: \nerisc1 NOC0:     NIU_MST_RD_RESP_RECEIVED noc_reads_num_issued 40439 0\n    NIU_MST_NONPOSTED_WR_REQ_SENT noc_nonposted_writes_num_issued 484 0\n    NIU_MST_WR_ACK_RECEIVED noc_nonposted_writes_acked 484 0\n    NIU_MST_POSTED_WR_REQ_SENT noc_posted_writes_num_issued 2 0\n\nEither the device is not idle and is currently processing transactions, the kernel has incorrectly modified the NOC transaction counters, or the NoC is hung.
+    Device 2: eth [13-1 (e0,6)]: Mismatched state: \nerisc1 NOC0:     NIU_MST_RD_RESP_RECEIVED noc_reads_num_issued 40437 0\n    NIU_MST_NONPOSTED_WR_REQ_SENT noc_nonposted_writes_num_issued 484 0\n    NIU_MST_WR_ACK_RECEIVED noc_nonposted_writes_acked 484 0\n    NIU_MST_POSTED_WR_REQ_SENT noc_posted_writes_num_issued 2 0\n\nEither the device is not idle and is currently processing transactions, the kernel has incorrectly modified the NOC transaction counters, or the NoC is hung.
+    Device 2: eth [15-1 (e0,3)]: Mismatched state: \nerisc1 NOC0:     NIU_MST_RD_RESP_RECEIVED noc_reads_num_issued 40437 0\n    NIU_MST_NONPOSTED_WR_REQ_SENT noc_nonposted_writes_num_issued 335 0\n    NIU_MST_WR_ACK_RECEIVED noc_nonposted_writes_acked 335 0\n    NIU_MST_POSTED_WR_REQ_SENT noc_posted_writes_num_issued 3 0\n\nEither the device is not idle and is currently processing transactions, the kernel has incorrectly modified the NOC transaction counters, or the NoC is hung.
+    Device 3: eth [11-1 (e0,9)]: Mismatched state: \nerisc1 NOC0:     NIU_MST_RD_RESP_RECEIVED noc_reads_num_issued 40449 0\n    NIU_MST_NONPOSTED_WR_REQ_SENT noc_nonposted_writes_num_issued 484 0\n    NIU_MST_WR_ACK_RECEIVED noc_nonposted_writes_acked 484 0\n    NIU_MST_POSTED_WR_REQ_SENT noc_posted_writes_num_issued 2 0\n\nEither the device is not idle and is currently processing transactions, the kernel has incorrectly modified the NOC transaction counters, or the NoC is hung.
+    Device 3: eth [12-1 (e0,7)]: Mismatched state: \nerisc1 NOC0:     NIU_MST_RD_RESP_RECEIVED noc_reads_num_issued 40439 0\n    NIU_MST_NONPOSTED_WR_REQ_SENT noc_nonposted_writes_num_issued 484 0\n    NIU_MST_WR_ACK_RECEIVED noc_nonposted_writes_acked 484 0\n    NIU_MST_POSTED_WR_REQ_SENT noc_posted_writes_num_issued 2 0\n\nEither the device is not idle and is currently processing transactions, the kernel has incorrectly modified the NOC transaction counters, or the NoC is hung.
+
+dump_callstacks.py:
+Dev,Loc,RiscV,Kernel ID,Kernel Name,Subdevice,Go Message,Preload,Waypoint,PC,Kernel Callstack
+0,"15-2 (11,0)",brisc,1,cq_prefetch,0,GO,False,X,0x118d0,"\n#0 0x000118D0 in fetch_q_get_cmds<0> () at ./tt_metal/impl/dispatch/kernels/cq_prefetch.cpp 848:5\n#1 kernel_main_hd () at ./tt_metal/impl/dispatch/kernels/cq_prefetch.cpp 3114:40"
+0,"15-3 (11,1)",brisc,2,cq_dispatch,0,GO,False,X,0xb360,"\n#0 0x0000B360 in CBReader<0, 12, 4, 32, 114688>::acquire_pages<TelemetryBlockGuard<112216, 112220, (& upstream_blocked_counter), true> > () at ./tt_metal/impl/dispatch/kernels/cq_common.hpp 507:52\n#1 CBReaderWithReleasePolicy<0, 12, 4, 1, 142, 0, 32, 114688, NocReleasePolicy>::wait_for_available_data_and_release_old_pages<TelemetryBlockGuard<112216, 112220, (& upstream_blocked_counter), true> > () at ./tt_metal/impl/dispatch/kernels/cq_common.hpp 572:44\n#2 kernel_main () at ./tt_metal/impl/dispatch/kernels/cq_dispatch.cpp 1671:102"
+0,"15-3 (11,1)",trisc0,4,cq_dispatch_subordinate_compute,0,GO,False,X,0xe804,"\n#0 0x0000E804 in dispatch_subordinate_realtime_profiler () at ./tt_metal/impl/dispatch/kernels/cq_realtime_profiler_dispatch_subordinate.hpp 60:29\n#1 kernel_main () at ./tt_metal/impl/dispatch/kernels/cq_dispatch_subordinate_compute.cpp 16:43\n#2 kernel_main () at ./tt_metal/impl/dispatch/kernels/cq_dispatch_subordinate_compute.cpp 14:6\n#3 run_kernel () at ./tt_metal/hw/ckernels/blackhole/metal/common/chlkc_list.h 38:16\n#4 _start () at ./tt_metal/hw/firmware/src/tt-1xx/trisck.cc 89:15"
+0,"15-3 (11,1)",trisc1,4,cq_dispatch_subordinate_compute,0,GO,False,X,0xee44,"\n#0 0x0000EE44 in dispatch_subordinate_telemetry () at ./tt_metal/impl/dispatch/kernels/cq_telemetry_dispatch_subordinate.hpp 78:12\n#1 kernel_main () at ./tt_metal/impl/dispatch/kernels/cq_dispatch_subordinate_compute.cpp 18:35\n#2 run_kernel () at ./tt_metal/hw/ckernels/blackhole/metal/common/chlkc_list.h 38:16\n#3 _start () at ./tt_metal/hw/firmware/src/tt-1xx/trisck.cc 89:15"
+0,"15-3 (11,1)",trisc2,4,cq_dispatch_subordinate_compute,0,GO,False,X,0x7cc8,"\n#0 0x00007CC8 in main () at ./tt_metal/hw/firmware/src/tt-1xx/trisc.cc 135:16"
+0,"15-3 (11,1)",ncrisc,3,cq_dispatch_subordinate,0,GO,False,X,0xdbc0,"\n#0 0x0000DBC0 in invalidate_l1_cache () at ./tt_metal/hw/inc/internal/tt-1xx/risc_common.h 157:5\n#1 cb_acquire_pages_dispatch_s<206, 1> () at ./tt_metal/impl/dispatch/kernels/cq_dispatch_subordinate.cpp 325:28\n#2 kernel_main () at ./tt_metal/impl/dispatch/kernels/cq_dispatch_subordinate.cpp 627:70\n#3 _start () at ./tt_metal/hw/firmware/src/tt-1xx/ncrisck.cc 73:16"
+0,"15-11 (11,9)",brisc,19,cq_realtime_profiler,0,GO,False,X,0xa19c,"\n#0 0x0000A19C in kernel_main () at ./tt_metal/impl/dispatch/kernels/cq_realtime_profiler.cpp 124:17\n#1 _start () at ./tt_metal/hw/firmware/src/tt-1xx/brisck.cc 81:20"
+0,"15-11 (11,9)",ncrisc,20,cq_realtime_profiler_push,0,GO,False,X,0xa518,"\n#0 0x0000A518 in kernel_main () at ./tt_metal/impl/dispatch/kernels/cq_realtime_profiler_push.cpp 153:29\n#1 _start () at ./tt_metal/hw/firmware/src/tt-1xx/ncrisck.cc 73:16"
+1,"1-2 (0,0)",brisc,821,writer_reshape_tiled,0,GO,True,X,0x136dc,PC was not in range of any provided ELF files.
+1,"1-2 (0,0)",ncrisc,820,reader_reshape_tiled,0,GO,True,X,0x13a60,"\n#0 0x00013A60 in reg_read () at ./tt_metal/hw/inc/internal/tt-1xx/risc_common.h 111:5\n#1 cb_reserve_back () at ./tt_metal/hw/inc/api/dataflow/dataflow_api.h 417:50\n#2 CircularBuffer::reserve_back () at ./tt_metal/hw/inc/api/dataflow/circular_buffer.h 39:24\n#3 kernel_main () at ./ttnn/cpp/ttnn/operations/data_movement/reshape_view/device/device/dataflow/reader_reshape_tiled.cpp 68:34\n#4 _start () at ./tt_metal/hw/firmware/src/tt-1xx/ncrisck.cc 73:16"
+1,"2-2 (1,0)",brisc,821,writer_reshape_tiled,0,GO,True,X,0x136a8,PC was not in range of any provided ELF files.
+1,"2-2 (1,0)",ncrisc,820,reader_reshape_tiled,0,GO,True,X,0x13a60,"\n#0 0x00013A60 in reg_read () at ./tt_metal/hw/inc/internal/tt-1xx/risc_common.h 111:5\n#1 cb_reserve_back () at ./tt_metal/hw/inc/api/dataflow/dataflow_api.h 417:50\n#2 CircularBuffer::reserve_back () at ./tt_metal/hw/inc/api/dataflow/circular_buffer.h 39:24\n#3 kernel_main () at ./ttnn/cpp/ttnn/operations/data_movement/reshape_view/device/device/dataflow/reader_reshape_tiled.cpp 68:34\n#4 _start () at ./tt_metal/hw/firmware/src/tt-1xx/ncrisck.cc 73:16"
+1,"16-2 (11,0)",brisc,5,cq_prefetch,0,GO,False,X,0x1137c,"\n#0 0x0001137C in wrap_gt () at ./tt_metal/impl/dispatch/kernels/cq_common.hpp 63:25\n#1 CBWriter<0, 0, 206, 0, 114688, 638976, 4096>::acquire_pages () at ./tt_metal/impl/dispatch/kernels/cq_common.hpp 354:25\n#2 process_relay_inline_cmd<false, DispatchRelayInlineState> () at ./tt_metal/impl/dispatch/kernels/cq_prefetch.cpp 875:46\n#3 process_cmd<false, false> () at ./tt_metal/impl/dispatch/kernels/cq_prefetch.cpp 2448:100\n#4 kernel_main_hd () at ./tt_metal/impl/dispatch/kernels/cq_prefetch.cpp 3119:41"
+1,"1-3 (0,1)",brisc,821,writer_reshape_tiled,0,GO,True,X,0x136dc,PC was not in range of any provided ELF files.
+1,"1-3 (0,1)",ncrisc,820,reader_reshape_tiled,0,GO,True,X,0x13a68,"\n#0 0x00013A68 in cb_reserve_back () at ./tt_metal/hw/inc/api/dataflow/dataflow_api.h 421:60\n#1 CircularBuffer::reserve_back () at ./tt_metal/hw/inc/api/dataflow/circular_buffer.h 39:24\n#2 kernel_main () at ./ttnn/cpp/ttnn/operations/data_movement/reshape_view/device/device/dataflow/reader_reshape_tiled.cpp 68:34\n#3 _start () at ./tt_metal/hw/firmware/src/tt-1xx/ncrisck.cc 73:16"
+1,"2-3 (1,1)",brisc,821,writer_reshape_tiled,0,GO,True,X,0x136a8,PC was not in range of any provided ELF files.
+1,"2-3 (1,1)",ncrisc,820,reader_reshape_tiled,0,GO,True,X,0x13a68,"\n#0 0x00013A68 in cb_reserve_back () at ./tt_metal/hw/inc/api/dataflow/dataflow_api.h 421:60\n#1 CircularBuffer::reserve_back () at ./tt_metal/hw/inc/api/dataflow/circular_buffer.h 39:24\n#2 kernel_main () at ./ttnn/cpp/ttnn/operations/data_movement/reshape_view/device/device/dataflow/reader_reshape_tiled.cpp 68:34\n#3 _start () at ./tt_metal/hw/firmware/src/tt-1xx/ncrisck.cc 73:16"
+1,"16-3 (11,1)",brisc,6,cq_dispatch,0,GO,False,X,0xb8f0,"\n#0 0x0000B8F0 in stream_wrap_ge () at ./tt_metal/impl/dispatch/kernels/cq_dispatch.cpp 1066:5\n#1 process_wait () at ./tt_metal/impl/dispatch/kernels/cq_dispatch.cpp 1120:33\n#2 process_cmd_d () at ./tt_metal/impl/dispatch/kernels/cq_dispatch.cpp 1373:25\n#3 kernel_main () at ./tt_metal/impl/dispatch/kernels/cq_dispatch.cpp 1676:44"
+1,"16-3 (11,1)",trisc0,8,cq_dispatch_subordinate_compute,0,GO,False,X,0xe8d0,"\n#0 0x0000E8D0 in dispatch_subordinate_realtime_profiler () at ./tt_metal/impl/dispatch/kernels/cq_realtime_profiler_dispatch_subordinate.hpp 67:39\n#1 kernel_main () at ./tt_metal/impl/dispatch/kernels/cq_dispatch_subordinate_compute.cpp 16:43\n#2 kernel_main () at ./tt_metal/impl/dispatch/kernels/cq_dispatch_subordinate_compute.cpp 14:6\n#3 run_kernel () at ./tt_metal/hw/ckernels/blackhole/metal/common/chlkc_list.h 38:16\n#4 _start () at ./tt_metal/hw/firmware/src/tt-1xx/trisck.cc 89:15"
+1,"16-3 (11,1)",trisc1,8,cq_dispatch_subordinate_compute,0,GO,False,X,0xecec,"\n#0 0x0000ECEC in dispatch_subordinate_telemetry () at ./tt_metal/impl/dispatch/kernels/cq_telemetry_dispatch_subordinate.hpp 146:41\n#1 kernel_main () at ./tt_metal/impl/dispatch/kernels/cq_dispatch_subordinate_compute.cpp 18:35\n#2 run_kernel () at ./tt_metal/hw/ckernels/blackhole/metal/common/chlkc_list.h 38:16\n#3 _start () at ./tt_metal/hw/firmware/src/tt-1xx/trisck.cc 89:15"
+1,"16-3 (11,1)",trisc2,8,cq_dispatch_subordinate_compute,0,GO,False,X,0x7cc4,"\n#0 0x00007CC4 in main () at ./tt_metal/hw/firmware/src/tt-1xx/trisc.cc 135:27"
+1,"16-3 (11,1)",ncrisc,7,cq_dispatch_subordinate,0,GO,False,X,0xdfc4,"\n#0 0x0000DFC4 in record_realtime_timestamp () at ./tt_metal/impl/dispatch/kernels/realtime_profiler.hpp 71:98\n#1 wait_for_workers () at ./tt_metal/impl/dispatch/kernels/cq_dispatch_subordinate.cpp 281:38\n#2 process_go_signal_mcast_cmd () at ./tt_metal/impl/dispatch/kernels/cq_dispatch_subordinate.cpp 416:25\n#3 kernel_main () at ./tt_metal/impl/dispatch/kernels/cq_dispatch_subordinate.cpp 641:44\n#4 _start () at ./tt_metal/hw/firmware/src/tt-1xx/ncrisck.cc 73:16"
+1,"1-4 (0,2)",brisc,821,writer_reshape_tiled,0,GO,True,X,0x136a8,PC was not in range of any provided ELF files.
+1,"1-4 (0,2)",ncrisc,820,reader_reshape_tiled,0,GO,True,X,0x13a6c,"\n#0 0x00013A6C in cb_reserve_back () at ./tt_metal/hw/inc/api/dataflow/dataflow_api.h 421:60\n#1 CircularBuffer::reserve_back () at ./tt_metal/hw/inc/api/dataflow/circular_buffer.h 39:24\n#2 kernel_main () at ./ttnn/cpp/ttnn/operations/data_movement/reshape_view/device/device/dataflow/reader_reshape_tiled.cpp 68:34\n#3 _start () at ./tt_metal/hw/firmware/src/tt-1xx/ncrisck.cc 73:16"
+1,"1-5 (0,3)",brisc,821,writer_reshape_tiled,0,GO,True,X,0x136a8,PC was not in range of any provided ELF files.
+1,"1-5 (0,3)",ncrisc,820,reader_reshape_tiled,0,GO,True,X,0x13a60,"\n#0 0x00013A60 in reg_read () at ./tt_metal/hw/inc/internal/tt-1xx/risc_common.h 111:5\n#1 cb_reserve_back () at ./tt_metal/hw/inc/api/dataflow/dataflow_api.h 417:50\n#2 CircularBuffer::reserve_back () at ./tt_metal/hw/inc/api/dataflow/circular_buffer.h 39:24\n#3 kernel_main () at ./ttnn/cpp/ttnn/operations/data_movement/reshape_view/device/device/dataflow/reader_reshape_tiled.cpp 68:34\n#4 _start () at ./tt_metal/hw/firmware/src/tt-1xx/ncrisck.cc 73:16"
+1,"1-6 (0,4)",brisc,821,writer_reshape_tiled,0,GO,True,X,0x136a8,PC was not in range of any provided ELF files.
+1,"1-6 (0,4)",ncrisc,820,reader_reshape_tiled,0,GO,True,X,0x13a60,"\n#0 0x00013A60 in reg_read () at ./tt_metal/hw/inc/internal/tt-1xx/risc_common.h 111:5\n#1 cb_reserve_back () at ./tt_metal/hw/inc/api/dataflow/dataflow_api.h 417:50\n#2 CircularBuffer::reserve_back () at ./tt_metal/hw/inc/api/dataflow/circular_buffer.h 39:24\n#3 kernel_main () at ./ttnn/cpp/ttnn/operations/data_movement/reshape_view/device/device/dataflow/reader_reshape_tiled.cpp 68:34\n#4 _start () at ./tt_metal/hw/firmware/src/tt-1xx/ncrisck.cc 73:16"
+1,"1-7 (0,5)",brisc,821,writer_reshape_tiled,0,GO,True,X,0x136a8,PC was not in range of any provided ELF files.
+1,"1-7 (0,5)",ncrisc,820,reader_reshape_tiled,0,GO,True,X,0x13a60,"\n#0 0x00013A60 in reg_read () at ./tt_metal/hw/inc/internal/tt-1xx/risc_common.h 111:5\n#1 cb_reserve_back () at ./tt_metal/hw/inc/api/dataflow/dataflow_api.h 417:50\n#2 CircularBuffer::reserve_back () at ./tt_metal/hw/inc/api/dataflow/circular_buffer.h 39:24\n#3 kernel_main () at ./ttnn/cpp/ttnn/operations/data_movement/reshape_view/device/device/dataflow/reader_reshape_tiled.cpp 68:34\n#4 _start () at ./tt_metal/hw/firmware/src/tt-1xx/ncrisck.cc 73:16"
+1,"1-8 (0,6)",brisc,821,writer_reshape_tiled,0,GO,True,X,0x136dc,PC was not in range of any provided ELF files.
+1,"1-8 (0,6)",ncrisc,820,reader_reshape_tiled,0,GO,True,X,0x13a64,"\n#0 0x00013A64 in cb_reserve_back () at ./tt_metal/hw/inc/api/dataflow/dataflow_api.h 419:19\n#1 CircularBuffer::reserve_back () at ./tt_metal/hw/inc/api/dataflow/circular_buffer.h 39:24\n#2 kernel_main () at ./ttnn/cpp/ttnn/operations/data_movement/reshape_view/device/device/dataflow/reader_reshape_tiled.cpp 68:34\n#3 _start () at ./tt_metal/hw/firmware/src/tt-1xx/ncrisck.cc 73:16"
+1,"1-9 (0,7)",brisc,821,writer_reshape_tiled,0,GO,True,X,0x136a8,PC was not in range of any provided ELF files.
+1,"1-9 (0,7)",ncrisc,820,reader_reshape_tiled,0,GO,True,X,0x13a5c,"\n#0 0x00013A5C in invalidate_l1_cache () at ./tt_metal/hw/inc/internal/tt-1xx/risc_common.h 155:60\n#1 cb_reserve_back () at ./tt_metal/hw/inc/api/dataflow/dataflow_api.h 416:28\n#2 CircularBuffer::reserve_back () at ./tt_metal/hw/inc/api/dataflow/circular_buffer.h 39:24\n#3 kernel_main () at ./ttnn/cpp/ttnn/operations/data_movement/reshape_view/device/device/dataflow/reader_reshape_tiled.cpp 68:34\n#4 _start () at ./tt_metal/hw/firmware/src/tt-1xx/ncrisck.cc 73:16"
+1,"1-10 (0,8)",brisc,821,writer_reshape_tiled,0,GO,True,X,0x136dc,PC was not in range of any provided ELF files.
+1,"1-10 (0,8)",ncrisc,820,reader_reshape_tiled,0,GO,True,X,0x13a5c,"\n#0 0x00013A5C in invalidate_l1_cache () at ./tt_metal/hw/inc/internal/tt-1xx/risc_common.h 155:60\n#1 cb_reserve_back () at ./tt_metal/hw/inc/api/dataflow/dataflow_api.h 416:28\n#2 CircularBuffer::reserve_back () at ./tt_metal/hw/inc/api/dataflow/circular_buffer.h 39:24\n#3 kernel_main () at ./ttnn/cpp/ttnn/operations/data_movement/reshape_view/device/device/dataflow/reader_reshape_tiled.cpp 68:34\n#4 _start () at ./tt_metal/hw/firmware/src/tt-1xx/ncrisck.cc 73:16"
+1,"1-11 (0,9)",brisc,821,writer_reshape_tiled,0,GO,True,X,0x136a8,PC was not in range of any provided ELF files.
+1,"1-11 (0,9)",ncrisc,820,reader_reshape_tiled,0,GO,True,X,0x13a68,"\n#0 0x00013A68 in cb_reserve_back () at ./tt_metal/hw/inc/api/dataflow/dataflow_api.h 421:60\n#1 CircularBuffer::reserve_back () at ./tt_metal/hw/inc/api/dataflow/circular_buffer.h 39:24\n#2 kernel_main () at ./ttnn/cpp/ttnn/operations/data_movement/reshape_view/device/device/dataflow/reader_reshape_tiled.cpp 68:34\n#3 _start () at ./tt_metal/hw/firmware/src/tt-1xx/ncrisck.cc 73:16"
+1,"16-11 (11,9)",brisc,17,cq_realtime_profiler,0,GO,False,X,0xa140,"\n#0 0x0000A140 in kernel_main () at ./tt_metal/impl/dispatch/kernels/cq_realtime_profiler.cpp 122:114\n#1 _start () at ./tt_metal/hw/firmware/src/tt-1xx/brisck.cc 81:20"
+1,"16-11 (11,9)",ncrisc,18,cq_realtime_profiler_push,0,GO,False,X,0xa508,"\n#0 0x0000A508 in kernel_main () at ./tt_metal/impl/dispatch/kernels/cq_realtime_profiler_push.cpp 151:9\n#1 _start () at ./tt_metal/hw/firmware/src/tt-1xx/ncrisck.cc 73:16"
+2,"16-2 (11,0)",brisc,9,cq_prefetch,0,GO,False,X,0x118d8,"\n#0 0x000118D8 in fetch_q_get_cmds<0> () at ./tt_metal/impl/dispatch/kernels/cq_prefetch.cpp 848:42\n#1 kernel_main_hd () at ./tt_metal/impl/dispatch/kernels/cq_prefetch.cpp 3114:40"
+2,"16-3 (11,1)",brisc,10,cq_dispatch,0,GO,False,X,0xb368,"\n#0 0x0000B368 in CBReader<0, 12, 4, 32, 114688>::acquire_pages<TelemetryBlockGuard<112216, 112220, (& upstream_blocked_counter), true> > () at ./tt_metal/impl/dispatch/kernels/cq_common.hpp 507:52\n#1 CBReaderWithReleasePolicy<0, 12, 4, 1, 142, 0, 32, 114688, NocReleasePolicy>::wait_for_available_data_and_release_old_pages<TelemetryBlockGuard<112216, 112220, (& upstream_blocked_counter), true> > () at ./tt_metal/impl/dispatch/kernels/cq_common.hpp 572:44\n#2 kernel_main () at ./tt_metal/impl/dispatch/kernels/cq_dispatch.cpp 1671:102"
+2,"16-3 (11,1)",trisc0,12,cq_dispatch_subordinate_compute,0,GO,False,X,0xe8a0,"\n#0 0x0000E8A0 in dispatch_subordinate_realtime_profiler () at ./tt_metal/impl/dispatch/kernels/cq_realtime_profiler_dispatch_subordinate.hpp 67:39\n#1 kernel_main () at ./tt_metal/impl/dispatch/kernels/cq_dispatch_subordinate_compute.cpp 16:43\n#2 kernel_main () at ./tt_metal/impl/dispatch/kernels/cq_dispatch_subordinate_compute.cpp 14:6\n#3 run_kernel () at ./tt_metal/hw/ckernels/blackhole/metal/common/chlkc_list.h 38:16\n#4 _start () at ./tt_metal/hw/firmware/src/tt-1xx/trisck.cc 89:15"
+2,"16-3 (11,1)",trisc1,12,cq_dispatch_subordinate_compute,0,GO,False,X,0xecf0,"\n#0 0x0000ECF0 in dispatch_subordinate_telemetry () at ./tt_metal/impl/dispatch/kernels/cq_telemetry_dispatch_subordinate.hpp 151:13\n#1 kernel_main () at ./tt_metal/impl/dispatch/kernels/cq_dispatch_subordinate_compute.cpp 18:35\n#2 run_kernel () at ./tt_metal/hw/ckernels/blackhole/metal/common/chlkc_list.h 38:16\n#3 _start () at ./tt_metal/hw/firmware/src/tt-1xx/trisck.cc 89:15"
+2,"16-3 (11,1)",trisc2,12,cq_dispatch_subordinate_compute,0,GO,False,X,0x7cc8,"\n#0 0x00007CC8 in main () at ./tt_metal/hw/firmware/src/tt-1xx/trisc.cc 135:16"
+2,"16-3 (11,1)",ncrisc,11,cq_dispatch_subordinate,0,GO,False,X,0xdae0,"\n#0 0x0000DAE0 in wrap_gt () at ./tt_metal/impl/dispatch/kernels/cq_common.hpp 63:5\n#1 cb_acquire_pages_dispatch_s<206, 1> () at ./tt_metal/impl/dispatch/kernels/cq_dispatch_subordinate.cpp 324:19\n#2 kernel_main () at ./tt_metal/impl/dispatch/kernels/cq_dispatch_subordinate.cpp 627:70\n#3 _start () at ./tt_metal/hw/firmware/src/tt-1xx/ncrisck.cc 73:16"
+2,"16-11 (11,9)",brisc,21,cq_realtime_profiler,0,GO,False,X,0xa138,"\n#0 0x0000A138 in kernel_main () at ./tt_metal/impl/dispatch/kernels/cq_realtime_profiler.cpp 120:9\n#1 _start () at ./tt_metal/hw/firmware/src/tt-1xx/brisck.cc 81:20"
+2,"16-11 (11,9)",ncrisc,22,cq_realtime_profiler_push,0,GO,False,X,0xa518,"\n#0 0x0000A518 in kernel_main () at ./tt_metal/impl/dispatch/kernels/cq_realtime_profiler_push.cpp 153:29\n#1 _start () at ./tt_metal/hw/firmware/src/tt-1xx/ncrisck.cc 73:16"
+3,"15-2 (11,0)",brisc,13,cq_prefetch,0,GO,False,X,0x118d8,"\n#0 0x000118D8 in fetch_q_get_cmds<0> () at ./tt_metal/impl/dispatch/kernels/cq_prefetch.cpp 848:42\n#1 kernel_main_hd () at ./tt_metal/impl/dispatch/kernels/cq_prefetch.cpp 3114:40"
+3,"15-3 (11,1)",brisc,14,cq_dispatch,0,GO,False,X,0xb368,"\n#0 0x0000B368 in CBReader<0, 12, 4, 32, 114688>::acquire_pages<TelemetryBlockGuard<112216, 112220, (& upstream_blocked_counter), true> > () at ./tt_metal/impl/dispatch/kernels/cq_common.hpp 507:52\n#1 CBReaderWithReleasePolicy<0, 12, 4, 1, 142, 0, 32, 114688, NocReleasePolicy>::wait_for_available_data_and_release_old_pages<TelemetryBlockGuard<112216, 112220, (& upstream_blocked_counter), true> > () at ./tt_metal/impl/dispatch/kernels/cq_common.hpp 572:44\n#2 kernel_main () at ./tt_metal/impl/dispatch/kernels/cq_dispatch.cpp 1671:102"
+3,"15-3 (11,1)",trisc0,16,cq_dispatch_subordinate_compute,0,GO,False,X,0xe95c,"\n#0 0x0000E95C in dispatch_subordinate_realtime_profiler () at ./tt_metal/impl/dispatch/kernels/cq_realtime_profiler_dispatch_subordinate.hpp 67:39\n#1 kernel_main () at ./tt_metal/impl/dispatch/kernels/cq_dispatch_subordinate_compute.cpp 16:43\n#2 kernel_main () at ./tt_metal/impl/dispatch/kernels/cq_dispatch_subordinate_compute.cpp 14:6\n#3 run_kernel () at ./tt_metal/hw/ckernels/blackhole/metal/common/chlkc_list.h 38:16\n#4 _start () at ./tt_metal/hw/firmware/src/tt-1xx/trisck.cc 89:15"
+3,"15-3 (11,1)",trisc1,16,cq_dispatch_subordinate_compute,0,GO,False,X,0xee04,"\n#0 0x0000EE04 in dispatch_subordinate_telemetry () at ./tt_metal/impl/dispatch/kernels/cq_telemetry_dispatch_subordinate.hpp 145:9\n#1 kernel_main () at ./tt_metal/impl/dispatch/kernels/cq_dispatch_subordinate_compute.cpp 18:35\n#2 run_kernel () at ./tt_metal/hw/ckernels/blackhole/metal/common/chlkc_list.h 38:16\n#3 _start () at ./tt_metal/hw/firmware/src/tt-1xx/trisck.cc 89:15"
+3,"15-3 (11,1)",trisc2,16,cq_dispatch_subordinate_compute,0,GO,False,X,0x7cc0,"\n#0 0x00007CC0 in invalidate_l1_cache () at ./tt_metal/hw/inc/internal/tt-1xx/risc_common.h 155:44\n#1 main () at ./tt_metal/hw/firmware/src/tt-1xx/trisc.cc 148:32"
+3,"15-3 (11,1)",ncrisc,15,cq_dispatch_subordinate,0,GO,False,X,0xdbbc,"\n#0 0x0000DBBC in invalidate_l1_cache () at ./tt_metal/hw/inc/internal/tt-1xx/risc_common.h 155:44\n#1 cb_acquire_pages_dispatch_s<206, 1> () at ./tt_metal/impl/dispatch/kernels/cq_dispatch_subordinate.cpp 325:28\n#2 kernel_main () at ./tt_metal/impl/dispatch/kernels/cq_dispatch_subordinate.cpp 627:70\n#3 _start () at ./tt_metal/hw/firmware/src/tt-1xx/ncrisck.cc 73:16"
+3,"15-11 (11,9)",brisc,23,cq_realtime_profiler,0,GO,False,X,0xa1a0,"\n#0 0x0000A1A0 in kernel_main () at ./tt_metal/impl/dispatch/kernels/cq_realtime_profiler.cpp 124:38\n#1 _start () at ./tt_metal/hw/firmware/src/tt-1xx/brisck.cc 81:20"
+3,"15-11 (11,9)",ncrisc,24,cq_realtime_profiler_push,0,GO,False,X,0xa508,"\n#0 0x0000A508 in kernel_main () at ./tt_metal/impl/dispatch/kernels/cq_realtime_profiler_push.cpp 151:9\n#1 _start () at ./tt_metal/hw/firmware/src/tt-1xx/ncrisck.cc 73:16"
+
+dump_fast_dispatch.py:
+  Failed to read symbol last_wait_count from kernel /home/ttuser/.cache/tt-metal-cache/1141417705779835698/kernels/cq_dispatch/9704630953122993468/brisc/brisc.elf with error brisc is not halted
+  Failed to read symbol last_wait_stream from kernel /home/ttuser/.cache/tt-metal-cache/1141417705779835698/kernels/cq_dispatch/9704630953122993468/brisc/brisc.elf with error brisc is not halted
+  Failed to read symbol last_event from kernel /home/ttuser/.cache/tt-metal-cache/1141417705779835698/kernels/cq_dispatch/9704630953122993468/brisc/brisc.elf with error brisc is not halted
+  Failed to read circular_buffer_fence for kernel cq_dispatch
+  Failed to read symbol cmd_ptr from kernel /home/ttuser/.cache/tt-metal-cache/1141417705779835698/kernels/cq_dispatch/9704630953122993468/brisc/brisc.elf with error brisc is not halted
+  Failed to read sem_minus_local for kernel cq_dispatch. There may be a problem with the dispatcher kernel.
+Dev,Loc,RiscV,Loc,Proc,Kernel Name,worker_type,cq_id,servicing_device_id
+0,"15-2 (11,0)",brisc,"15-2 (11,0)",brisc,cq_prefetch,PREFETCH_HD,0,0
+0,"15-3 (11,1)",brisc,"15-3 (11,1)",brisc,cq_dispatch,DISPATCH_HD,0,0
+1,"16-2 (11,0)",brisc,"16-2 (11,0)",brisc,cq_prefetch,PREFETCH_HD,0,1
+1,"16-3 (11,1)",brisc,"16-3 (11,1)",brisc,cq_dispatch,DISPATCH_HD,0,1
+2,"16-2 (11,0)",brisc,"16-2 (11,0)",brisc,cq_prefetch,PREFETCH_HD,0,2
+2,"16-3 (11,1)",brisc,"16-3 (11,1)",brisc,cq_dispatch,DISPATCH_HD,0,2
+3,"15-2 (11,0)",brisc,"15-2 (11,0)",brisc,cq_prefetch,PREFETCH_HD,0,3
+3,"15-3 (11,1)",brisc,"15-3 (11,1)",brisc,cq_dispatch,DISPATCH_HD,0,3
+
+dump_lightweight_asserts.py:
+  pass
+
+dump_watcher_ringbuffer.py:
+  pass
+
+firmware_versions.py:
+Dev,ETH FW,BM App FW,BM BL FW,Flash Bundle,CM FW
+0,1.11.0,0.27.0.0,0.0.0.0,19.11.0.0,0.33.0.0
+1,1.11.0,0.27.0.0,0.0.0.0,19.11.0.0,0.33.0.0
+2,1.11.0,0.27.0.0,0.0.0.0,19.11.0.0,0.33.0.0
+3,1.11.0,0.27.0.0,0.0.0.0,19.11.0.0,0.33.0.0
+
+system_info.py:
+OS,Version,Kernel,Machine,KMD,UMD,tt-exalens
+Linux,24.04,7.0.0-28-generic,x86_64,2.9.0,0.9.9,0.3.30
+
+check_arc.py:
+Dev,Loc,Postcode,Up time,Clock MHz,Heartbeats/s
+0,"8-0 (a0,0)",N/A,0:03:08.100000,800,9.998475202297707
+1,"8-0 (a0,0)",N/A,0:03:08.100000,800,9.99835911419066
+2,"8-0 (a0,0)",N/A,0:03:08.100000,800,9.998341135121704
+3,"8-0 (a0,0)",N/A,0:03:08,800,9.998320907146244
+
+check_broken_components.py:
+  Device 0: eth [13-1 (e0,6)]: erisc1: Was halted by triage but is no longer halted - core was broken during triage.
+  Device 0: functional_workers [15-2 (11,0)]: brisc: Was halted by triage but is no longer halted - core was broken during triage.
+  Device 0: functional_workers [15-3 (11,1)]: brisc: Was halted by triage but is no longer halted - core was broken during triage.
+  Device 0: functional_workers [6-5 (4,3)]: brisc: Was halted by triage but is no longer halted - core was broken during triage.
+  Device 0: functional_workers [1-8 (0,6)]: brisc: Was halted by triage but is no longer halted - core was broken during triage.
+  Device 0: functional_workers [15-9 (11,7)]: brisc: Was halted by triage but is no longer halted - core was broken during triage.
+  Device 0: functional_workers [4-10 (2,8)]: brisc: Was halted by triage but is no longer halted - core was broken during triage.
+  Device 0: functional_workers [7-10 (5,8)]: brisc: Was halted by triage but is no longer halted - core was broken during triage.
+  Device 1: eth [7-1 (e0,10)]: erisc0: Was halted by triage but is no longer halted - core was broken during triage.
+  Device 1: eth [6-1 (e0,8)]: erisc0: Was halted by triage but is no longer halted - core was broken during triage.
+  Device 1: eth [6-1 (e0,8)]: erisc1: Was halted by triage but is no longer halted - core was broken during triage.
+  Device 1: eth [13-1 (e0,6)]: erisc0: Was halted by triage but is no longer halted - core was broken during triage.
+  Device 1: eth [16-1 (e0,1)]: erisc1: Was halted by triage but is no longer halted - core was broken during triage.
+  Device 1: eth [1-1 (e0,0)]: erisc0: Was halted by triage but is no longer halted - core was broken during triage.
+  Device 1: eth [1-1 (e0,0)]: erisc1: Was halted by triage but is no longer halted - core was broken during triage.
+  Device 1: functional_workers [10-2 (7,0)]: brisc: Was halted by triage but is no longer halted - core was broken during triage.
+  Device 1: functional_workers [14-2 (9,0)]: brisc: Was halted by triage but is no longer halted - core was broken during triage.
+  Device 1: functional_workers [12-4 (8,2)]: brisc: Was halted by triage but is no longer halted - core was broken during triage.
+  Device 1: functional_workers [12-5 (8,3)]: brisc: Was halted by triage but is no longer halted - core was broken during triage.
+  Device 1: functional_workers [3-6 (2,4)]: brisc: Was halted by triage but is no longer halted - core was broken during triage.
+  Device 1: functional_workers [7-6 (6,4)]: brisc: Was halted by triage but is no longer halted - core was broken during triage.
+  Device 1: functional_workers [4-7 (3,5)]: brisc: Was halted by triage but is no longer halted - core was broken during triage.
+  Device 1: functional_workers [14-10 (9,8)]: brisc: Was halted by triage but is no longer halted - core was broken during triage.
+  Device 1: eth [1-1 (e0,0)]: erisc0: Was halted by triage but is no longer halted - core was broken during triage.
+  Device 1: eth [1-1 (e0,0)]: erisc1: Was halted by triage but is no longer halted - core was broken during triage.
+  Device 1: eth [13-1 (e0,6)]: erisc0: Was halted by triage but is no longer halted - core was broken during triage.
+  Device 1: eth [6-1 (e0,8)]: erisc0: Was halted by triage but is no longer halted - core was broken during triage.
+  Device 1: eth [6-1 (e0,8)]: erisc1: Was halted by triage but is no longer halted - core was broken during triage.
+  Device 1: eth [7-1 (e0,10)]: erisc0: Was halted by triage but is no longer halted - core was broken during triage.
+  Device 2: eth [10-1 (e0,11)]: erisc0: Was halted by triage but is no longer halted - core was broken during triage.
+  Device 2: eth [10-1 (e0,11)]: erisc1: Was halted by triage but is no longer halted - core was broken during triage.
+  Device 2: functional_workers [1-3 (0,1)]: brisc: Was halted by triage but is no longer halted - core was broken during triage.
+  Device 2: functional_workers [3-4 (2,2)]: brisc: Was halted by triage but is no longer halted - core was broken during triage.
+  Device 2: functional_workers [6-5 (5,3)]: brisc: Was halted by triage but is no longer halted - core was broken during triage.
+  Device 2: functional_workers [3-6 (2,4)]: brisc: Was halted by triage but is no longer halted - core was broken during triage.
+  Device 2: functional_workers [3-8 (2,6)]: brisc: Was halted by triage but is no longer halted - core was broken during triage.
+  Device 2: functional_workers [13-10 (9,8)]: brisc: Was halted by triage but is no longer halted - core was broken during triage.
+  Device 2: functional_workers [5-11 (4,9)]: brisc: Was halted by triage but is no longer halted - core was broken during triage.
+  Device 2: functional_workers [16-11 (11,9)]: brisc: Was halted by triage but is no longer halted - core was broken during triage.
+  Device 2: eth [10-1 (e0,11)]: erisc0: Was halted by triage but is no longer halted - core was broken during triage.
+  Device 2: eth [10-1 (e0,11)]: erisc1: Was halted by triage but is no longer halted - core was broken during triage.
+  Device 3: eth [13-1 (e0,6)]: erisc0: Was halted by triage but is no longer halted - core was broken during triage.
+  Device 3: functional_workers [13-2 (9,0)]: brisc: Was halted by triage but is no longer halted - core was broken during triage.
+  Device 3: functional_workers [4-3 (3,1)]: brisc: Was halted by triage but is no longer halted - core was broken during triage.
+  Device 3: functional_workers [12-3 (8,1)]: brisc: Was halted by triage but is no longer halted - core was broken during triage.
+  Device 3: functional_workers [12-4 (8,2)]: brisc: Was halted by triage but is no longer halted - core was broken during triage.
+  Device 3: functional_workers [10-5 (6,3)]: brisc: Was halted by triage but is no longer halted - core was broken during triage.
+  Device 3: functional_workers [3-10 (2,8)]: brisc: Was halted by triage but is no longer halted - core was broken during triage.
+  Device 3: functional_workers [12-10 (8,8)]: brisc: Was halted by triage but is no longer halted - core was broken during triage.
+Device,Broken Cores
+0,"brisc: 4-10 (2,8), 1-8 (0,6), 15-2 (11,0), 15-3 (11,1), 15-9 (11,7), 6-5 (4,3), 7-10 (5,8)\nerisc1: 13-1 (e0,6)"
+1,"erisc0: 6-1 (e0,8), 13-1 (e0,6), 1-1 (e0,0), 7-1 (e0,10)\nbrisc: 3-6 (2,4), 7-6 (6,4), 14-2 (9,0), 12-5 (8,3), 12-4 (8,2), 4-7 (3,5), 14-10 (9,8), 10-2 (7,0)\nerisc1: 6-1 (e0,8), 1-1 (e0,0), 16-1 (e0,1)"
+2,"brisc: 3-8 (2,6), 6-5 (5,3), 16-11 (11,9), 5-11 (4,9), 1-3 (0,1), 13-10 (9,8), 3-6 (2,4), 3-4 (2,2)\nerisc0: 10-1 (e0,11)\nerisc1: 10-1 (e0,11)"
+3,"brisc: 4-3 (3,1), 12-3 (8,1), 13-2 (9,0), 12-4 (8,2), 10-5 (6,3), 3-10 (2,8), 12-10 (8,8)\nerisc0: 13-1 (e0,6)"
