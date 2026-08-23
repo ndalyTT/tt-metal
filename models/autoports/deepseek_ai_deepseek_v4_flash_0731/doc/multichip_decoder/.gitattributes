@@ -1,0 +1,5 @@
+# Captured command/device logs contain intentional fixed-width padded tables.
+*.log -whitespace
+# tt-perf-report emits CRLF CSV and fixed-width text tables; keep them exact.
+tracy/**/*.csv -whitespace
+tracy/**/*.txt -whitespace

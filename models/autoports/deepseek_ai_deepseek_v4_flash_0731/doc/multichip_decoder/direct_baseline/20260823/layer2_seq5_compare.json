@@ -1,0 +1,108 @@
+{
+  "actual_label": "multichip",
+  "actual_path": "/tmp/deepseek_v4_flash_multichip_direct_20260823/multichip_layer2_seq5.pt",
+  "comparisons": [
+    {
+      "actual_shape": [
+        1,
+        5,
+        4,
+        4096
+      ],
+      "expected_shape": [
+        1,
+        5,
+        4,
+        4096
+      ],
+      "max_abs": 0.40234375,
+      "name": "prefill",
+      "pcc": 0.9988804587937269,
+      "pcc_pass": true,
+      "shape_match": true
+    },
+    {
+      "actual_shape": [
+        1,
+        1,
+        4,
+        4096
+      ],
+      "expected_shape": [
+        1,
+        1,
+        4,
+        4096
+      ],
+      "max_abs": 0.2734375,
+      "name": "decode",
+      "pcc": 0.9985626774952087,
+      "pcc_pass": true,
+      "shape_match": true
+    },
+    {
+      "actual_shape": [
+        1,
+        1,
+        4,
+        4096
+      ],
+      "expected_shape": [
+        1,
+        1,
+        4,
+        4096
+      ],
+      "max_abs": 0.2734375,
+      "name": "decode_repeat",
+      "pcc": 0.9985626774952087,
+      "pcc_pass": true,
+      "shape_match": true
+    },
+    {
+      "actual_shape": [
+        1,
+        1,
+        4,
+        4096
+      ],
+      "expected_shape": [
+        1,
+        1,
+        4,
+        4096
+      ],
+      "max_abs": 0.2265625,
+      "name": "advancing_decode_1",
+      "pcc": 0.999349478968765,
+      "pcc_pass": true,
+      "shape_match": true
+    },
+    {
+      "actual_shape": [
+        1,
+        1,
+        4,
+        4096
+      ],
+      "expected_shape": [
+        1,
+        1,
+        4,
+        4096
+      ],
+      "max_abs": 0.26904296875,
+      "name": "advancing_decode_2",
+      "pcc": 0.9988458357908339,
+      "pcc_pass": true,
+      "shape_match": true
+    }
+  ],
+  "expected_label": "optimized",
+  "expected_path": "/tmp/deepseek_v4_flash_multichip_direct_20260823/optimized_layer2_seq5.pt",
+  "extra_actual": [],
+  "minimum_pcc": 0.995,
+  "missing_from_actual": [],
+  "pcc_pass": true,
+  "schema_version": 1
+}

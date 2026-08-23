@@ -1,0 +1,209 @@
+{
+  "checkpoint": "/home/ttuser/deepseekv4flash/model_assets/DeepSeek-V4-Flash-0731",
+  "command": [
+    "/home/ttuser/deepseekv4flash/tt-metal/python_env/bin/python",
+    "models/autoports/deepseek_ai_deepseek_v4_flash_0731/tests/run_multichip_full_context_oracle.py",
+    "--checkpoint",
+    "/home/ttuser/deepseekv4flash/model_assets/DeepSeek-V4-Flash-0731",
+    "--layer",
+    "0",
+    "--max-context",
+    "1048576",
+    "--trace-region-size",
+    "268435456",
+    "--trace-replays",
+    "3",
+    "--minimum-pcc",
+    "0.995",
+    "--artifact-json",
+    "models/autoports/deepseek_ai_deepseek_v4_flash_0731/doc/multichip_decoder/final_selected_full_context_layer0_1m_20260823.json"
+  ],
+  "cyclic_cache_write_evidence": {
+    "adjacent_uses_distinct_slot": true,
+    "adjacent_write": {
+      "all_ranks_equal": true,
+      "finite": true,
+      "logical_position": 1048574,
+      "physical_row": 30,
+      "rank_sha256": [
+        "09b7ddbcc58dfd8f245ce65074f6bcd082334dfe9df682a8ab55ca984a922e9c",
+        "09b7ddbcc58dfd8f245ce65074f6bcd082334dfe9df682a8ab55ca984a922e9c",
+        "09b7ddbcc58dfd8f245ce65074f6bcd082334dfe9df682a8ab55ca984a922e9c",
+        "09b7ddbcc58dfd8f245ce65074f6bcd082334dfe9df682a8ab55ca984a922e9c"
+      ]
+    },
+    "all_rank_writes_equal": true,
+    "final_after_trace_capture": {
+      "all_ranks_equal": true,
+      "finite": true,
+      "logical_position": 1048575,
+      "physical_row": 31,
+      "rank_sha256": [
+        "4333a17c7512adc86f4d4e1fcae19aef5376d7d0841c35f7591aae65c452245d",
+        "4333a17c7512adc86f4d4e1fcae19aef5376d7d0841c35f7591aae65c452245d",
+        "4333a17c7512adc86f4d4e1fcae19aef5376d7d0841c35f7591aae65c452245d",
+        "4333a17c7512adc86f4d4e1fcae19aef5376d7d0841c35f7591aae65c452245d"
+      ]
+    },
+    "final_overwrote_wrapped_value": true,
+    "final_rewrite": {
+      "all_ranks_equal": true,
+      "finite": true,
+      "logical_position": 1048575,
+      "physical_row": 31,
+      "rank_sha256": [
+        "4333a17c7512adc86f4d4e1fcae19aef5376d7d0841c35f7591aae65c452245d",
+        "4333a17c7512adc86f4d4e1fcae19aef5376d7d0841c35f7591aae65c452245d",
+        "4333a17c7512adc86f4d4e1fcae19aef5376d7d0841c35f7591aae65c452245d",
+        "4333a17c7512adc86f4d4e1fcae19aef5376d7d0841c35f7591aae65c452245d"
+      ]
+    },
+    "physical_ring_rows": 160,
+    "wrapped_aliases_final": true,
+    "wrapped_write": {
+      "all_ranks_equal": true,
+      "finite": true,
+      "logical_position": 1048415,
+      "physical_row": 31,
+      "rank_sha256": [
+        "8a4960321e87f95f03b47253eacc4ac378930e0a6359f73e4c0aaf4d39b6d8ac",
+        "8a4960321e87f95f03b47253eacc4ac378930e0a6359f73e4c0aaf4d39b6d8ac",
+        "8a4960321e87f95f03b47253eacc4ac378930e0a6359f73e4c0aaf4d39b6d8ac",
+        "8a4960321e87f95f03b47253eacc4ac378930e0a6359f73e4c0aaf4d39b6d8ac"
+      ]
+    }
+  },
+  "decode_output": {
+    "finite": true,
+    "mean": -0.005234876181930304,
+    "std": 0.8707675933837891
+  },
+  "decode_position": 1048575,
+  "dram_after_build": {
+    "allocated_bytes": 1266074624,
+    "free_bytes": 32644220928,
+    "total_bytes": 33910295552
+  },
+  "fabric_runtime": {
+    "disable_fabric_two_erisc": "1",
+    "fabric_links_retained": true,
+    "router_payload_bytes": 8192
+  },
+  "gathered_attention_oracle": {
+    "actual_finite": true,
+    "bank_finite": true,
+    "bank_nonfinite_first_rows": [],
+    "bank_nonfinite_last_rows": [],
+    "bank_nonfinite_row_count": 0,
+    "capture_phase": "first synchronized eager warmup inside gathered attention",
+    "compressed_bank_nonfinite_row_count": 0,
+    "expected_finite": true,
+    "gathered_bank_rows": 128,
+    "local_bank_nonfinite_row_count": 0,
+    "logits_finite": true,
+    "logits_max": 0.8436446785926819,
+    "logits_min": -3.1826157569885254,
+    "max_abs": 0.0011743716895580292,
+    "pcc": 0.9996950792103342,
+    "pcc_pass": true,
+    "probabilities_finite": true,
+    "probability_sum_max": 0.9930676221847534,
+    "probability_sum_min": 0.9648892879486084,
+    "q_finite": true,
+    "selected_rows_per_query": 128
+  },
+  "gathered_softmax_variant": "current",
+  "layer": 0,
+  "layer_kind": {
+    "attention": "sliding_window",
+    "router": "hash_moe"
+  },
+  "max_context": 1048576,
+  "mesh_graph_descriptor": null,
+  "minimum_pcc": 0.995,
+  "multichip_strategy": {
+    "ccl_num_links": 2,
+    "mesh_shape": [
+      4,
+      1
+    ],
+    "topology": "ring",
+    "tp_axis": 0,
+    "tp_degree": 4
+  },
+  "oracle": "independent Torch gathered-attention math plus exact physical cache samples",
+  "page_tables": {
+    "compressed": null,
+    "local": {
+      "algorithm": "reverse",
+      "first_pages": [
+        32767,
+        32766,
+        32765,
+        32764,
+        32763,
+        32762,
+        32761,
+        32760
+      ],
+      "last_pages": [
+        7,
+        6,
+        5,
+        4,
+        3,
+        2,
+        1,
+        0
+      ],
+      "non_identity": true,
+      "page_count": 32768,
+      "sha256": "be8ba1981640a827c3565f9731954d76227f85a745256ed38d872b11c6bc00bb"
+    }
+  },
+  "runtime_fallback_audit": {
+    "complete_full_context_graph_completed": true,
+    "throw_exception_on_fallback": true
+  },
+  "schema_version": 1,
+  "seeded_cache_ranges": {
+    "local": [
+      {
+        "cache_dtype": "DataType.BFLOAT8_B",
+        "full_range_verification": null,
+        "logical_page_end": 32768,
+        "logical_page_start": 32764,
+        "physical_pages": [
+          3,
+          2,
+          1,
+          0
+        ],
+        "physical_ring_pages": 5,
+        "samples": [
+          {
+            "exact": true,
+            "logical_row": 1048448,
+            "physical_row": 96
+          },
+          {
+            "exact": true,
+            "logical_row": 1048512,
+            "physical_row": 32
+          },
+          {
+            "exact": true,
+            "logical_row": 1048575,
+            "physical_row": 31
+          }
+        ]
+      }
+    ]
+  },
+  "status": "passed",
+  "timestamp_utc": "2026-08-23T03:55:50.777562+00:00",
+  "topology_experiment": "grouped_o_a_split_shared_dram",
+  "trace_region_size": 268435456,
+  "trace_replays": 3,
+  "traced_decode_deterministic": true
+}

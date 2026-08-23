@@ -1,0 +1,126 @@
+2026-08-22 23:42:26.289 | DEBUG    | ttnn:<module>:78 - Initial ttnn.CONFIG:
+Config{cache_path=/home/ttuser/.cache/ttnn,model_cache_path=/home/ttuser/.cache/ttnn/models,tmp_dir=/tmp/ttnn,enable_model_cache=false,enable_fast_runtime_mode=true,validate_program_args=false,throw_exception_on_fallback=false,enable_logging=false,enable_graph_report=false,enable_graph_python_stack_traces=false,enable_detailed_buffer_report=false,enable_detailed_tensor_report=false,enable_comparison_mode=false,comparison_mode_should_raise_exception=false,comparison_mode_pcc=0.9999,root_report_path=generated/ttnn/reports,report_name=std::nullopt,std::nullopt}
+SMOKE_START
+ENV_TT_MESH_GRAPH_DESC_PATH=<ABSENT>
+ENV_TT_METAL_DISABLE_MULTI_AERISC=<ABSENT>
+ENV_TT_METAL_DISABLE_FABRIC_TWO_ERISC=<ABSENT>
+2026-08-22 23:42:26.325 | info     |          Device | Opening user mode device driver (tt_cluster.cpp:227)
+2026-08-22 23:42:26.325 | info     |             UMD | Cluster constructor started. (cluster.cpp:389)
+2026-08-22 23:42:26.325 | info     |             UMD | Creating TopologyDiscovery for architecture: blackhole (topology_discovery.cpp:96)
+2026-08-22 23:42:26.325 | info     |             UMD | Starting topology discovery. (topology_discovery.cpp:115)
+2026-08-22 23:42:26.336 | info     |             UMD | Established firmware bundle version: 19.11.0 (topology_discovery.cpp:575)
+2026-08-22 23:42:26.336 | info     |             UMD | Completed topology discovery. (topology_discovery.cpp:119)
+2026-08-22 23:42:26.414 | info     |             UMD | Opening local chip ids/PCIe ids: {0, 1, 2, 3}/[0, 1, 2, 3] and remote chip ids {} (cluster.cpp:173)
+2026-08-22 23:42:26.414 | info     |             UMD | IOMMU: enabled (cluster.cpp:147)
+2026-08-22 23:42:26.414 | info     |             UMD | KMD version: 2.9.0 (cluster.cpp:150)
+2026-08-22 23:42:26.414 | info     |             UMD | Cluster constructor completed. (cluster.cpp:648)
+2026-08-22 23:42:26.416 | info     |             UMD | Starting devices in cluster (cluster.cpp:1188)
+2026-08-22 23:42:26.673 | info     |             UMD | Starting devices in cluster completed. (cluster.cpp:1196)
+2026-08-22 23:42:27.660 | info     |     Distributed | Using auto discovery to generate mesh graph. (metal_env.cpp:424)
+2026-08-22 23:42:27.660 | info     |     Distributed | Constructing control plane using auto-discovery (no mesh graph descriptor). (metal_env.cpp:486)
+2026-08-22 23:42:27.660 | warning  |          Always | Unknown motherboard 'B850M-C' for chip_id=2 (bus_id=0x3) — falling back to bus_id as tray_id. Add this motherboard and its bus IDs to mobo_to_bus_ids in physical_system_discovery.cpp. (physical_system_discovery.cpp:119)
+2026-08-22 23:42:27.660 | info     |          Fabric | Logical multi-mesh adjacency: intermesh degree histogram {0:1}; intra-mesh degree histograms mesh0 {2:4} (topology_mapper_utils.cpp:3341)
+2026-08-22 23:42:27.660 | info     |          Fabric | Physical multi-mesh adjacency: intermesh degree histogram {0:1}; intra-mesh degree histograms mesh0 {2:4} (topology_mapper_utils.cpp:3349)
+FABRIC_CONFIG=FabricConfig.FABRIC_2D_TORUS_XY
+RELIABILITY_MODE=RELAXED_INIT
+FABRIC_TENSIX_CONFIG=DISABLED
+FABRIC_UDM_MODE=DISABLED
+FABRIC_MANAGER_MODE=DEFAULT
+ROUTER_PAYLOAD_BYTES=14336
+MESH_SHAPE=(4,1)
+L1_SMALL_SIZE=2048
+2026-08-22 23:42:27.705 | info     |           Metal | Initializing Fabric (fabric_firmware_initializer.cpp:296)
+2026-08-22 23:42:32.425 | info     |           Metal | Fabric initialized on 4 devices (fabric_firmware_initializer.cpp:444)
+2026-08-22 23:42:32.425 | info     |           Metal | Fabric Initialized with config FabricConfig::FABRIC_2D_TORUS_XY (fabric_firmware_initializer.cpp:313)
+2026-08-22 23:42:43.716 | error    |           Metal | Fabric Router Sync: Timeout after 10000 ms on Device 0. Expected status 0xa2b2c2d2 (LOCAL_HANDSHAKE_COMPLETE) at edm_status_address=0x00015c90. Per-router status: (fabric_firmware_initializer.cpp:206)
+2026-08-22 23:42:43.716 | error    |           Metal |   master chan= 2 logical=e0-2 (LOGICAL) status=0xa1b1c1d1 (REMOTE_HANDSHAKE_COMPLETE)  <-- least progress (fabric_firmware_initializer.cpp:218)
+2026-08-22 23:42:43.716 | error    |           Metal |   sub    chan= 4 logical=e0-4 (LOGICAL) status=0xa1b1c1d1 (REMOTE_HANDSHAKE_COMPLETE)  <-- least progress (fabric_firmware_initializer.cpp:218)
+2026-08-22 23:42:43.716 | error    |           Metal |   sub    chan= 8 logical=e0-8 (LOGICAL) status=0xa1b1c1d1 (REMOTE_HANDSHAKE_COMPLETE)  <-- least progress (fabric_firmware_initializer.cpp:218)
+2026-08-22 23:42:43.716 | error    |           Metal |   sub    chan= 9 logical=e0-9 (LOGICAL) status=0xa1b1c1d1 (REMOTE_HANDSHAKE_COMPLETE)  <-- least progress (fabric_firmware_initializer.cpp:218)
+2026-08-22 23:42:43.716 | error    |           Metal | Earliest init stage reached: REMOTE_HANDSHAKE_COMPLETE (4 core(s) stuck at this stage). (fabric_firmware_initializer.cpp:227)
+2026-08-22 23:42:43.716 | error    |           Metal | Hint: remote (ethernet) handshake completed but local (intra-device, master <-> subordinate) handshake did not. Master expects 4 router(s) on this device. Likely causes: (1) master was configured with the wrong router count, so it is waiting on notifications from routers that will never signal; (2) one or more subordinate routers is corrupted or stuck before reaching the local-handshake notify step. (fabric_firmware_initializer.cpp:230)
+2026-08-22 23:42:43.716 | critical |          Always | TT_THROW: Fabric Router Sync: Timeout after 10000 ms on Device 0: expected status 0xa2b2c2d2. Master chan=2 got 0xa1b1c1d1. furthest-behind stage: REMOTE_HANDSHAKE_COMPLETE (4 core(s), e.g. chan=2 got 0xa1b1c1d1). Hint: remote (ethernet) handshake completed but local (intra-device, master <-> subordinate) handshake did not. Master expects 4 router(s) on this device. Likely causes: (1) master was configured with the wrong router count, so it is waiting on notifications from routers that will never signal; (2) one or more subordinate routers is corrupted or stuck before reaching the local-handshake notify step. See error log above for per-core status breakdown. (assert.hpp:104)
+FABRIC_DISABLED=FabricConfig.DISABLED
+Traceback (most recent call last):
+  File "/home/ttuser/deepseekv4flash/tt-metal/models/autoports/deepseek_ai_deepseek_v4_flash_0731/doc/multichip_decoder/triage/torus_xy_quietbox_fabric_smoke.py", line 93, in <module>
+    main()
+  File "/home/ttuser/deepseekv4flash/tt-metal/models/autoports/deepseek_ai_deepseek_v4_flash_0731/doc/multichip_decoder/triage/torus_xy_quietbox_fabric_smoke.py", line 45, in main
+    mesh = ttnn.open_mesh_device(mesh_shape=ttnn.MeshShape(4, 1), l1_small_size=2048)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ttuser/deepseekv4flash/tt-metal/ttnn/ttnn/distributed/distributed.py", line 671, in open_mesh_device
+    return ttnn._ttnn.multi_device.open_mesh_device(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: TT_THROW @ /home/ttuser/deepseekv4flash/tt-metal/tt_metal/impl/device/firmware/fabric_firmware_initializer.cpp:271: tt::exception
+info:
+Fabric Router Sync: Timeout after 10000 ms on Device 0: expected status 0xa2b2c2d2. Master chan=2 got 0xa1b1c1d1. furthest-behind stage: REMOTE_HANDSHAKE_COMPLETE (4 core(s), e.g. chan=2 got 0xa1b1c1d1). Hint: remote (ethernet) handshake completed but local (intra-device, master <-> subordinate) handshake did not. Master expects 4 router(s) on this device. Likely causes: (1) master was configured with the wrong router count, so it is waiting on notifications from routers that will never signal; (2) one or more subordinate routers is corrupted or stuck before reaching the local-handshake notify step. See error log above for per-core status breakdown.
+backtrace:
+ --- /home/ttuser/deepseekv4flash/tt-metal/ttnn/ttnn/../../build/lib/libtt_metal.so(+0xb9bcc1) [0x76e5db99bcc1]
+ --- /home/ttuser/deepseekv4flash/tt-metal/ttnn/ttnn/../../build/lib/libtt_metal.so(+0xb945e0) [0x76e5db9945e0]
+ --- /home/ttuser/deepseekv4flash/tt-metal/ttnn/ttnn/../../build/lib/libtt_metal.so(+0xb9037e) [0x76e5db99037e]
+ --- tt::tt_metal::FabricFirmwareInitializer::wait_for_fabric_router_sync(unsigned int) const
+ --- tt::tt_metal::FabricFirmwareInitializer::configure()
+ --- tt::tt_metal::DeviceManager::initialize_fabric_and_dispatch_fw()
+ --- tt::tt_metal::distributed::MeshDeviceImpl::create(ttsl::StrongType<int, tt::tt_metal::ContextIdTag>, tt::tt_metal::distributed::MeshDeviceConfig const&, unsigned long, unsigned long, unsigned long, tt::tt_metal::DispatchCoreConfig const&, std::span<unsigned int const, 18446744073709551615ul>, unsigned long)
+ --- tt::tt_metal::distributed::MeshDevice::create(tt::tt_metal::distributed::MeshDeviceConfig const&, unsigned long, unsigned long, unsigned long, tt::tt_metal::DispatchCoreConfig const&, std::span<unsigned int const, 18446744073709551615ul>, unsigned long)
+ --- ttnn::distributed::open_mesh_device(unsigned long, unsigned long, unsigned long, tt::tt_metal::DispatchCoreConfig const&, std::optional<tt::tt_metal::distributed::MeshShape> const&, std::optional<tt::tt_metal::distributed::MeshCoordinate> const&, std::vector<int, std::allocator<int> > const&, unsigned long)
+ --- /home/ttuser/deepseekv4flash/tt-metal/ttnn/ttnn/_ttnn.so(+0x88cfab) [0x76e5df48cfab]
+ --- /home/ttuser/deepseekv4flash/tt-metal/ttnn/ttnn/_ttnn.so(+0x366f24) [0x76e5def66f24]
+ --- python_env/bin/python(_PyEval_EvalFrameDefault+0x1c17) [0x18152d7]
+ --- python_env/bin/python(PyEval_EvalCode+0xde) [0x189efa0]
+ --- python_env/bin/python() [0x18af2c9]
+ --- python_env/bin/python() [0x19f7ec5]
+ --- python_env/bin/python(_PyRun_SimpleFileObject+0x106) [0x19f7906]
+ --- python_env/bin/python(_PyRun_AnyFileObject+0x4a) [0x19f768a]
+ --- python_env/bin/python() [0x19f7610]
+ --- python_env/bin/python() [0x19f751d]
+ --- python_env/bin/python() [0x1ad74a3]
+ --- python_env/bin/python() [0x198135f]
+ --- python_env/bin/python() [0x198116c]
+ --- /lib/x86_64-linux-gnu/libc.so.6(+0x2a1ca) [0x76e62362a1ca]
+ --- /lib/x86_64-linux-gnu/libc.so.6(__libc_start_main+0x8b) [0x76e62362a28b]
+ --- python_env/bin/python(_start+0x29) [0x19aaa29]
+
+2026-08-22 23:42:44.201 | info     |    BuildKernels | JIT cache stats: 3/38 hits (7.9%) [3 cached, 12 build-once dedup, 0 merged artifacts, 0 merged genfiles] (build_cache_telemetry.cpp:207)
+2026-08-22 23:42:44.201 | info     |    BuildKernels | JIT telemetry: 3 registered TelemetryTokens (build_cache_telemetry.cpp:230)
+2026-08-22 23:43:04.203 | critical |           Metal | Device 0: Virtual core 29-25, Port status: 0x1, Retrain count: 0x0, Rx link up: 0x1, Train status: 0x2, PCS status: 0x1, SerDes reset status: 0x1, Postcode: 0xc0dea000, ERISC0 reset PC: 0x3560, ERISC1 reset PC: 0x9330, RISC soft reset: 0x0, Heartbeat start: 0xabcd2692, Heartbeat end: 0xabcd2692, Heartbeat changed: false (llrt.cpp:347)
+2026-08-22 23:43:04.203 | critical |          Always | TT_THROW: Device 0: Timed out while waiting for active ethernet core 29-25 to become active again. Try resetting the board. Minimum tt-firmware version is 18.10.0 (assert.hpp:104)
+terminate called after throwing an instance of 'std::runtime_error'
+  what():  TT_THROW @ /home/ttuser/deepseekv4flash/tt-metal/tt_metal/llrt/llrt.cpp:594: tt::exception
+info:
+Device 0: Timed out while waiting for active ethernet core 29-25 to become active again. Try resetting the board. Minimum tt-firmware version is 18.10.0
+backtrace:
+ --- /home/ttuser/deepseekv4flash/tt-metal/ttnn/ttnn/../../build/lib/libtt_metal.so(+0xc75b38) [0x76e5dba75b38]
+ --- tt::llrt::internal_::return_to_base_firmware_and_wait_for_heartbeat(int, tt::xy_pair const&, int)
+ --- tt::tt_metal::RiscFirmwareInitializer::assert_active_ethernet_cores_to_reset(int)
+ --- tt::tt_metal::RiscFirmwareInitializer::teardown(std::unordered_set<tt::tt_metal::InitializerKey, std::hash<tt::tt_metal::InitializerKey>, std::equal_to<tt::tt_metal::InitializerKey>, std::allocator<tt::tt_metal::InitializerKey> >&)
+ --- tt::tt_metal::MetalContext::teardown()
+ --- tt::tt_metal::MetalContext::~MetalContext()
+ --- tt::tt_metal::MetalContext::destroy_instance(bool, ttsl::StrongType<int, tt::tt_metal::ContextIdTag>)
+ --- tt::tt_metal::MetalContext::destroy_all_instances(bool)
+ --- /lib/x86_64-linux-gnu/libc.so.6(+0x47a76) [0x76e623647a76]
+ --- /lib/x86_64-linux-gnu/libc.so.6(+0x47bbe) [0x76e623647bbe]
+ --- /lib/x86_64-linux-gnu/libc.so.6(+0x2a1d1) [0x76e62362a1d1]
+ --- /lib/x86_64-linux-gnu/libc.so.6(__libc_start_main+0x8b) [0x76e62362a28b]
+ --- python_env/bin/python(_start+0x29) [0x19aaa29]
+
+[tt-quietbox:3011559] *** Process received signal ***
+[tt-quietbox:3011559] Signal: Aborted (6)
+[tt-quietbox:3011559] Signal code:  (-6)
+[tt-quietbox:3011559] [ 0] /lib/x86_64-linux-gnu/libc.so.6(+0x45330)[0x76e623645330]
+[tt-quietbox:3011559] [ 1] /lib/x86_64-linux-gnu/libc.so.6(pthread_kill+0x11c)[0x76e62369ec0c]
+[tt-quietbox:3011559] [ 2] /lib/x86_64-linux-gnu/libc.so.6(gsignal+0x1e)[0x76e62364527e]
+[tt-quietbox:3011559] [ 3] /lib/x86_64-linux-gnu/libc.so.6(abort+0xdf)[0x76e6236288ff]
+[tt-quietbox:3011559] [ 4] /lib/x86_64-linux-gnu/libstdc++.so.6(+0xac2b5)[0x76e60baac2b5]
+[tt-quietbox:3011559] [ 5] /lib/x86_64-linux-gnu/libstdc++.so.6(+0xc31ea)[0x76e60bac31ea]
+[tt-quietbox:3011559] [ 6] /lib/x86_64-linux-gnu/libstdc++.so.6(_ZSt10unexpectedv+0x0)[0x76e60baabcac]
+[tt-quietbox:3011559] [ 7] /home/ttuser/deepseekv4flash/tt-metal/ttnn/ttnn/../../build/lib/libtt_metal.so(+0x6c628e)[0x76e5db4c628e]
+[tt-quietbox:3011559] [ 8] /home/ttuser/deepseekv4flash/tt-metal/ttnn/ttnn/../../build/lib/libtt_metal.so(+0xb87381)[0x76e5db987381]
+[tt-quietbox:3011559] [ 9] /home/ttuser/deepseekv4flash/tt-metal/ttnn/ttnn/../../build/lib/libtt_metal.so(_ZN2tt8tt_metal12MetalContext16destroy_instanceEbN4ttsl10StrongTypeIiNS0_12ContextIdTagEEE+0x90)[0x76e5db986970]
+[tt-quietbox:3011559] [10] /home/ttuser/deepseekv4flash/tt-metal/ttnn/ttnn/../../build/lib/libtt_metal.so(_ZN2tt8tt_metal12MetalContext21destroy_all_instancesEb+0xf)[0x76e5db986a4f]
+[tt-quietbox:3011559] [11] /lib/x86_64-linux-gnu/libc.so.6(+0x47a76)[0x76e623647a76]
+[tt-quietbox:3011559] [12] /lib/x86_64-linux-gnu/libc.so.6(+0x47bbe)[0x76e623647bbe]
+[tt-quietbox:3011559] [13] /lib/x86_64-linux-gnu/libc.so.6(+0x2a1d1)[0x76e62362a1d1]
+[tt-quietbox:3011559] [14] /lib/x86_64-linux-gnu/libc.so.6(__libc_start_main+0x8b)[0x76e62362a28b]
+[tt-quietbox:3011559] [15] python_env/bin/python(_start+0x29)[0x19aaa29]
+[tt-quietbox:3011559] *** End of error message ***
+timeout: the monitored command dumped core

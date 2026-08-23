@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "model_id": "deepseek-ai/DeepSeek-V4-Flash-0731",
-  "stage": "optimized-decoder",
+  "stage": "multichip-decoder",
   "hf_advertised_context": 1048576,
   "original_yarn_context": 65536,
   "supported_context": {
@@ -12,7 +12,7 @@
     "prefill": 8192,
     "decode_current_position": 1048575,
     "decode_cache_capacity": 1048576,
-    "batch": 32
+    "batch": 1
   },
   "cache_contract": {
     "page_size": 32,
@@ -35,21 +35,25 @@
       "attention": "sliding_window",
       "router": "hash_moe",
       "full_context_decode_tested": true,
-      "full_context_attention_pcc": 0.9999924143216572
+      "full_context_attention_pcc": 0.9996950792103342,
+      "full_context_trace_replays": 3,
+      "full_context_all_rank_cache_writes_equal": true
     },
     {
       "representative_layer": 2,
       "attention": "compressed_sparse_attention",
       "router": "hash_moe",
-      "full_context_decode_tested": true,
-      "full_context_attention_pcc": 0.9999934807430324
+      "full_context_decode_tested": false,
+      "full_context_note": "ratio-4 CSA full-context cache geometry is covered on selected learned-router layer 4; layer 2 retains its final-selected short real-fabric HF gate"
     },
     {
       "representative_layer": 3,
       "attention": "heavily_compressed_attention",
       "router": "learned_moe",
       "full_context_decode_tested": true,
-      "full_context_attention_pcc": 0.9998789528215033,
+      "full_context_attention_pcc": 0.9999249358313209,
+      "full_context_trace_replays": 3,
+      "full_context_all_rank_cache_writes_equal": true,
       "hca_cache_gather_chunk_rows": 1024,
       "gathered_rows": 8320
     },
@@ -58,7 +62,9 @@
       "attention": "compressed_sparse_attention",
       "router": "learned_moe",
       "full_context_decode_tested": true,
-      "full_context_attention_pcc": 0.9997771101713853
+      "full_context_attention_pcc": 0.9997859880032074,
+      "full_context_trace_replays": 3,
+      "full_context_all_rank_cache_writes_equal": true
     }
   ],
   "prefill_reduction": {
@@ -68,11 +74,15 @@
     "advertised_logical_bf16_hidden_input_bytes": 34359738368,
     "usable_device_dram_bytes_with_trace_reservation": 33910295552,
     "advertised_input_exceeds_usable_dram_bytes": 449442816,
-    "note": "The advertised logical BF16 hidden-stream input alone exceeds usable DRAM before weights, full-context caches, output, or scratch buffers. BFP4 experts and BFP8 caches raise the fully executed single-device prefill boundary from 6616 to the measured 8192-token target without changing public alignment semantics.",
+    "note": "The advertised logical BF16 hidden-stream input alone exceeds usable per-device DRAM before weights, full-context caches, output, or scratch buffers. The final-selected TP4 layer-4 gate executes the supported 8192-token prefill on the complete 4x1 target mesh with real fabric, nonzero input, the 1048576-row cache allocation, HF PCC, direct OptimizedDecoder comparison, traced decode, advancing positions, and exact rank replication.",
     "largest_success": {
       "seq_len": 8192,
-      "artifact": "optimized_decoder/artifacts/final_remediated_capacity_layer4_seq8192.json",
-      "warmed_seconds": 17.108998897019774
+      "max_context": 1048576,
+      "artifact": "multichip_decoder/final_selected_layer4_seq8192_1m_20260823.json",
+      "warmed_seconds": 11.495864256983623,
+      "prefill_pcc": 0.9977549380403653,
+      "direct_optimized_prefill_pcc": 0.9995575758774418,
+      "rank_replication_all_equal": true
     },
     "upper_probe": {
       "seq_len": 16384,
@@ -81,36 +91,654 @@
     }
   },
   "decode_full_context_evidence": [
-    "optimized_decoder/artifacts/final_remediated_full_context_layer0.json",
-    "optimized_decoder/artifacts/final_remediated_full_context_layer2.json",
-    "optimized_decoder/artifacts/final_remediated_full_context_layer3.json",
-    "optimized_decoder/artifacts/final_remediated_full_context_layer4.json"
+    "multichip_decoder/final_selected_full_context_layer0_1m_20260823.json",
+    "multichip_decoder/final_selected_full_context_layer4_1m_20260823.json",
+    "multichip_decoder/final_selected_full_context_layer3_1m_20260823.json"
   ],
+  "full_context_multichip_evidence": {
+    "max_context": 1048576,
+    "decode_current_position": 1048575,
+    "topology": "grouped_o_a_split_shared_dram",
+    "oracle": "independent Torch gathered-attention math plus exact physical cache samples",
+    "reverse_page_tables": true,
+    "trace_replays_per_layer": 3,
+    "traced_decode_deterministic": true,
+    "cyclic_cache_write_findings": {
+      "wrapped_aliases_final": true,
+      "final_overwrote_wrapped_value": true,
+      "adjacent_uses_distinct_slot": true,
+      "all_rank_writes_equal": true,
+      "physical_ring_rows": 160
+    },
+    "layers": {
+      "0": {
+        "attention": "sliding_window",
+        "attention_pcc": 0.9996950792103342,
+        "attention_max_abs": 0.0011743716895580292,
+        "gathered_bank_rows": 128,
+        "seeded_cache_kinds": {"local_physical_ring_pages": 5},
+        "seeded_cache_samples_exact": true,
+        "dram_after_build_allocated_bytes": 1266074624,
+        "artifact": "multichip_decoder/final_selected_full_context_layer0_1m_20260823.json",
+        "log": "multichip_decoder/final_selected_full_context_layer0_1m_20260823.log"
+      },
+      "4": {
+        "attention": "compressed_sparse_attention",
+        "attention_pcc": 0.9997859880032074,
+        "attention_max_abs": 0.0004081958904862404,
+        "gathered_bank_rows": 640,
+        "seeded_cache_kinds": {
+          "local_physical_ring_pages": 5,
+          "compressed_physical_pages": 8192,
+          "compressor_kv_physical_ring_pages": 2,
+          "indexer_physical_pages_including_guard": 8193
+        },
+        "seeded_cache_samples_exact": true,
+        "indexer_selection": {"valid_count": 512, "seeded_edge_hits": 512, "min": 1, "max": 262143},
+        "dram_after_build_allocated_bytes": 1526235136,
+        "artifact": "multichip_decoder/final_selected_full_context_layer4_1m_20260823.json",
+        "log": "multichip_decoder/final_selected_full_context_layer4_1m_20260823.log"
+      },
+      "3": {
+        "attention": "heavily_compressed_attention",
+        "attention_pcc": 0.9999249358313209,
+        "attention_max_abs": 0.0022871047258377075,
+        "gathered_bank_rows": 8320,
+        "seeded_cache_kinds": {
+          "local_physical_ring_pages": 5,
+          "compressed_physical_pages": 256,
+          "compressor_kv_physical_ring_pages": 5
+        },
+        "seeded_cache_samples_exact": true,
+        "compressed_bank_full_range_elements_exact": 4194304,
+        "hca_cache_gather": {
+          "chunk_rows": 1024,
+          "chunked_then_concat_exact": true,
+          "chunked_then_concat_finite": true,
+          "monolithic_exact": false,
+          "monolithic_finite": false,
+          "production_strategy": "chunked_then_concat"
+        },
+        "dram_after_build_allocated_bytes": 1306385408,
+        "artifact": "multichip_decoder/final_selected_full_context_layer3_1m_20260823.json",
+        "log": "multichip_decoder/final_selected_full_context_layer3_1m_20260823.log"
+      }
+    }
+  },
   "long_context_correctness_evidence": {
-    "seq_len": 8161,
+    "seq_len": 8192,
+    "max_context": 1048576,
+    "decode_current_position": 8192,
     "nonzero_input": true,
     "reverse_page_tables": true,
-    "attention_pcc": 0.999930083432462,
-    "prefill_seconds": 17.378275868017226,
-    "physical_cache_samples_exact": true,
-    "artifact": "optimized_decoder/artifacts/final_remediated_long_context_layer4_seq8161.json"
+    "prefill_pcc": 0.9977549380403653,
+    "prefill_max_abs": 1.99609375,
+    "decode_pcc": 0.9988619608675592,
+    "decode_max_abs": 0.21875,
+    "warmed_prefill_seconds": 11.495864256983623,
+    "decode_trace_capture_seconds": 0.23541802808176726,
+    "traced_decode_average_seconds": 0.007486459298525006,
+    "direct_optimized_pcc": {
+      "prefill": 0.9995575758774418,
+      "decode": 0.9994007972529839,
+      "decode_repeat": 0.9994007972529839,
+      "advancing_decode_1": 0.9995912531815204,
+      "advancing_decode_2": 0.9997737235836542
+    },
+    "traced_decode_replays": 10,
+    "traced_decode_validation_replays": 2,
+    "traced_decode_deterministic": true,
+    "advancing_positions": [8193, 8194],
+    "advancing_pcc": [0.9993812445110901, 0.9992845737686648],
+    "distinct_physical_cache_slots": true,
+    "logical_to_physical_rows": {"8192": 32, "8193": 33, "8194": 34},
+    "rank_replication_observations": 5,
+    "rank_replication_all_equal": true,
+    "rank_replication_all_finite": true,
+    "effective_cache": {
+      "logical_physical_pages": {
+        "local": [32768, 5],
+        "compressed": [8192, 8192],
+        "compressor_kv": [32768, 2],
+        "compressor_score": [32768, 2],
+        "indexer_including_guard": [8193, 8193],
+        "indexer_compressor_kv": [32768, 2],
+        "indexer_compressor_score": [32768, 2]
+      },
+      "local_reverse_cycle": [2, 1, 0, 4, 3],
+      "shared_alias_group": ["compressor_kv", "compressor_score", "indexer_compressor_kv", "indexer_compressor_score"]
+    },
+    "artifact": "multichip_decoder/final_selected_layer4_seq8192_1m_20260823.json"
   },
   "non_aligned_coverage": {
     "small": [1, 5],
     "tile_page_boundary": [32, 33],
     "window_boundary": [128, 129],
-    "long_non_divisible": 8161,
+    "long_non_aligned_decode_positions": [8193, 8194, 1048575],
     "largest_supported": 8192,
     "largest_supported_aligned": 8192,
     "exact_boundary_artifacts": [
-      "optimized_decoder/artifacts/final_remediated_layer0_seq33.json",
-      "optimized_decoder/artifacts/final_remediated_layer2_seq5.json",
-      "optimized_decoder/artifacts/final_remediated_layer3_seq129.json",
-      "optimized_decoder/artifacts/final_remediated_capacity_layer4_seq8192.json",
-      "optimized_decoder/artifacts/final_remediated_long_context_layer4_seq8161.json"
+      "multichip_decoder/final_selected_layer0_seq33_20260823.json",
+      "multichip_decoder/final_selected_layer2_seq5_20260823.json",
+      "multichip_decoder/final_selected_layer3_seq129_20260823.json",
+      "multichip_decoder/final_selected_layer4_seq33_20260823.json",
+      "multichip_decoder/final_selected_layer4_seq8192_1m_20260823.json",
+      "multichip_decoder/final_selected_full_context_layer0_1m_20260823.json",
+      "multichip_decoder/final_selected_full_context_layer4_1m_20260823.json",
+      "multichip_decoder/final_selected_full_context_layer3_1m_20260823.json"
     ],
-    "permuted_advancing_artifact": "optimized_decoder/artifacts/final_remediated_layer4_seq33.json"
+    "permuted_advancing_artifact": "multichip_decoder/final_selected_layer4_seq8192_1m_20260823.json"
   },
   "profiled_layer_kinds": [0, 2, 3, 4],
-  "remaining_risk": "Prefill above the measured 8192-token target is not advertised: a 16384-token probe spent the 900-second bound in host graph preparation with healthy idle devices, so it was neither accepted nor mislabeled as a physical-capacity failure. The optimized full-context cache path uses a row-LUT gather below TTNN's single-core L1 sizing limit and exact inline device page-table arithmetic above it; no host mapping fallback is used. Independent batch cache lanes remain serialized by the inherited public cache contract."
+  "multichip_decoder_plan": {
+    "status": "clean_pass_pending_local_commit",
+    "implementation": "tt/multichip_decoder.py",
+    "single_chip_baseline": {
+      "class": "OptimizedDecoder",
+      "commit": "bbb5d3812c9633ac31e7c6c95ccfa30bde3e1691"
+    },
+    "target_hardware": {
+      "device": "Blackhole p300c QuietBox2",
+      "mesh_shape": [4, 1],
+      "tp_degree": 4,
+      "tp_axis": 0,
+      "topology": "ring",
+      "ccl_links": 2,
+      "only_complete_mesh_supported": true,
+      "production_layer_gate_runtime": {
+        "fabric_config": "FABRIC_1D_RING",
+        "reliability": "RELAXED_INIT",
+        "fabric_tensix": "DISABLED",
+        "fabric_udm": "DISABLED",
+        "fabric_manager": "DEFAULT",
+        "disable_fabric_two_erisc": true,
+        "router_payload_bytes": 8192,
+        "trace_region_size_bytes": 268435456,
+        "l1_small_size": 2048
+      }
+    },
+    "tensor_parallel_contract": {
+      "layer_boundary": "replicated [B,S,4,4096]",
+      "q_b_global_local": [[1024, 32768], [1024, 8192]],
+      "q_heads_global_local": [64, 16],
+      "o_groups_global_local": [8, 2],
+      "o_b_global_local": [[8192, 4096], [2048, 4096]],
+      "expert_intermediate_global_local": [2048, 512],
+      "routed_gate_up_packed_global_local": [[1, 256, 4096, 4096], [1, 256, 4096, 1024]],
+      "shared_gate_up_packed_global_local": [[4096, 4096], [4096, 1024]],
+      "collectives_per_layer": {
+        "attention": "one BF16 ring all-reduce",
+        "moe": "one BF16 ring all-reduce after adding routed and shared partials"
+      },
+      "moe": "replicated router and selected top-6 IDs; every active expert is intermediate-TP4; no dense all-expert path",
+      "csa_indexer": "replicated; size-one mesh axis 1 is named as its sequence axis so TP ranks have identical causal geometry",
+      "selected_topology": "grouped_o_a_split_shared_dram",
+      "phase_aware_weight_placement": {
+        "prefill": {
+          "policy": "optimized-interleaved",
+          "grouped_o_a": "interleaved o_a weights",
+          "shared_expert": "interleaved shared-expert weights"
+        },
+        "decode": {
+          "policy": "selected-sharded",
+          "grouped_o_a": "split DRAM-sharded o_a weights",
+          "shared_expert": "DRAM-sharded shared-expert weights"
+        },
+        "selection_rule": "decode sharding is selected only for seq_len=1; prefill retains the optimized interleaved path"
+      }
+    },
+    "kv_cache_contract": {
+      "placement": "replicated because the model has one 512-wide KV head",
+      "dtype": "TT BFP8_B",
+      "page_size": 32,
+      "logical_context_rows": 1048576,
+      "bounded_physical_page_rings": {
+        "local": 5,
+        "csa_raw_history": 2,
+        "hca_raw_history": 5
+      },
+      "full_banks": {
+        "csa_compressed_pages": 8192,
+        "csa_indexer_pages_including_guard": 8193,
+        "hca_compressed_pages": 256
+      },
+      "stack_layer_counts": {
+        "sliding": 2,
+        "csa": 21,
+        "hca": 20
+      },
+      "per_layer_bytes_including_device_metadata": {
+        "sliding": 4412416,
+        "csa": 189336992,
+        "hca": 13402112
+      },
+      "full_stack_bytes_per_device_per_batch_lane": 4252943904,
+      "full_stack_gib_per_device_per_batch_lane": 3.9608626663684845,
+      "max_batch_size_multiplier": true,
+      "logical_permutations": "identity and reverse periodic mappings supported; non-periodic logical permutations rejected",
+      "page_tables_and_current_positions": "replicated",
+      "supported_prefill_unchanged": 8192,
+      "supported_decode_unchanged": 1048576,
+      "production_mesh_validation": true,
+      "production_mesh_validation_scope": "final-selected representative layers 0/2/3/4 passed short HF-oracle and direct OptimizedDecoder real-fabric gates; layer 4 passed S=8192 with a 1048576-row cache and traced advancing decode; layers 0/4/3 passed populated-cache current-position=1048575 independent attention-oracle, reverse-table, wrap/overwrite, distinct-slot, all-rank write, and traced-replay checks; final-selected profiler and watcher evidence landed; fresh independent stage review returned clean-pass. Local commit remains pending",
+      "diagnostic_reverse_page_table_validation": true,
+      "cyclic_cache_diagnostics": [
+        "multichip_decoder/triage/host_reduced_decode_layer0_seq129_cyclic_cache_20260823.json",
+        "multichip_decoder/triage/host_reduced_decode_layer3_seq129_cyclic_cache_20260823.json",
+        "multichip_decoder/triage/host_reduced_decode_layer4_seq33_cyclic_cache_20260823.json"
+      ]
+    },
+    "real_weight_four_rank_diagnostics": {
+      "fabric": "disabled",
+      "reductions": "host composed; diagnostic only",
+      "ccl_validated": false,
+      "trace_validated": false,
+      "latency_valid": false,
+      "layers": {
+        "0": {"seq_len": 33, "prefill_pcc": 0.9959430555192118, "decode_pcc": 0.9960102556206982},
+        "2": {"seq_len": 5, "prefill_pcc": 0.9991705536645631, "decode_pcc": 0.9983935894361191},
+        "3": {"seq_len": 129, "prefill_pcc": 0.9977393145792302, "decode_pcc": 0.9986977721954686},
+        "4": {"seq_len": 33, "prefill_pcc": 0.9985116979816215, "decode_pcc": 0.999315076258531}
+      },
+      "advancing_positions_and_distinct_physical_cache_rows": true,
+      "artifacts": [
+        "multichip_decoder/triage/host_reduced_decode_layer0_seq33_20260823.json",
+        "multichip_decoder/triage/host_reduced_decode_layer2_seq5_20260823.json",
+        "multichip_decoder/triage/host_reduced_decode_layer3_seq129_20260823.json",
+        "multichip_decoder/triage/host_reduced_decode_layer4_seq33_20260823.json",
+        "multichip_decoder/triage/host_reduced_decode_layer0_seq129_cyclic_cache_20260823.json",
+        "multichip_decoder/triage/host_reduced_decode_layer3_seq129_cyclic_cache_20260823.json",
+        "multichip_decoder/triage/host_reduced_decode_layer4_seq33_cyclic_cache_20260823.json"
+      ]
+    },
+    "production_layer_gates": {
+      "promoted_scope": "final-selected representative layers 0/2/3/4 HF-oracle gates passed on the real 4x1 mesh with TTNN fabric/collectives, grouped_o_a_split_shared_dram topology, 100 traced decode replays, reverse page tables, advancing decode to distinct cache slots, five all-equal/all-finite rank-replication observations, and strict fallback audit",
+      "topology": "grouped_o_a_split_shared_dram",
+      "runtime": {
+        "fabric": "enabled",
+        "fabric_config": "FABRIC_1D_RING",
+        "disable_fabric_two_erisc": "1",
+        "router_payload_bytes": 8192,
+        "trace_region_size_bytes": 268435456,
+        "l1_small_size": 2048,
+        "fallback_policy": "throw_exception_on_fallback=true",
+        "validation": "real TTNN collectives plus HF layer oracle"
+      },
+      "layers": {
+        "0": {
+          "status": "passed",
+          "seq_len": 33,
+          "max_context": 256,
+          "prefill_pcc": 0.9959424339588181,
+          "prefill_max_abs": 0.546875,
+          "decode_pcc": 0.9960046794459211,
+          "decode_max_abs": 0.4765625,
+          "advancing_decode_pcc": [0.9958855182049874, 0.9969560718497916],
+          "advancing_decode_positions": [34, 35],
+          "logical_to_physical_rows": {"33": 33, "34": 34, "35": 35},
+          "distinct_physical_cache_slots": true,
+          "rank_replication_observations": 5,
+          "rank_replication_all_equal": true,
+          "rank_replication_all_finite": true,
+          "warmed_prefill_seconds": 0.01920610200613737,
+          "decode_trace_capture_seconds": 0.09265326091554016,
+          "traced_decode_average_seconds": 0.0021500630700029433,
+          "traced_decode_replays": 100,
+          "traced_decode_validation_replays": 2,
+          "traced_decode_deterministic": true,
+          "build_seconds": 17.17939752805978,
+          "dram_after_build_allocated_bytes": 963110400,
+          "artifact": "multichip_decoder/final_selected_layer0_seq33_20260823.json",
+          "log": "multichip_decoder/final_selected_layer0_seq33_20260823.log"
+        },
+        "2": {
+          "status": "passed",
+          "seq_len": 5,
+          "max_context": 256,
+          "prefill_pcc": 0.9991710392446287,
+          "prefill_max_abs": 0.3046875,
+          "decode_pcc": 0.9983484975938217,
+          "decode_max_abs": 0.28125,
+          "advancing_decode_pcc": [0.9993669095340932, 0.9990979567231074],
+          "advancing_decode_positions": [6, 7],
+          "logical_to_physical_rows": {"5": 69, "6": 70, "7": 71},
+          "distinct_physical_cache_slots": true,
+          "rank_replication_observations": 5,
+          "rank_replication_all_equal": true,
+          "rank_replication_all_finite": true,
+          "warmed_prefill_seconds": 0.01144206803292036,
+          "decode_trace_capture_seconds": 0.13267745601478964,
+          "traced_decode_average_seconds": 0.0031740811408963055,
+          "traced_decode_replays": 100,
+          "traced_decode_validation_replays": 2,
+          "traced_decode_deterministic": true,
+          "build_seconds": 19.700581241981126,
+          "dram_after_build_allocated_bytes": 984666112,
+          "artifact": "multichip_decoder/final_selected_layer2_seq5_20260823.json",
+          "log": "multichip_decoder/final_selected_layer2_seq5_20260823.log"
+        },
+        "3": {
+          "status": "passed",
+          "seq_len": 129,
+          "max_context": 256,
+          "prefill_pcc": 0.9977368176014509,
+          "prefill_max_abs": 0.90625,
+          "decode_pcc": 0.9986917791326333,
+          "decode_max_abs": 0.21875,
+          "advancing_decode_pcc": [0.999403329604516, 0.9991309050748463],
+          "advancing_decode_positions": [130, 131],
+          "logical_to_physical_rows": {"129": 97, "130": 98, "131": 99},
+          "distinct_physical_cache_slots": true,
+          "rank_replication_observations": 5,
+          "rank_replication_all_equal": true,
+          "rank_replication_all_finite": true,
+          "warmed_prefill_seconds": 0.058240283047780395,
+          "decode_trace_capture_seconds": 0.1282795339357108,
+          "traced_decode_average_seconds": 0.0024752917501609773,
+          "traced_decode_replays": 100,
+          "traced_decode_validation_replays": 2,
+          "traced_decode_deterministic": true,
+          "build_seconds": 21.820298922015354,
+          "dram_after_build_allocated_bytes": 963595776,
+          "artifact": "multichip_decoder/final_selected_layer3_seq129_20260823.json",
+          "log": "multichip_decoder/final_selected_layer3_seq129_20260823.log"
+        },
+        "4": {
+          "status": "passed",
+          "seq_len": 33,
+          "max_context": 256,
+          "prefill_pcc": 0.9985101288739199,
+          "prefill_max_abs": 0.35791015625,
+          "decode_pcc": 0.999299612478647,
+          "decode_max_abs": 0.1640625,
+          "advancing_decode_pcc": [0.9993135358418981, 0.9992115133274079],
+          "advancing_decode_positions": [34, 35],
+          "logical_to_physical_rows": {"33": 33, "34": 34, "35": 35},
+          "distinct_physical_cache_slots": true,
+          "rank_replication_observations": 5,
+          "rank_replication_all_equal": true,
+          "rank_replication_all_finite": true,
+          "warmed_prefill_seconds": 0.02331224293448031,
+          "decode_trace_capture_seconds": 0.1430806569987908,
+          "traced_decode_average_seconds": 0.0032255721697583796,
+          "traced_decode_replays": 100,
+          "traced_decode_validation_replays": 2,
+          "traced_decode_deterministic": true,
+          "build_seconds": 17.24652808799874,
+          "dram_after_build_allocated_bytes": 976457728,
+          "artifact": "multichip_decoder/final_selected_layer4_seq33_20260823.json",
+          "log": "multichip_decoder/final_selected_layer4_seq33_20260823.log"
+        }
+      },
+      "completed_followup_gates": [
+        "final-selected representative short HF-oracle, trace, advancing-cache, and rank-replication gates",
+        "final-selected layer4 S=8192/max_context=1048576 HF and direct OptimizedDecoder comparison with reverse tables and traced advancing decode",
+        "final-selected populated-cache current-position=1048575 gates for layers 0/4/3",
+        "final-selected direct OptimizedDecoder comparisons for representative layers 0/2/3/4 under multichip_decoder/direct_baseline/final_selected_20260823",
+        "final-selected scoped watcher layer4_seq33 run under multichip_decoder/watcher/20260823/final_selected_layer4_seq33 with TT_METAL_WATCHER_DISABLE_ETH=1",
+        "final-selected Tracy and tt-perf-report capture under multichip_decoder/tracy/20260823/final_selected_layer4_seq33"
+      ],
+      "remaining_work": [
+        "fresh independent stage review of the completed evidence set",
+        "final commit/handoff"
+      ]
+    },
+    "direct_optimized_baseline": {
+      "status": "final_selected_representative_layers_and_8k_1m_passed",
+      "directory": "multichip_decoder/direct_baseline/20260823",
+      "final_selected_directory": "multichip_decoder/direct_baseline/final_selected_20260823",
+      "scope": "multichip direct_output tensors compared against single-chip OptimizedDecoder direct_output tensors",
+      "minimum_pcc": 0.995,
+      "outputs_per_layer": ["prefill", "decode", "decode_repeat", "advancing_decode_1", "advancing_decode_2"],
+      "layers": {
+        "0": {
+          "seq_len": 33,
+          "compare_json": "multichip_decoder/direct_baseline/20260823/layer0_seq33_compare.json",
+          "optimized_json": "multichip_decoder/direct_baseline/20260823/layer0_seq33_optimized.json",
+          "multichip_json": "multichip_decoder/direct_baseline/20260823/layer0_seq33_multichip.json",
+          "pcc": [0.9996815528846842, 0.999807033817892, 0.999807033817892, 0.9998484939481074, 0.9998108784872756],
+          "max_abs": [0.2421875, 0.12109375, 0.12109375, 0.119140625, 0.1214141845703125],
+          "shape_match_all_outputs": true,
+          "missing_or_extra_outputs": false,
+          "direct_prefill_speedup": 0.9342379446131852,
+          "direct_decode_speedup": 1.1800092691102888
+        },
+        "2": {
+          "seq_len": 5,
+          "compare_json": "multichip_decoder/direct_baseline/20260823/layer2_seq5_compare.json",
+          "optimized_json": "multichip_decoder/direct_baseline/20260823/layer2_seq5_optimized.json",
+          "multichip_json": "multichip_decoder/direct_baseline/20260823/layer2_seq5_multichip.json",
+          "pcc": [0.9988804587937269, 0.9985626774952087, 0.9985626774952087, 0.999349478968765, 0.9988458357908339],
+          "max_abs": [0.40234375, 0.2734375, 0.2734375, 0.2265625, 0.26904296875],
+          "shape_match_all_outputs": true,
+          "missing_or_extra_outputs": false,
+          "direct_prefill_speedup": 0.7745236173950709,
+          "direct_decode_speedup": 1.1487101827176374
+        },
+        "3": {
+          "seq_len": 129,
+          "compare_json": "multichip_decoder/direct_baseline/20260823/layer3_seq129_compare.json",
+          "optimized_json": "multichip_decoder/direct_baseline/20260823/layer3_seq129_optimized.json",
+          "multichip_json": "multichip_decoder/direct_baseline/20260823/layer3_seq129_multichip.json",
+          "pcc": [0.9980133125217653, 0.9992739135027559, 0.9992739135027559, 0.9996515655932788, 0.9994341484421589],
+          "max_abs": [0.78857421875, 0.16748046875, 0.16748046875, 0.1328125, 0.1875],
+          "shape_match_all_outputs": true,
+          "missing_or_extra_outputs": false,
+          "direct_prefill_speedup": 1.1435581335371712,
+          "direct_decode_speedup": 1.1597750203600634
+        },
+        "4": {
+          "seq_len": 33,
+          "compare_json": "multichip_decoder/direct_baseline/20260823/layer4_seq33_compare.json",
+          "optimized_json": "multichip_decoder/direct_baseline/20260823/layer4_seq33_optimized.json",
+          "multichip_json": "multichip_decoder/direct_baseline/20260823/layer4_seq33_multichip.json",
+          "pcc": [0.9981905186449722, 0.9992916718141837, 0.9992916718141837, 0.9993645241855335, 0.999135245081661],
+          "max_abs": [0.46875, 0.15625, 0.15625, 0.175537109375, 0.200927734375],
+          "shape_match_all_outputs": true,
+          "missing_or_extra_outputs": false,
+          "direct_prefill_speedup": 0.9547763665277246,
+          "direct_decode_speedup": 1.1448392805219467
+        }
+      },
+      "final_selected_layers": {
+        "0": {"seq_len": 33, "compare_json": "multichip_decoder/direct_baseline/final_selected_20260823/layer0_seq33_compare.json", "multichip_json": "multichip_decoder/direct_baseline/final_selected_20260823/layer0_seq33_multichip.json", "pcc": [0.9996815528846842, 0.99979378780735, 0.99979378780735, 0.9998391463279115, 0.9997989179138568], "max_abs": [0.2421875, 0.126953125, 0.126953125, 0.123046875, 0.1253204345703125], "shape_match_all_outputs": true, "missing_or_extra_outputs": false},
+        "2": {"seq_len": 5, "compare_json": "multichip_decoder/direct_baseline/final_selected_20260823/layer2_seq5_compare.json", "multichip_json": "multichip_decoder/direct_baseline/final_selected_20260823/layer2_seq5_multichip.json", "pcc": [0.9988804587937269, 0.9984787207104417, 0.9984787207104417, 0.99930928334473, 0.9987825521277378], "max_abs": [0.40234375, 0.28515625, 0.28515625, 0.2265625, 0.27587890625], "shape_match_all_outputs": true, "missing_or_extra_outputs": false},
+        "3": {"seq_len": 129, "compare_json": "multichip_decoder/direct_baseline/final_selected_20260823/layer3_seq129_compare.json", "multichip_json": "multichip_decoder/direct_baseline/final_selected_20260823/layer3_seq129_multichip.json", "pcc": [0.9980133125217653, 0.9992549135150826, 0.9992549135150826, 0.9996362646902668, 0.9994133250981031], "max_abs": [0.78857421875, 0.171875, 0.171875, 0.1328125, 0.1796875], "shape_match_all_outputs": true, "missing_or_extra_outputs": false},
+        "4": {"seq_len": 33, "compare_json": "multichip_decoder/direct_baseline/final_selected_20260823/layer4_seq33_compare.json", "multichip_json": "multichip_decoder/direct_baseline/final_selected_20260823/layer4_seq33_multichip.json", "pcc": [0.9981905186449722, 0.9992504909566474, 0.9992504909566474, 0.9993314680333564, 0.9990962755299766], "max_abs": [0.46875, 0.15625, 0.15625, 0.1640625, 0.193359375], "shape_match_all_outputs": true, "missing_or_extra_outputs": false}
+      },
+      "lifecycle_note": "layer2 and layer3 optimized single-chip first attempts hit active-Ethernet firmware init/teardown timeouts, then retry logs passed and produced the accepted JSONs"
+    },
+    "profiler_evidence": {
+      "status": "final_selected_complete; prior representative captures retained as bottleneck-screen evidence",
+      "final_selected_status": "passed",
+      "directory": "multichip_decoder/tracy/20260823",
+      "tool_versions": {
+        "ttnn": "0.75.0rc10.dev733",
+        "tt-perf-report": "1.2.8"
+      },
+      "git_head": "089f8661affe54fcd2e75f9fcf570f8dc6a0bb99",
+      "signposts": ["PERF_PREFILL", "PERF_PREFILL_END", "PERF_DECODE", "PERF_DECODE_END"],
+      "runner_options": ["--skip-reference", "--flush-device-profiler", "--prefill-warmup-replays 1", "--decode-trace-replays 1"],
+      "final_selected": {
+        "topology": "grouped_o_a_split_shared_dram",
+        "directory": "multichip_decoder/tracy/20260823/final_selected_layer4_seq33",
+        "runner_metrics": "multichip_decoder/tracy/20260823/final_selected_layer4_seq33/runner_metrics.json",
+        "provenance": "multichip_decoder/tracy/20260823/final_selected_layer4_seq33/provenance.json",
+        "ops_csv_xz": "multichip_decoder/tracy/20260823/final_selected_layer4_seq33/ops.csv.xz",
+        "profiler_program_support_count": 5000,
+        "profiler_buffer_bytes_per_risc": 240000,
+        "prefill_device_ops": 1278,
+        "prefill_device_time_us": 13045.01275,
+        "prefill_ccl_rows": 4,
+        "prefill_ccl_device_time_us": 68.50875,
+        "prefill_ccl_device_time_percent": 0.525172,
+        "decode_device_ops": 504,
+        "decode_device_time_us": 3142.6015,
+        "decode_ccl_rows": 4,
+        "decode_ccl_device_time_us": 44.7555,
+        "decode_ccl_device_time_percent": 1.424154,
+        "decode_data_layout_cache_percent": 42.947189,
+        "targeted_projection_old_us": 185.208,
+        "targeted_projection_selected_us": 43.951,
+        "targeted_projection_speedup": 4.214,
+        "complete_decode_device_time_improvement_percent": 3.643182,
+        "complete_prefill_device_time_change_percent": 0.056807,
+        "no_dropped_markers_or_missing_device_rows": true,
+        "failed_small_buffer_control": "multichip_decoder/tracy/20260823/failed_48k_final_selected_layer4_seq33/tracy_console.log",
+        "decode_timeline_gap_caveat": "one 268080.865-us host op-to-op gap corrupts Total-percent attribution; complete per-device row counts and summed device durations remain valid"
+      },
+      "layers": {
+        "0": {"seq_len": 33, "runner_metrics": "multichip_decoder/tracy/20260823/layer0_seq33/runner_metrics.json", "provenance": "multichip_decoder/tracy/20260823/layer0_seq33/provenance.json", "ops_csv_xz": "multichip_decoder/tracy/20260823/layer0_seq33/ops.csv.xz", "runner_prefill_seconds": 0.026993570965714753, "runner_decode_seconds": 0.002550301025621593, "prefill_device_ops": 1086, "prefill_device_time_us": 10701, "prefill_ccl_rows": 4, "prefill_ccl_percent": 0.494924, "decode_device_ops": 339, "decode_device_time_us": 2204, "decode_ccl_rows": 4, "decode_ccl_percent": 1.938069},
+        "2": {"seq_len": 5, "runner_metrics": "multichip_decoder/tracy/20260823/layer2_seq5/runner_metrics.json", "provenance": "multichip_decoder/tracy/20260823/layer2_seq5/provenance.json", "ops_csv_xz": "multichip_decoder/tracy/20260823/layer2_seq5/ops.csv.xz", "runner_prefill_seconds": 0.017089424072764814, "runner_decode_seconds": 0.003698647953569889, "prefill_device_ops": 577, "prefill_device_time_us": 3896, "prefill_ccl_rows": 4, "prefill_ccl_percent": 2.088754, "decode_device_ops": 489, "decode_device_time_us": 3210, "decode_ccl_rows": 4, "decode_ccl_percent": 1.389242},
+        "3": {"seq_len": 129, "runner_metrics": "multichip_decoder/tracy/20260823/layer3_seq129/runner_metrics.json", "provenance": "multichip_decoder/tracy/20260823/layer3_seq129/provenance.json", "ops_csv_xz": "multichip_decoder/tracy/20260823/layer3_seq129/ops.csv.xz", "runner_prefill_seconds": 0.07466470508370548, "runner_decode_seconds": 0.0029781090561300516, "prefill_device_ops": 3401, "prefill_device_time_us": 36861, "prefill_ccl_rows": 4, "prefill_ccl_percent": 0.216583, "decode_device_ops": 414, "decode_device_time_us": 2564, "decode_ccl_rows": 4, "decode_ccl_percent": 1.602974},
+        "4": {"seq_len": 33, "runner_metrics": "multichip_decoder/tracy/20260823/layer4_seq33/runner_metrics.json", "provenance": "multichip_decoder/tracy/20260823/layer4_seq33/provenance.json", "ops_csv_xz": "multichip_decoder/tracy/20260823/layer4_seq33/ops.csv.xz", "runner_prefill_seconds": 0.03887660603504628, "runner_decode_seconds": 0.003760688006877899, "prefill_device_ops": 1278, "prefill_device_time_us": 13038, "prefill_ccl_rows": 4, "prefill_ccl_percent": 0.340142, "decode_device_ops": 492, "decode_device_time_us": 3261, "decode_ccl_rows": 4, "decode_ccl_percent": 1.353819}
+      },
+      "comparative_audit": "each merged prefill/decode report contains 4 CCL rows, matching two all-reduces lowered to reduce-scatter plus all-gather; no per-32-token MoE all-reduce recurrence",
+      "decode_timestamp_caveat": "decode tt-perf-report tables are operation-attribution evidence from one traced replay bounded by signposts; primary latency acceptance remains the production/direct JSON timing fields"
+    },
+    "watcher_evidence": {
+      "directory": "multichip_decoder/watcher/20260823/final_selected_layer4_seq33",
+      "scope": "final-selected grouped_o_a_split_shared_dram layer4_seq33 only",
+      "scoped_run": {
+        "env": {"TT_METAL_WATCHER": "10", "TT_METAL_WATCHER_DISABLE_ETH": "1"},
+        "artifacts": ["multichip_decoder/watcher/20260823/final_selected_layer4_seq33/console.log", "multichip_decoder/watcher/20260823/final_selected_layer4_seq33/runner_metrics.json", "multichip_decoder/watcher/20260823/final_selected_layer4_seq33/watcher.log.xz"],
+        "watcher_disabled_features": "ETH",
+        "model_graph_completed": true,
+        "fabric_initialized_devices": 4,
+        "topology": "grouped_o_a_split_shared_dram",
+        "reverse_page_tables": true,
+        "rank_replication_observations": 1,
+        "rank_replication_all_equal": true,
+        "rank_replication_all_finite": true,
+        "traced_decode_replays": 2,
+        "traced_decode_deterministic": true,
+        "runner_prefill_seconds": 0.1589729250408709,
+        "runner_decode_seconds": 0.03381344449007884,
+        "clean_close": true,
+        "watcher_log_string_audit_clean": ["ASSERT", "TRIPPED", "NOC STALL", "ERROR", "FATAL", "hang", "deadlock", "timeout"]
+      },
+      "limitation": "accepted as clean scoped final-selected layer4 model/watcher evidence with active Ethernet watcher checks disabled; it is not an all-layer watcher sweep and does not establish a repaired active-ETH lifecycle"
+    },
+    "capacity_evidence": {
+      "audit_date": "2026-08-23",
+      "artifact": "multichip_decoder/capacity_weights.csv",
+      "scope": "current final-selected MultichipDecoder TT-resident tensors per rank, derived from source shapes/dtypes and checked against final-selected layer-gate DRAM artifacts; no full model was built in this stage",
+      "supersedes_prior_checkpoint_bound": {
+        "official_backbone_weight_bound_bytes": 165225000000,
+        "ideal_tp4_weight_bytes_per_device": 41306250000,
+        "reason": "prior planning number divided checkpoint/logical bytes by four and did not model TT BFP4_B tile repack, current duplicate interleaved+DRAM-sharded decode weights, or per-layer 1M RoPE tables"
+      },
+      "usable_dram_bytes_per_device_from_production_artifacts": 33910295552,
+      "full_context_stack_cache_bytes_per_device_per_batch_lane": 4252943904,
+      "decode_constants_bytes_per_device": 45545632,
+      "tt_resident_decoder_weights_bytes_per_device": {
+        "routed_moe_tp_bfp4": 38956695552,
+        "shared_moe_tp_bfp4": 152174592,
+        "non_moe_and_router_excluding_rope": 2515999232,
+        "weights_excluding_rope": 41624869376,
+        "per_layer_rope_tables_and_transform": 11542812672,
+        "weights_including_current_per_layer_rope": 53167682048,
+        "q_b_o_b_duplicate_interleaved_copies": 405798912,
+        "packed_attention_duplicate_interleaved_copies": 319242240,
+        "selected_decode_duplicate_layouts": {
+          "per_layer_bytes": 8257536,
+          "all_43_layers_bytes": 355074048,
+          "grouped_o_a_split_per_layer_bytes": 4718592,
+          "grouped_o_a_split_all_43_layers_bytes": 202899456,
+          "shared_expert_dram_per_layer_bytes": 3538944,
+          "shared_expert_dram_all_43_layers_bytes": 152174592
+        },
+        "all_interleaved_dram_sharded_duplicate_copies": 1080115200
+      },
+      "selected_layer_weight_bytes_including_rope": {
+        "sliding_hash": 1223939584,
+        "csa_hash": 1244444160,
+        "hca_learned": 1230842368,
+        "csa_learned": 1242925568
+      },
+      "current_all_resident_decoder_total_bytes_per_device": 57466171584,
+      "current_all_resident_decoder_over_budget_bytes": 23555876032,
+      "hard_p300c_dram_evidence": "routed MoE TP BFP4 weights plus the accepted 1M cache alone require 43209639456 B/device, exceeding the production usable DRAM total by 9299343904 B before dense weights, RoPE, constants, activations, scratch, or allocator slack",
+      "largest_feasible_decoder_only_prefix_before_runtime": {
+        "with_all_43_one_million_token_caches_resident": {
+          "layers": 23,
+          "prefix": "0-22",
+          "used_bytes": 32728492224,
+          "free_bytes": 1181803328,
+          "next_prefix": "0-23",
+          "next_prefix_used_bytes": 33959334592,
+          "next_prefix_over_budget_bytes": 49039040,
+          "caveat": "decoder-only upper bound before non-decoder embedding/norm/head, activations, scratch, and allocator slack"
+        },
+        "with_only_loaded_layers_own_caches_resident": {
+          "layers": 25,
+          "prefix": "0-24",
+          "used_bytes": 33358060800,
+          "free_bytes": 552234752,
+          "caveat": "not the full-stack-cache case and still excludes non-decoder model tensors and runtime buffers"
+        },
+        "with_all_43_caches_and_no_per_layer_rope_tables": {
+          "layers": 30,
+          "prefix": "0-29",
+          "used_bytes": 33327513280,
+          "free_bytes": 582782272,
+          "all_43_layers_bytes": 45923358912,
+          "all_43_layers_still_over_budget_bytes": 12013063360,
+          "caveat": "sharing or recomputing RoPE is useful but cannot make the all-resident 43-layer decoder fit"
+        }
+      },
+      "all_resident_counterfactuals_bytes_per_device": {
+        "without_q_b_o_b_duplicate_interleaved_copies": 57060372672,
+        "without_all_duplicate_layouts": 56386056384,
+        "without_per_layer_rope": 45923358912,
+        "without_per_layer_rope_or_any_duplicate_layouts": 44843243712
+      },
+      "non_decoder_full_model_residency_caveat": {
+        "checkpoint_embedding_shape": [129280, 4096],
+        "checkpoint_lm_head_shape": [129280, 4096],
+        "ideal_tp4_bf16_embedding_bytes_per_rank": 264765440,
+        "ideal_tp4_bf16_lm_head_bytes_per_rank": 264765440,
+        "final_norm_bf16_bytes_replicated": 262144,
+        "prefix_0_22_plus_ideal_tp4_embedding_head_norm_bytes": 33258285248,
+        "prefix_0_22_plus_ideal_tp4_embedding_head_norm_free_bytes": 652010304,
+        "prefix_0_23_plus_ideal_tp4_embedding_head_norm_bytes": 34489127616,
+        "prefix_0_23_plus_ideal_tp4_embedding_head_norm_over_budget_bytes": 578832064,
+        "consequence": "the next selected-layout 24-layer prefix already exceeds decoder-only DRAM, while the feasible 23-layer prefix leaves room for ideal TP4 BF16 embedding plus lm_head plus norm only before runtime buffers and allocator slack; any actual full-model all-resident layer count must be <=23 and must be measured in the later full-model stage"
+      },
+      "bfp2_rejected_mean_linear_output_pcc": 0.8452,
+      "required_resolution": "preserve the 1048576 logical decode capability via explicit host/layer weight streaming, use more devices, or qualify a materially different weight-residency scheme; do not reduce context to hide the p300c DRAM limit"
+    },
+    "lifecycle_limitations_and_remaining_work": {
+      "stage_review_verdict": "clean-pass",
+      "stage_review_report": "multichip_decoder/STAGE_REVIEW.md",
+      "summary": "fresh independent stage review returned clean-pass after source, correctness, long-context, trace, profiler, watcher, capacity, and artifact audits. The only new finding was malformed comma-containing fields in capacity_weights.csv; it was fixed and all 23 compact CSVs were revalidated as rectangular. The selected single-ERISC/8KiB path is complete; the dual-ERISC/14KiB router and active-ETH watcher teardown limitations remain explicitly controlled",
+      "observed_routers": "master channel 2; subordinate channels 4,8,9; all REMOTE_HANDSHAKE_COMPLETE in failing dual-ERISC path",
+      "sync_word_capture": {
+        "smoke_log": "multichip_decoder/triage/live_sync_capture_fabric_smoke_20260823.log",
+        "read_log": "multichip_decoder/triage/live_sync_capture_words_20260823.log",
+        "build_artifact": "/home/ttuser/.cache/tt-metal-cache/1141417705779835698/kernels/fabric_erisc_router/6598669829886012296/named_ct_arg_map_generated.h",
+        "edm_local_sync_address": "0x00015c00",
+        "edm_local_sync_value": "0x00000000",
+        "edm_status_address": "0x00015c10",
+        "edm_status_value": "0xa1b1c1d1",
+        "edm_channels_mask": "0x314",
+        "channels": [2, 4, 8, 9]
+      },
+      "autofix_refuted": [
+        "canonical configuration drift",
+        "ring versus torus topology",
+        "stale build/runtime artifacts",
+        "single routing plane under dual ERISC as a CCL-capable workaround",
+        "two routing planes under dual ERISC as a firmware-launch workaround"
+      ],
+      "validated_workaround": "TT_METAL_DISABLE_FABRIC_TWO_ERISC=1 plus 8192-byte router payload",
+      "next_discriminator": "for dual-ERISC firmware repair, sync word zero leaves subordinate stuck-before-notify versus issued-but-lost/misdirected NoC atomic; call stacks and NoC issued/acked counters remain uncaptured",
+      "watcher_limitation": "clean watcher evidence is scoped to multichip_decoder/watcher/20260823/final_selected_layer4_seq33 with TT_METAL_WATCHER_DISABLE_ETH=1; active Ethernet lifecycle repair and an all-layer watcher sweep are not established",
+      "profiler_decode_timestamp_caveat": "the final-selected decode report has one 268080.865-us host op-to-op gap that corrupts Total-percent attribution; complete per-device row counts and summed device durations remain valid operation-attribution evidence and do not replace final-selected JSON latency fields",
+      "remaining_stage_work": [
+        "final commit/handoff"
+      ]
+    }
+  },
+  "remaining_risk": "Prefill above the measured 8192-token target is not advertised: a 16384-token probe spent the 900-second bound in host graph preparation with healthy idle devices, so it was neither accepted nor mislabeled as a physical-capacity failure. The final-selected multichip full-context cache path uses a row-LUT gather below TTNN's single-core L1 sizing limit and exact inline device page-table arithmetic above it; no host mapping fallback is used. The selected all-resident 43-layer decoder requires 57466171584 B/device, 23555876032 B over the production usable budget, so preserving the 1048576 logical decode contract requires explicit weight streaming, more devices, or another qualified residency scheme. No full model was built or validated in this stage, and independent batch cache lanes remain serialized by the inherited public cache contract."
 }

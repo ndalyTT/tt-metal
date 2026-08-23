@@ -1,0 +1,108 @@
+{
+  "actual_label": "final_selected_multichip",
+  "actual_path": "/tmp/deepseek_v4_flash_multichip_direct_20260823/final_selected_multichip_layer0_seq33.pt",
+  "comparisons": [
+    {
+      "actual_shape": [
+        1,
+        33,
+        4,
+        4096
+      ],
+      "expected_shape": [
+        1,
+        33,
+        4,
+        4096
+      ],
+      "max_abs": 0.2421875,
+      "name": "prefill",
+      "pcc": 0.9996815528846842,
+      "pcc_pass": true,
+      "shape_match": true
+    },
+    {
+      "actual_shape": [
+        1,
+        1,
+        4,
+        4096
+      ],
+      "expected_shape": [
+        1,
+        1,
+        4,
+        4096
+      ],
+      "max_abs": 0.126953125,
+      "name": "decode",
+      "pcc": 0.99979378780735,
+      "pcc_pass": true,
+      "shape_match": true
+    },
+    {
+      "actual_shape": [
+        1,
+        1,
+        4,
+        4096
+      ],
+      "expected_shape": [
+        1,
+        1,
+        4,
+        4096
+      ],
+      "max_abs": 0.126953125,
+      "name": "decode_repeat",
+      "pcc": 0.99979378780735,
+      "pcc_pass": true,
+      "shape_match": true
+    },
+    {
+      "actual_shape": [
+        1,
+        1,
+        4,
+        4096
+      ],
+      "expected_shape": [
+        1,
+        1,
+        4,
+        4096
+      ],
+      "max_abs": 0.123046875,
+      "name": "advancing_decode_1",
+      "pcc": 0.9998391463279115,
+      "pcc_pass": true,
+      "shape_match": true
+    },
+    {
+      "actual_shape": [
+        1,
+        1,
+        4,
+        4096
+      ],
+      "expected_shape": [
+        1,
+        1,
+        4,
+        4096
+      ],
+      "max_abs": 0.1253204345703125,
+      "name": "advancing_decode_2",
+      "pcc": 0.9997989179138568,
+      "pcc_pass": true,
+      "shape_match": true
+    }
+  ],
+  "expected_label": "optimized",
+  "expected_path": "/tmp/deepseek_v4_flash_multichip_direct_20260823/optimized_layer0_seq33.pt",
+  "extra_actual": [],
+  "minimum_pcc": 0.995,
+  "missing_from_actual": [],
+  "pcc_pass": true,
+  "schema_version": 1
+}

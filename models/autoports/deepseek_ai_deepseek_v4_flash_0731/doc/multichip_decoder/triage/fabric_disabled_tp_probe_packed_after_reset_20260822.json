@@ -1,0 +1,40 @@
+{
+  "status": "passed",
+  "fabric": "disabled",
+  "diagnostic_only": true,
+  "mesh_shape": [
+    4,
+    1
+  ],
+  "device_count": 4,
+  "local_q_shapes": [
+    [
+      1,
+      16,
+      1,
+      512
+    ],
+    [
+      1,
+      16,
+      1,
+      512
+    ],
+    [
+      1,
+      16,
+      1,
+      512
+    ],
+    [
+      1,
+      16,
+      1,
+      512
+    ]
+  ],
+  "attention_tp_pcc": 0.9844340229193321,
+  "attention_tp_pass": true,
+  "active_moe_tp_pcc": 0.9804628634674877,
+  "active_moe_tp_pass": true
+}

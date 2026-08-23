@@ -1,0 +1,52 @@
+section,item,placement_dtype_or_assumption,shape_or_formula,count,bytes_per_device,notes
+assumption,usable_dram_per_device,production_artifact_dram_after_build_total,production_layer*_payload8k_20260823.json,1,33910295552,Allocator usable DRAM per p300c device from production layer-gate artifacts
+assumption,tile_size_bfp4_b,TT 32x32 tile,576 bytes per tile,1,576,Resident TT BFP4_B tile payload including exponents
+assumption,tile_size_bfp8_b,TT 32x32 tile,1088 bytes per tile,1,1088,Resident TT BFP8_B cache tile payload including exponents
+assumption,tile_size_bf16,TT 32x32 tile,2048 bytes per tile,1,2048,Resident BF16 tile payload
+assumption,tile_size_fp32,TT 32x32 tile,4096 bytes per tile,1,4096,Resident FP32 tile payload
+current_stack,routed_moe_gate_up,tp_sharded_bfp4_b,"[1,256,4096,1024] tiles = 1*256*128*32*576",43,25971130368,Rank-local packed routed W1/W3 gate-up weights
+current_stack,routed_moe_down,tp_sharded_bfp4_b,"[1,256,512,4096] tiles = 1*256*16*128*576",43,12985565184,Rank-local routed W2/down weights
+current_stack,routed_moe_total,tp_sharded_bfp4_b,gate_up + down,43,38956695552,Routed experts alone exceed device budget once full cache is included
+current_stack,shared_moe_gate_up,tp_sharded_bfp4_b,"[4096,1024] tiles = 128*32*576",43,101449728,Rank-local packed shared W1/W3 weights
+current_stack,shared_moe_down,tp_sharded_bfp4_b,"[512,4096] tiles = 16*128*576",43,50724864,Rank-local shared W2/down weights
+current_stack,shared_moe_total,tp_sharded_bfp4_b,shared_gate_up + shared_down,43,152174592,
+current_stack,non_moe_and_router_excluding_rope,mixed TT resident layouts,all dense/router/compressor/norm/sink tensors including accepted phase-aware duplicates,43,2515999232,Includes packed attention and q_b/o_b interleaved copies plus decode O-A/shared DRAM-sharded copies
+current_stack,weights_excluding_rope,mixed TT resident layouts,routed + shared + non_moe,43,41624869376,
+current_stack,current_per_layer_rope_tables,bf16_row_major,"[1048576,64] cos + [1048576,64] sin",43,11542724608,Current decoder uploads one 1M RoPE table pair per layer
+current_stack,current_per_layer_rope_transform,bf16_tile,"[1,1,32,32]",43,88064,
+current_stack,current_per_layer_rope_total,bf16,rope tables + transform,43,11542812672,Sharing/recomputing RoPE helps but is not sufficient
+current_stack,weights_including_current_per_layer_rope,mixed TT resident layouts,weights_excluding_rope + rope_total,43,53167682048,
+current_stack,full_context_stack_cache,bfp8_b_plus_int32_metadata,43-layer cache at 1048576 logical rows batch lane 1,1,4252943904,Accepted cyclic local/raw-history cache contract
+current_stack,decode_constants,int32_plus_bfp8_guard,all per-layer decode ordinals/offsets/guards at 1048576 context,1,45545632,
+current_stack,current_all_resident_decoder_total,mixed TT resident layouts,weights_including_rope + cache + decode_constants,1,57466171584,Accepted all-resident 43-layer decoder tensor residency
+current_stack,current_all_resident_decoder_over_budget,mixed TT resident layouts,current_total - usable_dram,1,23555876032,Hard p300c DRAM overage
+hard_lower_bound,routed_moe_plus_full_cache,tp_sharded_bfp4_b_plus_bfp8_cache,routed_moe_total + full_context_stack_cache,1,43209639456,Already exceeds usable DRAM before dense weights or runtime buffers
+hard_lower_bound,routed_moe_plus_full_cache_over_budget,tp_sharded_bfp4_b_plus_bfp8_cache,routed_moe_plus_full_cache - usable_dram,1,9299343904,
+duplicate_savings,q_b_o_b_interleaved_duplicates,bfp4_b_interleaved_copy,tp q_b duplicate + tp o_b duplicate across 43 layers,1,405798912,Not legal to remove without a new measured multirow prefill path
+duplicate_savings,packed_attention_interleaved_duplicates,bfp4_b_interleaved_copy,compressed-layer packed attention duplicate copies,1,319242240,Used by current optimized prefill fallback for DRAM-sharded weights
+duplicate_savings,accepted_decode_o_a_split_copies,bfp4_b_dram_sharded_copy,"two local [4096,1024] group weights per layer = 8192 tiles*576",43,202899456,Decode-only split preserves optimized interleaved grouped prefill path
+duplicate_savings,accepted_decode_shared_dram_copies,bfp4_b_dram_sharded_copy,"[4096,1024] + [512,4096] = 6144 tiles*576",43,152174592,Decode-only shared projections preserve optimized interleaved prefill path
+duplicate_savings,accepted_phase_aware_decode_copies,bfp4_b_dram_sharded_copy,8257536 bytes/layer * 43,43,355074048,Measured selected topology overhead
+duplicate_savings,all_interleaved_dram_sharded_duplicates,bfp4_b_interleaved_or_dram_copy,q_b_o_b + packed attention + accepted phase-aware decode copies,1,1080115200,Still too small to change the all-resident conclusion
+counterfactual,current_total_without_q_b_o_b_duplicates,mixed TT resident layouts,current_total - q_b_o_b duplicates,1,57060372672,Still over budget by 23150077120
+counterfactual,current_total_without_all_duplicates,mixed TT resident layouts,current_total - all duplicate copies,1,56386056384,Still over budget by 22475760832
+counterfactual,current_total_without_rope,mixed TT resident layouts,weights_excluding_rope + cache + decode_constants,1,45923358912,Still over budget by 12013063360
+counterfactual,current_total_without_rope_or_duplicates,mixed TT resident layouts,current_total - rope_total - all duplicate copies,1,44843243712,Still over budget by 10932948160
+layer_type,sliding_hash_weights_including_rope,mixed TT resident layouts,current layer 0 or 1 weight/constants excluding cache/decode ordinals,2,1223939584,Per-layer bytes including accepted phase-aware decode copies
+layer_type,csa_hash_weights_including_rope,mixed TT resident layouts,current layer 2 weight/constants excluding cache/decode ordinals,1,1244444160,Per-layer bytes including accepted phase-aware decode copies
+layer_type,hca_learned_weights_including_rope,mixed TT resident layouts,current odd layers >=3 weight/constants excluding cache/decode ordinals,20,1230842368,Per-layer bytes including accepted phase-aware decode copies
+layer_type,csa_learned_weights_including_rope,mixed TT resident layouts,current even layers >=4 weight/constants excluding cache/decode ordinals,20,1242925568,Per-layer bytes including accepted phase-aware decode copies
+layer_type,sliding_complete_layer_with_1m_cache,mixed TT resident layouts,sliding weights+rope + cache + decode constants,2,1228353024,Per-layer bytes
+layer_type,csa_hash_complete_layer_with_1m_cache,mixed TT resident layouts,csa_hash weights+rope + cache + decode constants,1,1435886016,Per-layer bytes
+layer_type,hca_learned_complete_layer_with_1m_cache,mixed TT resident layouts,hca weights+rope + cache + decode constants,20,1244311552,Per-layer bytes
+layer_type,csa_learned_complete_layer_with_1m_cache,mixed TT resident layouts,csa weights+rope + cache + decode constants,20,1434367424,Per-layer bytes
+largest_prefix,decoder_only_with_all_43_1m_caches_resident,mixed TT resident layouts,prefix layers 0-22 plus all 43 caches/decode constants,23,32728492224,Leaves 1181803328 B before non-decoder tensors/activations/scratch/slack
+largest_prefix,decoder_only_with_all_43_1m_caches_resident_free_bytes,mixed TT resident layouts,usable_dram - prefix used,23,1181803328,Decoder-only upper bound; the accepted duplicate layouts reduce the old 24-layer bound to 23
+largest_prefix,complete_layers_with_only_loaded_layer_caches,mixed TT resident layouts,prefix layers 0-24 each with its own 1M cache/decode constants,25,33358060800,Not the full-stack-cache case; leaves 552234752 B
+largest_prefix,no_per_layer_rope_with_all_43_1m_caches_resident,mixed TT resident layouts,prefix layers 0-29 plus all 43 caches/decode constants with rope removed/shared,30,33327513280,All 43 layers still over budget by 12013063360 B
+full_model_caveat,checkpoint_embedding_ideal_tp4,bf16_tp4,"[129280,4096] / 4",1,264765440,Checkpoint embedding table; final stage may choose placement but this is the ideal TP4 BF16 lower bound per rank
+full_model_caveat,checkpoint_lm_head_ideal_tp4,bf16_tp4,"[129280,4096] / 4",1,264765440,Checkpoint lm-head table; final stage may choose placement but this is the ideal TP4 BF16 lower bound per rank
+full_model_caveat,final_norm_replicated,bf16_tile,"[1,1,1,4096]",1,262144,
+full_model_caveat,prefix_24_plus_ideal_tp4_vocab_and_norm,mixed TT resident layouts,24-layer decoder prefix + accepted duplicate layouts + ideal TP4 embedding + ideal TP4 lm_head + replicated norm,24,34489127616,Exceeds usable DRAM by 578832064 B before activations/scratch/slack
+full_model_caveat,prefix_23_plus_ideal_tp4_vocab_and_norm,mixed TT resident layouts,23-layer decoder prefix + accepted duplicate layouts + ideal TP4 embedding + ideal TP4 lm_head + replicated norm,23,33258285248,Leaves 652010304 B before activations/scratch/slack; actual full-model resident layer count must be <=23 and measured later
+required_resolution,preserve_logical_decode_capability,streaming_or_more_hardware,keep 1048576 logical decode rows and stream layer/weights explicitly,1,1048576,Do not reduce context to hide the p300c DRAM limit

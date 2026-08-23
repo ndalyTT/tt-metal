@@ -1,0 +1,51 @@
+2026-08-23 03:42:05.847 | DEBUG    | ttnn:<module>:75 - Loading ttnn configuration overrides from environment variable TTNN_CONFIG_OVERRIDES
+2026-08-23 03:42:05.847 | DEBUG    | ttnn:<module>:78 - Initial ttnn.CONFIG:
+Config{cache_path=/home/ttuser/.cache/ttnn,model_cache_path=/home/ttuser/.cache/ttnn/models,tmp_dir=/tmp/ttnn,enable_model_cache=false,enable_fast_runtime_mode=true,validate_program_args=false,throw_exception_on_fallback=true,enable_logging=false,enable_graph_report=false,enable_graph_python_stack_traces=false,enable_detailed_buffer_report=false,enable_detailed_tensor_report=false,enable_comparison_mode=false,comparison_mode_should_raise_exception=false,comparison_mode_pcc=0.9999,root_report_path=generated/ttnn/reports,report_name=std::nullopt,std::nullopt}
+REAL_GATE materialize layer=3
+REAL_GATE materialize_seconds=18.866
+2026-08-23 03:42:26.086 | info     |           Metal | Disabling two-erisc fabric mode with TT_METAL_DISABLE_FABRIC_TWO_ERISC (rtoptions.cpp:744)
+2026-08-23 03:42:26.086 | info     |          Device | Opening user mode device driver (tt_cluster.cpp:227)
+2026-08-23 03:42:26.086 | info     |             UMD | Cluster constructor started. (cluster.cpp:389)
+2026-08-23 03:42:26.086 | info     |             UMD | Creating TopologyDiscovery for architecture: blackhole (topology_discovery.cpp:96)
+2026-08-23 03:42:26.086 | info     |             UMD | Starting topology discovery. (topology_discovery.cpp:115)
+2026-08-23 03:42:26.097 | info     |             UMD | Established firmware bundle version: 19.11.0 (topology_discovery.cpp:575)
+2026-08-23 03:42:26.098 | info     |             UMD | Completed topology discovery. (topology_discovery.cpp:119)
+2026-08-23 03:42:26.177 | info     |             UMD | Opening local chip ids/PCIe ids: {0, 1, 2, 3}/[0, 1, 2, 3] and remote chip ids {} (cluster.cpp:173)
+2026-08-23 03:42:26.177 | info     |             UMD | IOMMU: enabled (cluster.cpp:147)
+2026-08-23 03:42:26.177 | info     |             UMD | KMD version: 2.9.0 (cluster.cpp:150)
+2026-08-23 03:42:26.177 | info     |             UMD | Cluster constructor completed. (cluster.cpp:648)
+2026-08-23 03:42:26.178 | info     |             UMD | Starting devices in cluster (cluster.cpp:1188)
+2026-08-23 03:42:26.362 | info     |             UMD | Starting devices in cluster completed. (cluster.cpp:1196)
+2026-08-23 03:42:27.351 | info     |     Distributed | Using auto discovery to generate mesh graph. (metal_env.cpp:424)
+2026-08-23 03:42:27.351 | info     |     Distributed | Constructing control plane using auto-discovery (no mesh graph descriptor). (metal_env.cpp:486)
+2026-08-23 03:42:27.351 | warning  |          Always | Unknown motherboard 'B850M-C' for chip_id=2 (bus_id=0x3) — falling back to bus_id as tray_id. Add this motherboard and its bus IDs to mobo_to_bus_ids in physical_system_discovery.cpp. (physical_system_discovery.cpp:119)
+2026-08-23 03:42:27.352 | info     |          Fabric | Logical multi-mesh adjacency: intermesh degree histogram {0:1}; intra-mesh degree histograms mesh0 {2:4} (topology_mapper_utils.cpp:3341)
+2026-08-23 03:42:27.352 | info     |          Fabric | Physical multi-mesh adjacency: intermesh degree histogram {0:1}; intra-mesh degree histograms mesh0 {2:4} (topology_mapper_utils.cpp:3349)
+2026-08-23 03:42:27.397 | info     |           Metal | Initializing Fabric (fabric_firmware_initializer.cpp:296)
+2026-08-23 03:42:27.419 | info     |           Metal | Fabric initialized on 4 devices (fabric_firmware_initializer.cpp:444)
+2026-08-23 03:42:27.419 | info     |           Metal | Fabric Initialized with config FabricConfig::FABRIC_1D_RING (fabric_firmware_initializer.cpp:313)
+REAL_GATE build_seconds=19.397
+REAL_GATE dram_after_build allocated_gib=0.894123 free_gib=30.687301 largest_contiguous_free_gib=30.682055
+2026-08-23 03:42:47.956 | INFO     | tracy:signpost:49 - PERF_PREFILL
+2026-08-23 03:42:48.016 | INFO     | tracy:signpost:49 - PERF_PREFILL_END
+REAL_GATE tt_prefill_seconds=0.060
+REAL_GATE decode_trace_capture_seconds=0.127
+2026-08-23 03:42:48.210 | INFO     | tracy:signpost:49 - PERF_DECODE
+2026-08-23 03:42:48.457 | INFO     | tracy:signpost:49 - PERF_DECODE_END
+REAL_GATE traced_decode_replays=100 total_seconds=0.247638 average_seconds=0.002476
+REAL_GATE traced_decode_deterministic=True
+[transformers] You tried to access the `ExpertsInterface` with a `config._experts_implementation` set to `None`. This is expected if you use an Expert Module as a standalone Module. If this is not the case, something went wrong with the dispatch of `config._experts_implementation`
+REAL_GATE reference_seconds=0.332
+REAL_GATE pcc_pass=True 0.9977359382901653
+REAL_GATE max_abs=0.90625000
+REAL_GATE decode_reference_seconds=0.026171
+REAL_GATE decode_pcc_pass=True 0.9986917791326333
+REAL_GATE decode_max_abs=0.21875000
+REAL_GATE advancing_decode=[{'position': 130, 'pcc': 0.999403329604516, 'pcc_pass': True, 'max_abs': 0.15625}, {'position': 131, 'pcc': 0.9991309050748463, 'pcc_pass': True, 'max_abs': 0.21875}] distinct_physical_cache_slots=True
+2026-08-23 03:42:51.487 | info     |    BuildKernels | JIT cache stats: 1047/1047 hits (100.0%) [1047 cached, 827 build-once dedup, 0 merged artifacts, 0 merged genfiles] (build_cache_telemetry.cpp:207)
+2026-08-23 03:42:51.487 | info     |    BuildKernels | JIT telemetry: 3 registered TelemetryTokens (build_cache_telemetry.cpp:230)
+2026-08-23 03:42:51.507 | info     |          Device | Closing user mode device drivers (tt_cluster.cpp:547)
+2026-08-23 03:42:51.507 | info     |             UMD | Closing devices in cluster (cluster.cpp:1201)
+2026-08-23 03:42:52.086 | info     |             UMD | Closing devices in cluster completed. (cluster.cpp:1210)
+2026-08-23 03:42:52.087 | info     |             UMD | Cluster destructor started. (cluster.cpp:916)
+2026-08-23 03:42:52.087 | info     |             UMD | Cluster destructor completed. (cluster.cpp:919)

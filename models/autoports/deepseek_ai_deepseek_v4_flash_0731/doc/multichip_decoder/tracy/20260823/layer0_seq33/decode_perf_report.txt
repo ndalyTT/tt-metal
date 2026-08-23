@@ -1,0 +1,424 @@
+Detected CSV format: v2.1 (with device arch and worker core count)
+Using architecture from CSV: blackhole
+Architecture: blackhole, Worker cores: 110
+Sorting CSV by 'HOST START TS' column...
+Using operations after 'PERF_DECODE'.
+Using operations until 'PERF_DECODE_END'.
+Detected data from 4 devices. Merging device data...
+
+🚀 Performance Report 🚀
+========================
+
+ID      Total %  Bound  OP Code                                                      Device   Device Time  Op-to-Op Gap  Cores  DRAM      DRAM %  FLOPs        FLOPs %  Math Fidelity            
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ 11585    0.4 %         ReshapeViewDeviceOperation                                         1         9 μs                  110                                                       BF16 => BF16
+ 11593    0.1 %         UntilizeWithUnpaddingDeviceOperation                               1         1 μs          1 μs      1                                                       FP32 => FP32
+ 11600    0.1 %         ReshapeViewDeviceOperation                                         1         2 μs          2 μs      1                                                       FP32 => FP32
+ 11606    0.1 %         BinaryNgDeviceOperation                                            1         3 μs          1 μs    110                                                       BF16 => BF16
+ 11607    0.2 %         BinaryNgDeviceOperation                                            1         3 μs          1 μs    110                                                 BF16, BF16 => BF16
+ 11609    0.1 %         ReduceDeviceOperation                                              1         1 μs          1 μs      1                                                       BF16 => BF16
+ 11613    0.1 %         ReduceDeviceOperation                                              1         1 μs          1 μs      1                                                       BF16 => BF16
+ 11617    0.1 %         ReduceDeviceOperation                                              1         1 μs          1 μs      1                                                       BF16 => BF16
+ 11628    0.5 %         FillPadDeviceOperation                                             1        10 μs          1 μs      1                                                       BF16 => BF16
+ 11632    0.5 %         FillPadDeviceOperation                                             1        10 μs          1 μs      1                                                       BF16 => BF16
+ 11634    0.1 %         BinaryNgDeviceOperation                                            1         3 μs          1 μs    110                                                       BF16 => BF16
+ 11635    0.2 %         BinaryNgDeviceOperation                                            1         3 μs          1 μs    110                                                 BF16, BF16 => BF16
+ 11637    0.1 %         ReduceDeviceOperation                                              1         1 μs          1 μs      1                                                       BF16 => BF16
+ 11641    0.1 %         ReduceDeviceOperation                                              1         1 μs          1 μs      1                                                       BF16 => BF16
+ 11643    0.2 %         BinaryNgDeviceOperation                                            1         3 μs          1 μs    110                                                 BF16, BF16 => BF16
+ 11645    0.1 %         ReduceDeviceOperation                                              1         1 μs          1 μs      1                                                       BF16 => BF16
+ 11647    0.1 %         BinaryNgDeviceOperation                                            1         3 μs          1 μs    110                                                 BF16, BF16 => BF16
+ 11653    0.1 %         ReduceDeviceOperation                                              1         1 μs          1 μs      1                                                       BF16 => BF16
+ 11655    0.1 %         BinaryNgDeviceOperation                                            1         3 μs          1 μs    110                                                 BF16, BF16 => BF16
+ 11663    0.1 %         BinaryNgDeviceOperation                                            1         3 μs          1 μs    110                                                 BF16, BF16 => BF16
+ 11670    0.1 %         BinaryNgDeviceOperation                                            1         3 μs          1 μs    110                                                       BF16 => BF16
+ 11671    0.1 %         BinaryNgDeviceOperation                                            1         3 μs          1 μs    110                                                 BF16, BF16 => BF16
+ 11687    0.1 %         BinaryNgDeviceOperation                                            1         3 μs          1 μs    110                                                 BF16, BF16 => BF16
+ 11688    0.1 %         TypecastDeviceOperation                                            1         3 μs          1 μs    110                                                       BF16 => FP32
+ 11689    0.1 %         ReshapeViewDeviceOperation                                         1         2 μs          1 μs      1                                                       FP32 => FP32
+ 11692    0.2 %         ReduceDeviceOperation                                              1         4 μs          1 μs    110                                                       FP32 => FP32
+ 11693    0.1 %         TypecastDeviceOperation                                            1         3 μs          0 μs    110                                                       FP32 => BF16
+ 11698    0.1 %         ShardedToInterleavedDeviceOperation                                1         2 μs          1 μs     64                                                       BF16 => BF16
+ 11703    0.2 %         TilizeWithValPaddingDeviceOperation                                1         3 μs          1 μs      1                                                       BF16 => BF16
+ 11704    2.7 %   SLOW  MatmulDeviceOperation 32 x 4096 x 1536                             1        66 μs          1 μs     48   53 GB/s  10.3 %   6.1 TFLOPs    2.3 %   LoFi BF16 x BFP4 => BF16
+ 11717    0.3 %         ReshapeViewDeviceOperation                                         1         6 μs          1 μs    110                                                       BF16 => BF16
+ 11721    0.2 %         ConcatDeviceOperation                                              1         3 μs          1 μs    110                                                 BF16, BF16 => BF16
+ 11725    0.1 %         SliceDeviceOperation                                               1         2 μs          1 μs     14                                                       BF16 => BF16
+ 11728    0.1 %         ConcatDeviceOperation                                              1         2 μs          1 μs     16                                                 BF16, BF16 => BF16
+ 11732    0.2 %         BinaryNgDeviceOperation                                            1         3 μs          1 μs    110                                              INT32, INT32 => INT32
+ 11734    0.1 %         UnaryDeviceOperation                                               1         2 μs          1 μs    110                                                     INT32 => INT32
+ 11740    0.1 %         TypecastDeviceOperation                                            1         1 μs          1 μs      1                                                      INT32 => FP32
+ 11742    0.1 %         TypecastDeviceOperation                                            1         1 μs          1 μs      1                                                       FP32 => BF16
+ 11743    0.3 %         TilizeWithValPaddingDeviceOperation                                1         6 μs          1 μs      1                                                       BF16 => BF16
+ 11747    0.2 %         BinaryNgDeviceOperation                                            1         3 μs          1 μs    110                                                       BF16 => BF16
+ 11753    0.2 %         ConcatDeviceOperation                                              1         4 μs          1 μs    110                                                 BF16, BF16 => BF16
+ 11756    0.2 %         TransposeDeviceOperation                                           1         3 μs          0 μs    110                                                       BF16 => BF16
+ 11760    0.1 %         InterleavedToShardedDeviceOperation                                1         2 μs          0 μs      8                                                       BF16 => BF16
+ 11761    0.8 %   SLOW  MatmulDeviceOperation 32 x 2048 x 4096                             1        20 μs          1 μs     12  211 GB/s  41.3 %  27.0 TFLOPs   40.8 %   LoFi BF16 x BFP4 => BF16
+ 11766    0.1 %         ReshapeViewDeviceOperation                                         1         2 μs          1 μs      1                                                       BF16 => BF16
+ 11776    0.1 %         UntilizeWithUnpaddingDeviceOperation                               1         1 μs          1 μs      1                                                       FP32 => FP32
+ 11784    0.3 %         SoftmaxDeviceOperation                                             1         6 μs          1 μs      1                                                       FP32 => FP32
+ 11786    0.1 %         TypecastDeviceOperation                                            1         1 μs          1 μs      1                                                       FP32 => BF16
+ 11787    0.5 %         FillPadDeviceOperation                                             1        10 μs          1 μs      1                                                       BF16 => BF16
+ 11792    0.1 %         ReduceDeviceOperation                                              1         1 μs          1 μs      1                                                       BF16 => BF16
+ 11795    0.5 %         FillPadDeviceOperation                                             1        10 μs          1 μs      1                                                       BF16 => BF16
+ 11796    0.1 %         ReduceDeviceOperation                                              1         1 μs          1 μs      1                                                       BF16 => BF16
+ 11797    0.1 %         BinaryNgDeviceOperation                                            1         3 μs          1 μs    110                                                       BF16 => BF16
+ 11798    0.2 %         BinaryNgDeviceOperation                                            1         3 μs          1 μs    110                                                 BF16, BF16 => BF16
+ 11799    0.5 %         FillPadDeviceOperation                                             1        10 μs          1 μs      1                                                       BF16 => BF16
+ 11803    0.5 %         FillPadDeviceOperation                                             1        10 μs          1 μs      1                                                       BF16 => BF16
+ 11809    0.1 %         BinaryNgDeviceOperation                                            1         3 μs          1 μs    110                                                       BF16 => BF16
+ 11814    0.1 %         BinaryNgDeviceOperation                                            1         3 μs          1 μs    110                                                 BF16, BF16 => BF16
+ 11816    0.1 %         ReduceDeviceOperation                                              1         1 μs          1 μs      1                                                       BF16 => BF16
+ 11821    0.1 %         BinaryNgDeviceOperation                                            1         3 μs          1 μs    110                                                       BF16 => BF16
+ 11829    0.1 %         BinaryNgDeviceOperation                                            1         3 μs          1 μs    110                                                       BF16 => BF16
+ 11832    0.1 %         ReduceDeviceOperation                                              1         1 μs          1 μs      1                                                       BF16 => BF16
+ 11835    0.5 %         FillPadDeviceOperation                                             1        10 μs          1 μs      1                                                       BF16 => BF16
+ 11836    0.1 %         ReduceDeviceOperation                                              1         1 μs          1 μs      1                                                       BF16 => BF16
+ 11838    0.1 %         BinaryNgDeviceOperation                                            1         3 μs          1 μs    110                                                 BF16, BF16 => BF16
+ 11842    0.2 %         BinaryNgDeviceOperation                                            1         3 μs          1 μs    110                                                 BF16, BF16 => BF16
+ 11845    0.1 %         BinaryNgDeviceOperation                                            1         3 μs          1 μs    110                                                       BF16 => BF16
+ 11846    0.1 %         BinaryNgDeviceOperation                                            1         3 μs          1 μs    110                                                 BF16, BF16 => BF16
+ 11852    0.1 %         ReduceDeviceOperation                                              1         1 μs          1 μs      1                                                       BF16 => BF16
+ 11855    0.5 %         FillPadDeviceOperation                                             1        10 μs          1 μs      1                                                       BF16 => BF16
+ 11859    0.5 %         FillPadDeviceOperation                                             1        10 μs          1 μs      1                                                       BF16 => BF16
+ 11863    0.5 %         FillPadDeviceOperation                                             1        10 μs          1 μs      1                                                       BF16 => BF16
+ 11865    0.1 %         BinaryNgDeviceOperation                                            1         3 μs          1 μs    110                                                       BF16 => BF16
+ 11872    0.1 %         ReshapeViewDeviceOperation                                         1         2 μs          1 μs      1                                                       FP32 => FP32
+ 11874    0.3 %         FillPadDeviceOperation                                             1         6 μs          1 μs    110                                                       FP32 => FP32
+ 11882    0.1 %         TypecastDeviceOperation                                            1         3 μs          1 μs    110                                                       BF16 => FP32
+ 11891    0.4 %         FillPadDeviceOperation                                             1         9 μs          1 μs      1                                                   UINT16 => UINT16
+ 11899    0.1 %         UntilizeWithUnpaddingDeviceOperation                               1         1 μs          1 μs      1                                                   UINT16 => UINT16
+ 11901    3.2 %   SLOW  SparseMatmulDeviceOperation active=6/256 x 32 x 4096 x 1024        1        80 μs          1 μs     16  158 GB/s  30.9 %  20.2 TFLOPs   22.9 %   LoFi BF16 x BFP4 => BF16
+ 11908    1.3 %   SLOW  SparseMatmulDeviceOperation active=6/256 x 32 x 512 x 4096         1        32 μs          0 μs     32  199 GB/s  38.9 %  25.5 TFLOPs   14.4 %   LoFi BF16 x BFP4 => BF16
+ 11914    0.1 %         UnaryDeviceOperation                                               1         2 μs          0 μs    110                                                 BF16, BF16 => BF16
+ 11922    0.1 %         ReshapeViewDeviceOperation                                         1         2 μs          1 μs      1                                                       BF16 => BF16
+ 11925    0.5 %         TypecastDeviceOperation                                            0        10 μs          3 μs    110                                                       BF16 => FP32
+ 11927    0.3 %         LayerNormDeviceOperation                                           0         7 μs          0 μs     64                                                       FP32 => FP32
+ 11928    0.4 %         ShardedToInterleavedDeviceOperation                                0         9 μs          1 μs     64                                                       FP32 => FP32
+ 11929    5.3 %   SLOW  MatmulDeviceOperation 32 x 16384 x 32                              0       132 μs          1 μs      1   32 GB/s   6.2 %   0.3 TFLOPs   18.4 %  HiFi4 FP32 x FP32 => FP32
+ 11936    0.1 %         UntilizeWithUnpaddingDeviceOperation                               0         1 μs          1 μs      1                                                       FP32 => FP32
+ 11940    0.3 %         SoftmaxDeviceOperation                                             0         6 μs          1 μs      1                                                       FP32 => FP32
+ 11954    0.2 %         BinaryNgDeviceOperation                                            0         3 μs          1 μs    110                                                 BF16, BF16 => BF16
+ 11962    0.2 %         BinaryNgDeviceOperation                                            0         3 μs          1 μs    110                                                 BF16, BF16 => BF16
+ 11964    0.1 %         ReduceDeviceOperation                                              0         1 μs          1 μs      1                                                       BF16 => BF16
+ 11965    0.1 %         BinaryNgDeviceOperation                                            0         3 μs          1 μs    110                                                       BF16 => BF16
+ 11991    0.5 %         FillPadDeviceOperation                                             0        10 μs          1 μs      1                                                       BF16 => BF16
+ 11993    0.1 %         BinaryNgDeviceOperation                                            0         3 μs          1 μs    110                                                       BF16 => BF16
+ 11995    0.5 %         FillPadDeviceOperation                                             0        10 μs          1 μs      1                                                       BF16 => BF16
+ 11997    0.1 %         BinaryNgDeviceOperation                                            0         3 μs          1 μs    110                                                       BF16 => BF16
+ 11999    0.5 %         FillPadDeviceOperation                                             0        10 μs          1 μs      1                                                       BF16 => BF16
+ 12000    0.1 %         ReduceDeviceOperation                                              0         1 μs          1 μs      1                                                       BF16 => BF16
+ 12004    0.1 %         ReduceDeviceOperation                                              0         1 μs          1 μs      1                                                       BF16 => BF16
+ 12005    0.1 %         BinaryNgDeviceOperation                                            0         3 μs          1 μs    110                                                       BF16 => BF16
+ 12007    0.5 %         FillPadDeviceOperation                                             0        10 μs          1 μs      1                                                       BF16 => BF16
+ 12014    0.2 %         BinaryNgDeviceOperation                                            0         3 μs          1 μs    110                                                 BF16, BF16 => BF16
+ 12017    0.1 %         BinaryNgDeviceOperation                                            0         3 μs          1 μs    110                                                       BF16 => BF16
+ 12018    0.1 %         BinaryNgDeviceOperation                                            0         3 μs          1 μs    110                                                 BF16, BF16 => BF16
+ 12020    0.1 %         ReduceDeviceOperation                                              0         1 μs          1 μs      1                                                       BF16 => BF16
+ 12021    0.1 %         BinaryNgDeviceOperation                                            0         3 μs          1 μs    110                                                       BF16 => BF16
+ 12025    0.1 %         BinaryNgDeviceOperation                                            0         3 μs          1 μs    110                                                       BF16 => BF16
+ 12029    0.6 %         BinaryNgDeviceOperation                                            0        15 μs          1 μs    110                                                 FP32, FP32 => FP32
+ 12034    0.1 %         TypecastDeviceOperation                                            0         1 μs          1 μs      1                                                       BF16 => BF16
+ 12039    0.1 %         EmbeddingsDeviceOperation                                          0         1 μs          1 μs      1                                               UINT32, BF16 => BF16
+ 12040    0.2 %         TilizeWithValPaddingDeviceOperation                                0         3 μs          1 μs      1                                                       BF16 => BF16
+ 12055    0.1 %         ShardedToInterleavedDeviceOperation                                0         1 μs          1 μs     16                                                       BF16 => BF16
+ 12058    0.1 %         SliceDeviceOperation                                               0         3 μs          1 μs     32                                                       BF16 => BF16
+ 12061    0.1 %         InterleavedToShardedDeviceOperation                                0         1 μs          1 μs     16                                                       BF16 => BF16
+ 12062    0.2 %         LayerNormDeviceOperation                                           0         5 μs          1 μs     16                                                 BF16, BF16 => BF16
+ 12068    0.2 %         FillPadDeviceOperation                                             0         5 μs          1 μs     16                                                       BF16 => BF16
+ 12069    0.1 %         InterleavedToShardedDeviceOperation                                0         1 μs          2 μs      1                                                       BF16 => BF16
+ 12072    0.2 %         BinaryNgDeviceOperation                                            0         5 μs          1 μs    110                                                     INT32 => INT32
+ 12083    0.1 %         TypecastDeviceOperation                                            0         1 μs          1 μs      1                                                    INT32 => UINT32
+ 12085    0.2 %         EmbeddingsDeviceOperation                                          0         5 μs          1 μs      4                                               UINT32, BF16 => BF16
+ 12090    0.1 %         UnaryDeviceOperation                                               0         2 μs          1 μs    110                                                       BF16 => BF16
+ 12094    0.2 %         ReshapeViewDeviceOperation                                         0         4 μs          0 μs    110                                                       BF16 => BF16
+ 12096    4.7 %   SLOW  MatmulDeviceOperation b={2} x 32 x 4096 x 1024                     0       117 μs          0 μs     32   42 GB/s   8.1 %   4.6 TFLOPs    2.6 %   LoFi BF16 x BFP4 => BF16
+ 12097    0.1 %         TransposeDeviceOperation                                           0         2 μs          1 μs     64                                                       BF16 => BF16
+ 12102    0.5 %         ReduceScatterMinimalDirectDeviceOperation                          0        12 μs          1 μs      2                                                       BF16 => BF16
+ 12103    0.5 %         AllGatherDeviceOperation                                           0        11 μs          1 μs      2                                                       BF16 => BF16
+ 12104    0.2 %   SLOW  MatmulDeviceOperation 32 x 32 x 4096                               0         5 μs          1 μs     64   96 GB/s  18.8 %   1.5 TFLOPs    1.7 %  HiFi4 BF16 x BF16 => BF16
+ 12107    0.4 %         ReshapeViewDeviceOperation                                         0         9 μs          1 μs    110                                                       BF16 => BF16
+ 12108    0.4 %         TypecastDeviceOperation                                            0        10 μs          1 μs    110                                                       BF16 => FP32
+ 12114    0.3 %         BinaryNgDeviceOperation                                            0         6 μs          1 μs    110                                                       FP32 => FP32
+ 12133    0.2 %         BinaryNgDeviceOperation                                            0         4 μs          1 μs    110                                                 BF16, BF16 => BF16
+ 12143    0.1 %         ReduceDeviceOperation                                              0         1 μs          1 μs      1                                                       BF16 => BF16
+ 12144    0.1 %         BinaryNgDeviceOperation                                            0         3 μs          1 μs    110                                                       BF16 => BF16
+ 12145    0.1 %         BinaryNgDeviceOperation                                            0         3 μs          1 μs    110                                                 BF16, BF16 => BF16
+ 12152    0.1 %         BinaryNgDeviceOperation                                            0         3 μs          1 μs    110                                                       BF16 => BF16
+ 12156    0.1 %         BinaryNgDeviceOperation                                            0         3 μs          1 μs    110                                                       BF16 => BF16
+ 12158    0.5 %         FillPadDeviceOperation                                             0        10 μs          1 μs      1                                                       BF16 => BF16
+ 12163    0.1 %         ReduceDeviceOperation                                              0         1 μs          1 μs      1                                                       BF16 => BF16
+ 12166    0.5 %         FillPadDeviceOperation                                             0        10 μs          1 μs      1                                                       BF16 => BF16
+ 12167    0.1 %         ReduceDeviceOperation                                              0         1 μs          1 μs      1                                                       BF16 => BF16
+ 12170    0.5 %         FillPadDeviceOperation                                             0        10 μs          1 μs      1                                                       BF16 => BF16
+ 12173    0.2 %         BinaryNgDeviceOperation                                            0         3 μs          1 μs    110                                                 BF16, BF16 => BF16
+ 12176    0.1 %         BinaryNgDeviceOperation                                            0         3 μs          1 μs    110                                                       BF16 => BF16
+ 12179    0.1 %         ReduceDeviceOperation                                              0         1 μs          1 μs      1                                                       BF16 => BF16
+ 12180    0.1 %         BinaryNgDeviceOperation                                            0         3 μs          1 μs    110                                                       BF16 => BF16
+ 12182    0.5 %         FillPadDeviceOperation                                             0        10 μs          1 μs      1                                                       BF16 => BF16
+ 12186    0.5 %         FillPadDeviceOperation                                             0        10 μs          1 μs      1                                                       BF16 => BF16
+ 12189    0.2 %         BinaryNgDeviceOperation                                            0         3 μs          1 μs    110                                                 BF16, BF16 => BF16
+ 12195    0.1 %         ReduceDeviceOperation                                              0         1 μs          1 μs      1                                                       BF16 => BF16
+ 12214    0.2 %         ReduceDeviceOperation                                              0         4 μs          1 μs    110                                                       FP32 => FP32
+ 12216    0.1 %         TypecastDeviceOperation                                            0         1 μs          1 μs      1                                                       FP32 => BF16
+ 12217    0.1 %         TypecastDeviceOperation                                            0         1 μs          1 μs      1                                                       BF16 => BF16
+ 12223    0.1 %         TypecastDeviceOperation                                            0         2 μs          1 μs      8                                                       FP32 => BF16
+ 12226    0.1 %         TypecastDeviceOperation                                            0         1 μs          1 μs      1                                                    INT32 => UINT32
+ 12235    0.2 %         BinaryNgDeviceOperation                                            0         4 μs          1 μs    110                                                 BF16, BF16 => BF16
+ 12239    0.1 %         UnaryDeviceOperation                                               0         2 μs          1 μs    110                                                 BF16, BF16 => BF16
+ 12249    0.2 %   SLOW  MatmulDeviceOperation 32 x 32 x 4096                               0         4 μs          1 μs     64    1 GB/s   0.1 %   2.2 TFLOPs    0.6 %   LoFi BF16 x BF16 => BF16
+ 12250    2.3 %   SLOW  MatmulDeviceOperation 32 x 4096 x 1024                             0        57 μs          1 μs     32   37 GB/s   7.1 %   4.7 TFLOPs    2.6 %   LoFi BF16 x BFP4 => BF16
+ 12251    0.1 %         SliceDeviceOperation                                               0         2 μs          1 μs     16                                                       BF16 => BF16
+ 12252    0.1 %         SliceDeviceOperation                                               0         2 μs          1 μs     16                                                       BF16 => BF16
+ 12254    0.1 %         UnaryDeviceOperation                                               0         2 μs          0 μs    110                                                 BF16, BF16 => BF16
+ 12255    0.2 %         BinaryNgDeviceOperation                                            0         4 μs          0 μs    110                                                 BF16, BF16 => BF16
+ 12256    0.5 %   SLOW  MatmulDeviceOperation 32 x 512 x 4096                              0        11 μs          0 μs     64   96 GB/s  18.7 %  12.3 TFLOPs    3.5 %   LoFi BF16 x BFP4 => BF16
+ 12258    0.5 %         ReduceScatterMinimalDirectDeviceOperation                          0        11 μs          1 μs      2                                                       BF16 => BF16
+ 12259    0.5 %         AllGatherDeviceOperation                                           0        11 μs          1 μs      2                                                       BF16 => BF16
+ 12265    0.4 %         InterleavedToShardedDeviceOperation                                3        10 μs          1 μs     64                                                       FP32 => FP32
+ 12270    0.3 %         BinaryNgDeviceOperation                                            3         6 μs          1 μs    110                                                       FP32 => FP32
+ 12272    0.1 %         SliceDeviceOperation                                               3         1 μs          1 μs      1                                                       FP32 => FP32
+ 12274    0.3 %         BinaryNgDeviceOperation                                            3         6 μs          1 μs    110                                                       FP32 => FP32
+ 12276    0.1 %         SliceDeviceOperation                                               3         1 μs          1 μs      1                                                       FP32 => FP32
+ 12280    0.2 %         BinaryNgDeviceOperation                                            3         4 μs          1 μs    110                                                       FP32 => FP32
+ 12281    0.1 %         TypecastDeviceOperation                                            3         1 μs          1 μs      1                                                       FP32 => BF16
+ 12282    0.5 %         FillPadDeviceOperation                                             3        10 μs          1 μs      1                                                       BF16 => BF16
+ 12283    0.1 %         ReduceDeviceOperation                                              3         1 μs          1 μs      1                                                       BF16 => BF16
+ 12286    0.5 %         FillPadDeviceOperation                                             3        10 μs          1 μs      1                                                       BF16 => BF16
+ 12288    0.1 %         BinaryNgDeviceOperation                                            3         3 μs          1 μs    110                                                       BF16 => BF16
+ 12289    0.2 %         BinaryNgDeviceOperation                                            3         3 μs          1 μs    110                                                 BF16, BF16 => BF16
+ 12290    0.5 %         FillPadDeviceOperation                                             3        10 μs          1 μs      1                                                       BF16 => BF16
+ 12292    0.1 %         BinaryNgDeviceOperation                                            3         3 μs          1 μs    110                                                       BF16 => BF16
+ 12296    0.1 %         BinaryNgDeviceOperation                                            3         3 μs          1 μs    110                                                       BF16 => BF16
+ 12297    0.2 %         BinaryNgDeviceOperation                                            3         3 μs          1 μs    110                                                 BF16, BF16 => BF16
+ 12298    0.5 %         FillPadDeviceOperation                                             3        10 μs          1 μs      1                                                       BF16 => BF16
+ 12299    0.1 %         ReduceDeviceOperation                                              3         1 μs          1 μs      1                                                       BF16 => BF16
+ 12300    0.1 %         BinaryNgDeviceOperation                                            3         3 μs          1 μs    110                                                       BF16 => BF16
+ 12305    0.2 %         BinaryNgDeviceOperation                                            3         3 μs          1 μs    110                                                 BF16, BF16 => BF16
+ 12309    0.1 %         BinaryNgDeviceOperation                                            3         3 μs          1 μs    110                                                 BF16, BF16 => BF16
+ 12311    0.1 %         ReduceDeviceOperation                                              3         1 μs          1 μs      1                                                       BF16 => BF16
+ 12314    0.5 %         FillPadDeviceOperation                                             3        10 μs          1 μs      1                                                       BF16 => BF16
+ 12320    0.1 %         BinaryNgDeviceOperation                                            3         3 μs          1 μs    110                                                       BF16 => BF16
+ 12322    0.5 %         FillPadDeviceOperation                                             3        10 μs          1 μs      1                                                       BF16 => BF16
+ 12324    0.1 %         BinaryNgDeviceOperation                                            3         3 μs          1 μs    110                                                       BF16 => BF16
+ 12329    0.2 %         BinaryNgDeviceOperation                                            3         3 μs          1 μs    110                                                 BF16, BF16 => BF16
+ 12337    0.2 %         BinaryNgDeviceOperation                                            3         3 μs          1 μs    110                                                 BF16, BF16 => BF16
+ 12340    0.1 %         BinaryNgDeviceOperation                                            3         3 μs          1 μs    110                                                       BF16 => BF16
+ 12342    0.5 %         FillPadDeviceOperation                                             3        10 μs          1 μs      1                                                       BF16 => BF16
+ 12350    0.5 %         FillPadDeviceOperation                                             3        10 μs          1 μs      1                                                       BF16 => BF16
+ 12355    0.1 %         ReduceDeviceOperation                                              3         1 μs          1 μs      1                                                       BF16 => BF16
+ 12358    0.5 %         FillPadDeviceOperation                                             3        10 μs          1 μs      1                                                       BF16 => BF16
+ 12374    0.1 %         InterleavedToShardedDeviceOperation                                3         1 μs          1 μs     64                                                       BF16 => BF16
+ 12375    0.3 %         LayerNormDeviceOperation                                           3         6 μs          1 μs     64                                                 BF16, BF16 => BF16
+ 12380    0.1 %         EmbeddingsDeviceOperation                                          3         1 μs          1 μs      1                                               UINT32, BF16 => BF16
+ 12383    0.1 %         SliceDeviceOperation                                               3         2 μs          1 μs     32                                                       BF16 => BF16
+ 12384    0.1 %         SliceDeviceOperation                                               3         2 μs          1 μs     16                                                       BF16 => BF16
+ 12385    0.1 %         InterleavedToShardedDeviceOperation                                3         1 μs          0 μs      8                                                       BF16 => BF16
+ 12386    0.2 %         LayerNormDeviceOperation                                           3         5 μs          1 μs      8                                                 BF16, BF16 => BF16
+ 12390    0.2 %         TransposeDeviceOperation                                           3         4 μs          1 μs    110                                                       BF16 => BF16
+ 12392    0.1 %         InterleavedToShardedDeviceOperation                                3         1 μs          0 μs     16                                                       BF16 => BF16
+ 12393    0.2 %         LayerNormDeviceOperation                                           3         5 μs          1 μs     16                                                       BF16 => BF16
+ 12409    0.2 %         PagedUpdateCacheDeviceOperation                                    3         4 μs          1 μs      1                                                 BFP8, BF16 => BFP8
+ 12415    0.1 %         TypecastDeviceOperation                                            3         1 μs          1 μs      1                                                    INT32 => UINT32
+ 12417    0.2 %         EmbeddingsDeviceOperation                                          3         5 μs          1 μs      4                                               UINT32, BF16 => BF16
+ 12423    0.1 %         UntilizeCodegenDeviceOperation                                     3         3 μs          1 μs     64                                                       BF16 => BF16
+ 12427    0.2 %         SliceDeviceOperation                                               3         4 μs          1 μs    110                                                       BF16 => BF16
+ 12428    0.1 %         SliceDeviceOperation                                               3         2 μs          1 μs     32                                                       BF16 => BF16
+ 12440    0.1 %         ShardedToInterleavedDeviceOperation                                3         1 μs          1 μs     64                                                       BF16 => BF16
+ 12448    0.4 %         InterleavedToShardedDeviceOperation                                3        10 μs          1 μs     64                                                       FP32 => FP32
+ 12449    0.3 %         LayerNormDeviceOperation                                           3         7 μs          0 μs     64                                                       FP32 => FP32
+ 12452    0.1 %         SliceDeviceOperation                                               3         1 μs          1 μs      1                                                       FP32 => FP32
+ 12456    0.2 %         TilizeWithValPaddingDeviceOperation                                3         3 μs          1 μs      1                                                       FP32 => FP32
+ 12461    0.1 %         ReshapeViewDeviceOperation                                         3         2 μs          2 μs      1                                                       FP32 => FP32
+ 12467    0.1 %         BinaryNgDeviceOperation                                            3         3 μs          1 μs    110                                                       BF16 => BF16
+ 12471    0.1 %         BinaryNgDeviceOperation                                            3         3 μs          1 μs    110                                                       BF16 => BF16
+ 12478    0.1 %         ReduceDeviceOperation                                              3         1 μs          1 μs      1                                                       BF16 => BF16
+ 12479    0.1 %         BinaryNgDeviceOperation                                            3         3 μs          1 μs    110                                                       BF16 => BF16
+ 12480    0.2 %         BinaryNgDeviceOperation                                            3         3 μs          1 μs    110                                                 BF16, BF16 => BF16
+ 12486    0.1 %         ReduceDeviceOperation                                              3         1 μs          1 μs      1                                                       BF16 => BF16
+ 12489    0.5 %         FillPadDeviceOperation                                             3        10 μs          1 μs      1                                                       BF16 => BF16
+ 12493    0.5 %         FillPadDeviceOperation                                             3        10 μs          1 μs      1                                                       BF16 => BF16
+ 12503    0.1 %         BinaryNgDeviceOperation                                            3         3 μs          1 μs    110                                                       BF16 => BF16
+ 12504    0.2 %         BinaryNgDeviceOperation                                            3         3 μs          1 μs    110                                                 BF16, BF16 => BF16
+ 12511    0.1 %         BinaryNgDeviceOperation                                            3         3 μs          1 μs    110                                                       BF16 => BF16
+ 12527    0.1 %         BinaryNgDeviceOperation                                            3         3 μs          1 μs    110                                                       BF16 => BF16
+ 12529    0.5 %         FillPadDeviceOperation                                             3        10 μs          1 μs      1                                                       BF16 => BF16
+ 12532    0.1 %         BinaryNgDeviceOperation                                            3         3 μs          1 μs    110                                                 BF16, BF16 => BF16
+ 12539    0.1 %         BinaryNgDeviceOperation                                            3         3 μs          1 μs    110                                                       BF16 => BF16
+ 12540    0.1 %         BinaryNgDeviceOperation                                            3         3 μs          1 μs    110                                                 BF16, BF16 => BF16
+ 12542    0.1 %         ReduceDeviceOperation                                              3         1 μs          1 μs      1                                                       BF16 => BF16
+ 12546    0.1 %         ReduceDeviceOperation                                              3         1 μs          1 μs      1                                                       BF16 => BF16
+ 12548    0.1 %         BinaryNgDeviceOperation                                            3         3 μs          1 μs    110                                                 BF16, BF16 => BF16
+ 12551    0.6 %         BinaryNgDeviceOperation                                            3        14 μs          1 μs    110                                                 FP32, FP32 => FP32
+ 12554    0.1 %         TypecastDeviceOperation                                            3         3 μs          0 μs    110                                                       FP32 => BF16
+ 12557    0.1 %         InterleavedToShardedDeviceOperation                                3         1 μs          1 μs     64                                                       BF16 => BF16
+ 12561    2.2 %   SLOW  MatmulDeviceOperation 32 x 4096 x 256                              3        56 μs          1 μs      8   85 GB/s  16.6 %   1.2 TFLOPs   10.9 %  HiFi4 FP32 x FP32 => FP32
+ 12563    0.1 %         UnaryDeviceOperation                                               3         3 μs          1 μs    110                                                       BF16 => BF16
+ 12564    0.1 %         UnaryDeviceOperation                                               3         3 μs          1 μs    110                                                       BF16 => BF16
+ 12566    0.1 %         EmbeddingsDeviceOperation                                          3         1 μs          1 μs      1                                               UINT32, BF16 => BF16
+ 12568    0.1 %         TypecastDeviceOperation                                            3         1 μs          1 μs      1                                                     BF16 => UINT16
+ 12570    0.1 %         SliceDeviceOperation                                               3         2 μs          1 μs      8                                                       BF16 => BF16
+ 12575    0.2 %         BinaryNgDeviceOperation                                            3         3 μs          1 μs    110                                                       BF16 => BF16
+ 12576    0.1 %         CopyDeviceOperation                                                3         2 μs          1 μs    110                                                       BF16 => BF16
+ 12585    0.2 %         UnaryDeviceOperation                                               3         4 μs          1 μs    110                                                 BF16, BF16 => BF16
+ 12587    0.3 %         ReshapeViewDeviceOperation                                         3         8 μs          1 μs    110                                                       BF16 => BF16
+ 12599    0.2 %   SLOW  MatmulDeviceOperation 32 x 32 x 4096                               3         6 μs          1 μs     64   95 GB/s  18.6 %   1.5 TFLOPs    1.7 %  HiFi4 BF16 x BF16 => BF16
+ 12608    0.1 %         SliceDeviceOperation                                               2         1 μs          1 μs      1                                                       FP32 => FP32
+ 12612    0.2 %         TilizeWithValPaddingDeviceOperation                                2         3 μs          1 μs      1                                                       FP32 => FP32
+ 12616    0.2 %         TilizeWithValPaddingDeviceOperation                                2         3 μs          1 μs      1                                                       FP32 => FP32
+ 12633    0.5 %         FillPadDeviceOperation                                             2        10 μs          1 μs      1                                                       BF16 => BF16
+ 12641    0.5 %         FillPadDeviceOperation                                             2        10 μs          1 μs      1                                                       BF16 => BF16
+ 12646    0.1 %         ReduceDeviceOperation                                              2         1 μs          1 μs      1                                                       BF16 => BF16
+ 12647    0.1 %         BinaryNgDeviceOperation                                            2         3 μs          1 μs    110                                                       BF16 => BF16
+ 12655    0.1 %         BinaryNgDeviceOperation                                            2         3 μs          1 μs    110                                                       BF16 => BF16
+ 12656    0.1 %         BinaryNgDeviceOperation                                            2         3 μs          1 μs    110                                                 BF16, BF16 => BF16
+ 12657    0.5 %         FillPadDeviceOperation                                             2        10 μs          1 μs      1                                                       BF16 => BF16
+ 12665    0.5 %         FillPadDeviceOperation                                             2        10 μs          1 μs      1                                                       BF16 => BF16
+ 12666    0.1 %         ReduceDeviceOperation                                              2         1 μs          1 μs      1                                                       BF16 => BF16
+ 12667    0.1 %         BinaryNgDeviceOperation                                            2         3 μs          1 μs    110                                                       BF16 => BF16
+ 12674    0.1 %         ReduceDeviceOperation                                              2         1 μs          1 μs      1                                                       BF16 => BF16
+ 12684    0.2 %         BinaryNgDeviceOperation                                            2         3 μs          1 μs    110                                                 BF16, BF16 => BF16
+ 12686    0.1 %         ReduceDeviceOperation                                              2         1 μs          1 μs      1                                                       BF16 => BF16
+ 12690    0.1 %         ReduceDeviceOperation                                              2         1 μs          1 μs      1                                                       BF16 => BF16
+ 12691    0.1 %         BinaryNgDeviceOperation                                            2         3 μs          1 μs    110                                                       BF16 => BF16
+ 12693    0.5 %         FillPadDeviceOperation                                             2        10 μs          1 μs      1                                                       BF16 => BF16
+ 12700    0.2 %         BinaryNgDeviceOperation                                            2         3 μs          1 μs    110                                                 BF16, BF16 => BF16
+ 12701    0.5 %         FillPadDeviceOperation                                             2        10 μs          1 μs      1                                                       BF16 => BF16
+ 12702    0.1 %         ReduceDeviceOperation                                              2         1 μs          1 μs      1                                                       BF16 => BF16
+ 12708    0.3 %         FillPadDeviceOperation                                             2         6 μs          1 μs    110                                                       FP32 => FP32
+ 12711    0.1 %         TypecastDeviceOperation                                            2         1 μs          1 μs      1                                                       FP32 => BF16
+ 12716    0.1 %         TypecastDeviceOperation                                            2         1 μs          1 μs      1                                                    INT32 => UINT32
+ 12726    0.8 %   SLOW  MatmulDeviceOperation 32 x 1024 x 8192                             2        21 μs          1 μs     12  203 GB/s  39.6 %  25.9 TFLOPs   39.1 %   LoFi BF16 x BFP4 => BF16
+ 12727    0.1 %         ShardedToInterleavedDeviceOperation                                2         2 μs          1 μs     64                                                       BF16 => BF16
+ 12728    0.4 %         ReshapeViewDeviceOperation                                         2        10 μs          1 μs     16                                                       BF16 => BF16
+ 12730    0.5 %         ReshapeViewDeviceOperation                                         2        11 μs          1 μs     16                                                       BF16 => BF16
+ 12735    0.2 %         SliceDeviceOperation                                               2         4 μs          1 μs    110                                                       BF16 => BF16
+ 12737    0.8 %         RotaryEmbeddingLlamaDeviceOperation                                2        20 μs          1 μs    110                                                 BF16, BF16 => BF16
+ 12741    0.1 %         ShardedToInterleavedDeviceOperation                                2         1 μs          1 μs     16                                                       BF16 => BF16
+ 12743    0.1 %         SliceDeviceOperation                                               2         1 μs          1 μs      2                                                       BF16 => BF16
+ 12744    0.3 %         RotaryEmbeddingLlamaDeviceOperation                                2         7 μs          0 μs    110                                                 BF16, BF16 => BF16
+ 12752    0.1 %         TypecastDeviceOperation                                            2         1 μs          1 μs      1                                                    INT32 => UINT32
+ 12753    0.2 %         GatherDeviceOperation                                              2         3 μs          1 μs      1                                             INT32, UINT32 => INT32
+ 12755    0.1 %         UntilizeCodegenDeviceOperation                                     2         3 μs          1 μs     80                                                       BFP8 => BF16
+ 12758    0.1 %         UnaryDeviceOperation                                               2         2 μs          1 μs    110                                                       FP32 => FP32
+ 12765    1.8 %         SDPAOperation                                                      2        45 μs          1 μs    110                                                 BF16, BF16 => BF16
+ 12769    0.8 %         RotaryEmbeddingLlamaDeviceOperation                                2        20 μs          1 μs    110                                                 BF16, BF16 => BF16
+ 12771    0.2 %         TransposeDeviceOperation                                           2         4 μs          1 μs    110                                                       BF16 => BF16
+ 12776    0.1 %         ReshapeViewDeviceOperation                                         2         2 μs          1 μs     64                                                       BF16 => BF16
+ 12784    0.9 %         TernaryDeviceOperation                                             2        21 μs          1 μs    110                                                 BF16, BF16 => BF16
+ 12789    0.4 %         ShardedToInterleavedDeviceOperation                                2         9 μs          1 μs     64                                                       FP32 => FP32
+ 12790    5.2 %   SLOW  MatmulDeviceOperation 32 x 16384 x 32                              2       131 μs          1 μs      1   32 GB/s   6.3 %   0.3 TFLOPs   18.6 %  HiFi4 FP32 x FP32 => FP32
+ 12794    0.1 %         SliceDeviceOperation                                               2         1 μs          1 μs      1                                                       FP32 => FP32
+ 12796    0.3 %         BinaryNgDeviceOperation                                            2         6 μs          1 μs    110                                                       FP32 => FP32
+ 12797    0.1 %         UntilizeWithUnpaddingDeviceOperation                               2         1 μs          1 μs      1                                                       FP32 => FP32
+ 12798    0.1 %         SliceDeviceOperation                                               2         1 μs          1 μs      1                                                       FP32 => FP32
+ 12799    0.2 %         TilizeWithValPaddingDeviceOperation                                2         3 μs          1 μs      1                                                       FP32 => FP32
+ 12802    0.2 %         BinaryNgDeviceOperation                                            2         4 μs          1 μs    110                                                       FP32 => FP32
+ 12805    0.1 %         ReduceDeviceOperation                                              2         1 μs          1 μs      1                                                       BF16 => BF16
+ 12807    0.2 %         BinaryNgDeviceOperation                                            2         3 μs          1 μs    110                                                 BF16, BF16 => BF16
+ 12808    0.5 %         FillPadDeviceOperation                                             2        10 μs          1 μs      1                                                       BF16 => BF16
+ 12824    0.5 %         FillPadDeviceOperation                                             2        10 μs          1 μs      1                                                       BF16 => BF16
+ 12827    0.2 %         BinaryNgDeviceOperation                                            2         3 μs          1 μs    110                                                 BF16, BF16 => BF16
+ 12829    0.1 %         ReduceDeviceOperation                                              2         1 μs          1 μs      1                                                       BF16 => BF16
+ 12835    0.2 %         BinaryNgDeviceOperation                                            2         3 μs          1 μs    110                                                 BF16, BF16 => BF16
+ 12837    0.1 %         ReduceDeviceOperation                                              2         1 μs          1 μs      1                                                       BF16 => BF16
+ 12839    0.1 %         BinaryNgDeviceOperation                                            2         3 μs          1 μs    110                                                 BF16, BF16 => BF16
+ 12840    0.5 %         FillPadDeviceOperation                                             2        10 μs          1 μs      1                                                       BF16 => BF16
+ 12847    0.1 %         BinaryNgDeviceOperation                                            2         3 μs          1 μs    110                                                 BF16, BF16 => BF16
+ 12856    0.5 %         FillPadDeviceOperation                                             2        10 μs          1 μs      1                                                       BF16 => BF16
+ 12861    0.1 %         ReduceDeviceOperation                                              2         1 μs          1 μs      1                                                       BF16 => BF16
+ 12865    0.1 %         ReduceDeviceOperation                                              2         1 μs          1 μs      1                                                       BF16 => BF16
+ 12870    0.1 %         BinaryNgDeviceOperation                                            2         3 μs          1 μs    110                                                       BF16 => BF16
+ 12874    0.1 %         BinaryNgDeviceOperation                                            2         3 μs          1 μs    110                                                       BF16 => BF16
+ 12875    0.2 %         BinaryNgDeviceOperation                                            2         3 μs          1 μs    110                                                 BF16, BF16 => BF16
+ 12877    0.1 %         ReduceDeviceOperation                                              2         1 μs          1 μs      1                                                       BF16 => BF16
+ 12883    0.2 %         BinaryNgDeviceOperation                                            2         3 μs          1 μs    110                                                 BF16, BF16 => BF16
+ 12884    0.5 %         FillPadDeviceOperation                                             2        10 μs          1 μs      1                                                       BF16 => BF16
+ 12886    0.1 %         BinaryNgDeviceOperation                                            2         3 μs          1 μs    110                                                       BF16 => BF16
+ 12888    0.1 %         TypecastDeviceOperation                                            2         3 μs          1 μs    110                                                       BF16 => FP32
+ 12897    0.3 %         LayerNormDeviceOperation                                           2         6 μs          1 μs     64                                                 BF16, BF16 => BF16
+ 12898    0.1 %         ShardedToInterleavedDeviceOperation                                2         2 μs          1 μs     64                                                       BF16 => BF16
+ 12906    0.1 %         TilizeWithValPaddingDeviceOperation                                2         2 μs          1 μs      1                                                       BF16 => BF16
+ 12910    1.4 %         GatherDeviceOperation                                              2        33 μs          1 μs      1                                               BF16, UINT16 => BF16
+ 12911    0.5 %         FillPadDeviceOperation                                             2        10 μs          1 μs      1                                                       BF16 => BF16
+ 12912    0.1 %         ReduceDeviceOperation                                              2         1 μs          1 μs      1                                                       BF16 => BF16
+ 12919    0.1 %         SliceDeviceOperation                                               2         2 μs          1 μs     96                                                       BF16 => BF16
+ 12920    0.1 %         SliceDeviceOperation                                               2         2 μs          1 μs     96                                                       BF16 => BF16
+ 12921    0.1 %         UnaryDeviceOperation                                               2         2 μs          1 μs    110                                                 BF16, BF16 => BF16
+ 12922    0.1 %         UnaryDeviceOperation                                               2         2 μs          1 μs    110                                                 BF16, BF16 => BF16
+ 12923    0.2 %         BinaryNgDeviceOperation                                            2         4 μs          1 μs    110                                                 BF16, BF16 => BF16
+ 12935    0.1 %         BinaryNgDeviceOperation                                            2         3 μs          1 μs    110                                                 BF16, BF16 => BF16
+ 12940    0.9 %         TernaryDeviceOperation                                             2        21 μs          1 μs    110                                                 BF16, BF16 => BF16
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+        100.0 %         339 device ops, 0 host ops, 0 signposts                                  2,204 μs        309 μs          24 GB/s   4.7 %                                                 
+
+💡 Advice 💡
+============
+
+Matmul Optimization
+-------------------
+ 11704    2.7 %   SLOW  MatmulDeviceOperation 32 x 4096 x 1536                             1        66 μs          1 μs     48   53 GB/s  10.3 %   6.1 TFLOPs    2.3 %   LoFi BF16 x BFP4 => BF16
+- If possible place input 0 in L1 (currently in DEV_0_DRAM_INTERLEAVED)
+- Output subblock 1x1 is small, try out_subblock_h * out_subblock_w >= 2 if possible
+- Use HiFi2 or HiFi4 with BF16 activations for improved accuracy
+
+ 11761    0.8 %   SLOW  MatmulDeviceOperation 32 x 2048 x 4096                             1        20 μs          1 μs     12  211 GB/s  41.3 %  27.0 TFLOPs   40.8 %   LoFi BF16 x BFP4 => BF16
+- No output subblock size found
+- Use HiFi2 or HiFi4 with BF16 activations for improved accuracy
+
+ 11901    3.2 %   SLOW  SparseMatmulDeviceOperation active=6/256 x 32 x 4096 x 1024        1        80 μs          1 μs     16  158 GB/s  30.9 %  20.2 TFLOPs   22.9 %   LoFi BF16 x BFP4 => BF16
+- in0_block_w=16 and output subblock 1x2 look good 🤷
+- Use HiFi2 or HiFi4 with BF16 activations for improved accuracy
+
+ 11908    1.3 %   SLOW  SparseMatmulDeviceOperation active=6/256 x 32 x 512 x 4096         1        32 μs          0 μs     32  199 GB/s  38.9 %  25.5 TFLOPs   14.4 %   LoFi BF16 x BFP4 => BF16
+- in0_block_w=16 and output subblock 1x4 look good 🤷
+- Use HiFi2 or HiFi4 with BF16 activations for improved accuracy
+
+ 11929    5.3 %   SLOW  MatmulDeviceOperation 32 x 16384 x 32                              0       132 μs          1 μs      1   32 GB/s   6.2 %   0.3 TFLOPs   18.4 %  HiFi4 FP32 x FP32 => FP32
+- If possible place input 0 in L1 (currently in DEV_0_DRAM_INTERLEAVED)
+- Output subblock 1x1 is small, try out_subblock_h * out_subblock_w >= 2 if possible
+- HiFi2 is sufficient for BFP8 multiplication and has 2x the throughput of HiFi4
+
+ 12096    4.7 %   SLOW  MatmulDeviceOperation b={2} x 32 x 4096 x 1024                     0       117 μs          0 μs     32   42 GB/s   8.1 %   4.6 TFLOPs    2.6 %   LoFi BF16 x BFP4 => BF16
+- If possible place input 0 in L1 (currently in DEV_0_DRAM_INTERLEAVED)
+- Output subblock 1x1 is small, try out_subblock_h * out_subblock_w >= 2 if possible
+- Use HiFi2 or HiFi4 with BF16 activations for improved accuracy
+
+ 12104    0.2 %   SLOW  MatmulDeviceOperation 32 x 32 x 4096                               0         5 μs          1 μs     64   96 GB/s  18.8 %   1.5 TFLOPs    1.7 %  HiFi4 BF16 x BF16 => BF16
+- If possible place input 0 in L1 (currently in DEV_0_DRAM_INTERLEAVED)
+- in0_block_w=1 is small, try in0_block_w=2 or above
+- HiFi2 may also work, it discards the lowest bit of the activations and has 2x the throughput of HiFi4
+
+ 12249    0.2 %   SLOW  MatmulDeviceOperation 32 x 32 x 4096                               0         4 μs          1 μs     64    1 GB/s   0.1 %   2.2 TFLOPs    0.6 %   LoFi BF16 x BF16 => BF16
+- If possible place input 0 in L1 (currently in DEV_0_DRAM_INTERLEAVED)
+- in0_block_w=1 is small, try in0_block_w=2 or above
+- Use HiFi2 or HiFi4 with BF16 activations for improved accuracy
+
+ 12250    2.3 %   SLOW  MatmulDeviceOperation 32 x 4096 x 1024                             0        57 μs          1 μs     32   37 GB/s   7.1 %   4.7 TFLOPs    2.6 %   LoFi BF16 x BFP4 => BF16
+- Output subblock 1x1 is small, try out_subblock_h * out_subblock_w >= 2 if possible
+- Use HiFi2 or HiFi4 with BF16 activations for improved accuracy
+
+ 12256    0.5 %   SLOW  MatmulDeviceOperation 32 x 512 x 4096                              0        11 μs          0 μs     64   96 GB/s  18.7 %  12.3 TFLOPs    3.5 %   LoFi BF16 x BFP4 => BF16
+- in0_block_w=2 and output subblock 1x2 look good 🤷
+- Use HiFi2 or HiFi4 with BF16 activations for improved accuracy
+
+ 12561    2.2 %   SLOW  MatmulDeviceOperation 32 x 4096 x 256                              3        56 μs          1 μs      8   85 GB/s  16.6 %   1.2 TFLOPs   10.9 %  HiFi4 FP32 x FP32 => FP32
+- If possible place input 0 in L1 (currently in DEV_0_DRAM_INTERLEAVED)
+- Output subblock 1x1 is small, try out_subblock_h * out_subblock_w >= 2 if possible
+- HiFi2 is sufficient for BFP8 multiplication and has 2x the throughput of HiFi4
+
+ 12599    0.2 %   SLOW  MatmulDeviceOperation 32 x 32 x 4096                               3         6 μs          1 μs     64   95 GB/s  18.6 %   1.5 TFLOPs    1.7 %  HiFi4 BF16 x BF16 => BF16
+- If possible place input 0 in L1 (currently in DEV_0_DRAM_INTERLEAVED)
+- in0_block_w=1 is small, try in0_block_w=2 or above
+- HiFi2 may also work, it discards the lowest bit of the activations and has 2x the throughput of HiFi4
+
+ 12726    0.8 %   SLOW  MatmulDeviceOperation 32 x 1024 x 8192                             2        21 μs          1 μs     12  203 GB/s  39.6 %  25.9 TFLOPs   39.1 %   LoFi BF16 x BFP4 => BF16
+- No output subblock size found
+- Use HiFi2 or HiFi4 with BF16 activations for improved accuracy
+
+ 12790    5.2 %   SLOW  MatmulDeviceOperation 32 x 16384 x 32                              2       131 μs          1 μs      1   32 GB/s   6.3 %   0.3 TFLOPs   18.6 %  HiFi4 FP32 x FP32 => FP32
+- If possible place input 0 in L1 (currently in DEV_0_DRAM_INTERLEAVED)
+- Output subblock 1x1 is small, try out_subblock_h * out_subblock_w >= 2 if possible
+- HiFi2 is sufficient for BFP8 multiplication and has 2x the throughput of HiFi4
+

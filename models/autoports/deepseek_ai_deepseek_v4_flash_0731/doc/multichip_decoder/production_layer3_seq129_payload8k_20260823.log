@@ -1,0 +1,110 @@
+2026-08-23 01:37:02.960 | DEBUG    | ttnn:<module>:78 - Initial ttnn.CONFIG:
+Config{cache_path=/home/ttuser/.cache/ttnn,model_cache_path=/home/ttuser/.cache/ttnn/models,tmp_dir=/tmp/ttnn,enable_model_cache=false,enable_fast_runtime_mode=true,validate_program_args=false,throw_exception_on_fallback=false,enable_logging=false,enable_graph_report=false,enable_graph_python_stack_traces=false,enable_detailed_buffer_report=false,enable_detailed_tensor_report=false,enable_comparison_mode=false,comparison_mode_should_raise_exception=false,comparison_mode_pcc=0.9999,root_report_path=generated/ttnn/reports,report_name=std::nullopt,std::nullopt}
+REAL_GATE materialize layer=3
+REAL_GATE materialize_seconds=19.102
+2026-08-23 01:37:23.913 | info     |           Metal | Disabling two-erisc fabric mode with TT_METAL_DISABLE_FABRIC_TWO_ERISC (rtoptions.cpp:744)
+2026-08-23 01:37:23.913 | info     |          Device | Opening user mode device driver (tt_cluster.cpp:227)
+2026-08-23 01:37:23.913 | info     |             UMD | Cluster constructor started. (cluster.cpp:389)
+2026-08-23 01:37:23.913 | info     |             UMD | Creating TopologyDiscovery for architecture: blackhole (topology_discovery.cpp:96)
+2026-08-23 01:37:23.913 | info     |             UMD | Starting topology discovery. (topology_discovery.cpp:115)
+2026-08-23 01:37:23.925 | info     |             UMD | Established firmware bundle version: 19.11.0 (topology_discovery.cpp:575)
+2026-08-23 01:37:23.925 | info     |             UMD | Completed topology discovery. (topology_discovery.cpp:119)
+2026-08-23 01:37:24.004 | info     |             UMD | Opening local chip ids/PCIe ids: {0, 1, 2, 3}/[0, 1, 2, 3] and remote chip ids {} (cluster.cpp:173)
+2026-08-23 01:37:24.004 | info     |             UMD | IOMMU: enabled (cluster.cpp:147)
+2026-08-23 01:37:24.004 | info     |             UMD | KMD version: 2.9.0 (cluster.cpp:150)
+2026-08-23 01:37:24.004 | info     |             UMD | Cluster constructor completed. (cluster.cpp:648)
+2026-08-23 01:37:24.005 | info     |             UMD | Starting devices in cluster (cluster.cpp:1188)
+2026-08-23 01:37:24.190 | info     |             UMD | Starting devices in cluster completed. (cluster.cpp:1196)
+2026-08-23 01:37:25.050 | info     |     Distributed | Using auto discovery to generate mesh graph. (metal_env.cpp:424)
+2026-08-23 01:37:25.050 | info     |     Distributed | Constructing control plane using auto-discovery (no mesh graph descriptor). (metal_env.cpp:486)
+2026-08-23 01:37:25.050 | warning  |          Always | Unknown motherboard 'B850M-C' for chip_id=2 (bus_id=0x3) — falling back to bus_id as tray_id. Add this motherboard and its bus IDs to mobo_to_bus_ids in physical_system_discovery.cpp. (physical_system_discovery.cpp:119)
+2026-08-23 01:37:25.050 | info     |          Fabric | Logical multi-mesh adjacency: intermesh degree histogram {0:1}; intra-mesh degree histograms mesh0 {2:4} (topology_mapper_utils.cpp:3341)
+2026-08-23 01:37:25.050 | info     |          Fabric | Physical multi-mesh adjacency: intermesh degree histogram {0:1}; intra-mesh degree histograms mesh0 {2:4} (topology_mapper_utils.cpp:3349)
+2026-08-23 01:37:25.097 | info     |           Metal | Initializing Fabric (fabric_firmware_initializer.cpp:296)
+2026-08-23 01:37:25.118 | info     |           Metal | Fabric initialized on 4 devices (fabric_firmware_initializer.cpp:444)
+2026-08-23 01:37:25.118 | info     |           Metal | Fabric Initialized with config FabricConfig::FABRIC_1D_RING (fabric_firmware_initializer.cpp:313)
+REAL_GATE build_seconds=22.878
+REAL_GATE dram_after_build allocated_gib=0.889682 free_gib=30.691741 largest_contiguous_free_gib=30.688693
+2026-08-23 01:38:10.657 | INFO     | tracy:signpost:49 - PERF_PREFILL
+2026-08-23 01:38:10.714 | INFO     | tracy:signpost:49 - PERF_PREFILL_END
+REAL_GATE tt_prefill_seconds=0.057
+Building ncrisc, compile step:
+/home/ttuser/deepseekv4flash/tt-metal/runtime/sfpi/compiler/bin/riscv-tt-elf-g++ -O2 -std=c++17 -ftt-nttp -ftt-constinit -ftt-consteval -ftt-no-dyninit -flto=auto -ffast-math -fno-finite-math-only -fsigned-zeros -fno-associative-math -fno-exceptions -fno-rtti -fno-use-cxa-atexit -g -MMD -Wall -Werror -Wno-error=deprecated-declarations -Wno-error=multistatement-macros -Wno-error=parentheses -Wno-error=unused-but-set-variable -Wno-unused-variable -Wno-unused-function -mcpu=tt-bh -fno-tree-loop-distribute-patterns -I. -I.. -I/home/ttuser/deepseekv4flash/tt-metal/ -I/home/ttuser/deepseekv4flash/tt-metal/ttnn -I/home/ttuser/deepseekv4flash/tt-metal/ttnn/cpp -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/inc -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/tt-llk/common -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hostdevcommon/api -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/api/ -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/ckernels/blackhole/metal/common -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/ckernels/blackhole/metal/llk_io -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/inc/internal/tt-1xx -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/inc/internal/tt-1xx/blackhole -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/inc/internal/tt-1xx/blackhole/blackhole_defines -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/inc/internal/tt-1xx/blackhole/noc -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/tt-llk/tt_llk_blackhole/common/inc -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/tt-llk/tt_llk_blackhole/llk_lib -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/firmware/src/tt-1xx -I/home/ttuser/deepseekv4flash/tt-metal/ttnn/cpp/ttnn/operations/data_movement/gather/device/kernels/dataflow -DIS_NOT_POW2_NUM_L1_BANKS=1 -DLOG_BASE_2_OF_NUM_DRAM_BANKS=3 -DNUM_DRAM_BANKS=8 -DNUM_L1_BANKS=110 -DPCIE_NOC_X=19 -DPCIE_NOC_Y=24 -DTENSIX_FIRMWARE -DLOCAL_MEM_EN=0 -DPROCESSOR_INDEX=1 -DCOMPILE_FOR_NCRISC -DPROGRAMMABLE_CORE_TYPE=0 -DARCH_BLACKHOLE -DDISPATCH_MESSAGE_ADDR=4290184248 -DKERNEL_BUILD -DFABRIC_1D_PKT_HDR_EXTENSION_WORDS=0 -DROUTING_MODE=145 -DNOC_INDEX=0 -DNOC_MODE=0 -DFULL_KERNEL_NAME="gather_reader_rm_single_row_single_core/12474598893083941337/" -DKERNEL_COMPILE_TIME_ARGS=0,1,2,1,32,2,1,4,4,4,2,64 -c -o /home/ttuser/.cache/tt-metal-cache/7933531175393477199/kernels/gather_reader_rm_single_row_single_core/12474598893083941337/ncrisc/ncrisck.2242260537101089816_3162875.o /home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/firmware/src/tt-1xx/ncrisck.cc -MF /home/ttuser/.cache/tt-metal-cache/7933531175393477199/kernels/gather_reader_rm_single_row_single_core/12474598893083941337/ncrisc/ncrisck.2242260537101089816_3162875.d
+In file included from ../kernel_includes.hpp:1,
+                 from /home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/firmware/src/tt-1xx/ncrisck.cc:23:
+/home/ttuser/deepseekv4flash/tt-metal/ttnn/cpp/ttnn/operations/data_movement/gather/device/kernels/dataflow/gather_reader_rm_single_row_single_core.cpp: In function 'void kernel_main()':
+/home/ttuser/deepseekv4flash/tt-metal/ttnn/cpp/ttnn/operations/data_movement/gather/device/kernels/dataflow/gather_reader_rm_single_row_single_core.cpp:53:58: warning: 'void tt::data_movement::common::noc_async_read_sharded(uint32_t, AddrGenType, uint32_t, uint32_t, uint32_t) [with AddrGenType = TensorAccessor<tensor_accessor::DistributionSpec<0, 0, tensor_accessor::ArrayStaticWrapper<long unsigned int>, tensor_accessor::ArrayStaticWrapper<long unsigned int>, tensor_accessor::ArrayStaticWrapper<short unsigned int>, true, true, false> >; uint32_t = long unsigned int]' is deprecated: Use the overload with leading Noc parameter instead. [-Wdeprecated-declarations]
+   53 |         tt::data_movement::common::noc_async_read_sharded(
+      |         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+   54 |             input_index_cb.get_write_ptr(),
+      |             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~               
+   55 |             input_index_accessor,
+      |             ~~~~~~~~~~~~~~~~~~~~~                         
+   56 |             /*src_id=*/h,
+      |             ~~~~~~~~~~~~~                                 
+   57 |             /*offset=*/0,
+      |             ~~~~~~~~~~~~~                                 
+   58 |             /*size=*/input_index_stick_size_bytes);
+      |             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~        
+In file included from /home/ttuser/deepseekv4flash/tt-metal/ttnn/cpp/ttnn/operations/data_movement/gather/device/kernels/dataflow/gather_reader_rm_single_row_single_core.cpp:11:
+/home/ttuser/deepseekv4flash/tt-metal/ttnn/cpp/ttnn/operations/data_movement/common/kernels/common.hpp:413:19: note: declared here
+  413 | FORCE_INLINE void noc_async_read_sharded(
+      |                   ^~~~~~~~~~~~~~~~~~~~~~
+Building brisc, compile step:
+/home/ttuser/deepseekv4flash/tt-metal/runtime/sfpi/compiler/bin/riscv-tt-elf-g++ -O2 -std=c++17 -ftt-nttp -ftt-constinit -ftt-consteval -ftt-no-dyninit -flto=auto -ffast-math -fno-finite-math-only -fsigned-zeros -fno-associative-math -fno-exceptions -fno-rtti -fno-use-cxa-atexit -g -MMD -Wall -Werror -Wno-error=deprecated-declarations -Wno-error=multistatement-macros -Wno-error=parentheses -Wno-error=unused-but-set-variable -Wno-unused-variable -Wno-unused-function -mcpu=tt-bh -fno-tree-loop-distribute-patterns -I. -I.. -I/home/ttuser/deepseekv4flash/tt-metal/ -I/home/ttuser/deepseekv4flash/tt-metal/ttnn -I/home/ttuser/deepseekv4flash/tt-metal/ttnn/cpp -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/inc -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/tt-llk/common -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hostdevcommon/api -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/api/ -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/ckernels/blackhole/metal/common -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/ckernels/blackhole/metal/llk_io -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/inc/internal/tt-1xx -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/inc/internal/tt-1xx/blackhole -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/inc/internal/tt-1xx/blackhole/blackhole_defines -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/inc/internal/tt-1xx/blackhole/noc -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/tt-llk/tt_llk_blackhole/common/inc -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/tt-llk/tt_llk_blackhole/llk_lib -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/firmware/src/tt-1xx -I/home/ttuser/deepseekv4flash/tt-metal/ttnn/cpp/ttnn/operations/data_movement/gather/device/kernels/dataflow -DIS_NOT_POW2_NUM_L1_BANKS=1 -DLOG_BASE_2_OF_NUM_DRAM_BANKS=3 -DNUM_DRAM_BANKS=8 -DNUM_L1_BANKS=110 -DPCIE_NOC_X=19 -DPCIE_NOC_Y=24 -DTENSIX_FIRMWARE -DLOCAL_MEM_EN=0 -DPROCESSOR_INDEX=0 -DCOMPILE_FOR_BRISC -DPROGRAMMABLE_CORE_TYPE=0 -DARCH_BLACKHOLE -DDISPATCH_MESSAGE_ADDR=4290184248 -DKERNEL_BUILD -DFABRIC_1D_PKT_HDR_EXTENSION_WORDS=0 -DROUTING_MODE=145 -DNOC_INDEX=1 -DNOC_MODE=0 -DFULL_KERNEL_NAME="gather_writer_rm_single_row_single_core/13867367308719773610/" -DKERNEL_COMPILE_TIME_ARGS=0,2,1,32,2,1,4,4,2,128,2,64 -c -o /home/ttuser/.cache/tt-metal-cache/7933531175393477199/kernels/gather_writer_rm_single_row_single_core/13867367308719773610/brisc/brisck.2242260537101089816_3162875.o /home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/firmware/src/tt-1xx/brisck.cc -MF /home/ttuser/.cache/tt-metal-cache/7933531175393477199/kernels/gather_writer_rm_single_row_single_core/13867367308719773610/brisc/brisck.2242260537101089816_3162875.d
+In file included from ../kernel_includes.hpp:1,
+                 from /home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/firmware/src/tt-1xx/brisck.cc:22:
+/home/ttuser/deepseekv4flash/tt-metal/ttnn/cpp/ttnn/operations/data_movement/gather/device/kernels/dataflow/gather_writer_rm_single_row_single_core.cpp: In function 'void kernel_main()':
+/home/ttuser/deepseekv4flash/tt-metal/ttnn/cpp/ttnn/operations/data_movement/gather/device/kernels/dataflow/gather_writer_rm_single_row_single_core.cpp:53:58: warning: 'void tt::data_movement::common::noc_async_read_sharded(uint32_t, AddrGenType, uint32_t, uint32_t, uint32_t) [with AddrGenType = TensorAccessor<tensor_accessor::DistributionSpec<0, 0, tensor_accessor::ArrayStaticWrapper<long unsigned int>, tensor_accessor::ArrayStaticWrapper<long unsigned int>, tensor_accessor::ArrayStaticWrapper<short unsigned int>, true, true, false> >; uint32_t = long unsigned int]' is deprecated: Use the overload with leading Noc parameter instead. [-Wdeprecated-declarations]
+   53 |         tt::data_movement::common::noc_async_read_sharded(
+      |         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+   54 |             input_cb.get_write_ptr(),
+      |             ~~~~~~~~~~~~~~~~~~~~~~~~~                     
+   55 |             input_accessor,
+      |             ~~~~~~~~~~~~~~~                               
+   56 |             /*src_id=*/h,
+      |             ~~~~~~~~~~~~~                                 
+   57 |             /*offset=*/0,
+      |             ~~~~~~~~~~~~~                                 
+   58 |             /*size=*/input_stick_size_bytes);
+      |             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~              
+In file included from /home/ttuser/deepseekv4flash/tt-metal/ttnn/cpp/ttnn/operations/data_movement/gather/device/kernels/dataflow/gather_writer_rm_single_row_single_core.cpp:9:
+/home/ttuser/deepseekv4flash/tt-metal/ttnn/cpp/ttnn/operations/data_movement/common/kernels/common.hpp:413:19: note: declared here
+  413 | FORCE_INLINE void noc_async_read_sharded(
+      |                   ^~~~~~~~~~~~~~~~~~~~~~
+/home/ttuser/deepseekv4flash/tt-metal/ttnn/cpp/ttnn/operations/data_movement/gather/device/kernels/dataflow/gather_writer_rm_single_row_single_core.cpp:63:59: warning: 'void tt::data_movement::common::noc_async_write_sharded(uint32_t, AddrGenType, uint32_t, uint32_t, uint32_t) [with AddrGenType = TensorAccessor<tensor_accessor::DistributionSpec<0, 0, tensor_accessor::ArrayStaticWrapper<long unsigned int>, tensor_accessor::ArrayStaticWrapper<long unsigned int>, tensor_accessor::ArrayStaticWrapper<short unsigned int>, true, true, false> >; uint32_t = long unsigned int]' is deprecated: Use the overload with leading Noc parameter instead. [-Wdeprecated-declarations]
+   63 |         tt::data_movement::common::noc_async_write_sharded(
+      |         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+   64 |             output_cb.get_read_ptr(),
+      |             ~~~~~~~~~~~~~~~~~~~~~~~~~                      
+   65 |             output_accessor,
+      |             ~~~~~~~~~~~~~~~~                               
+   66 |             /*dest_id=*/h,
+      |             ~~~~~~~~~~~~~~                                 
+   67 |             /*offset=*/0,
+      |             ~~~~~~~~~~~~~                                  
+   68 |             /*size=*/output_stick_size_bytes);
+      |             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~              
+/home/ttuser/deepseekv4flash/tt-metal/ttnn/cpp/ttnn/operations/data_movement/common/kernels/common.hpp:364:19: note: declared here
+  364 | FORCE_INLINE void noc_async_write_sharded(
+      |                   ^~~~~~~~~~~~~~~~~~~~~~~
+REAL_GATE decode_trace_capture_seconds=5.593
+2026-08-23 01:38:16.344 | INFO     | tracy:signpost:49 - PERF_DECODE
+2026-08-23 01:38:16.396 | INFO     | tracy:signpost:49 - PERF_DECODE_END
+REAL_GATE traced_decode_replays=20 total_seconds=0.052080 average_seconds=0.002604
+REAL_GATE traced_decode_deterministic=True
+[transformers] You tried to access the `ExpertsInterface` with a `config._experts_implementation` set to `None`. This is expected if you use an Expert Module as a standalone Module. If this is not the case, something went wrong with the dispatch of `config._experts_implementation`
+REAL_GATE reference_seconds=0.316
+REAL_GATE pcc_pass=True 0.9977368176014509
+REAL_GATE max_abs=0.90625000
+REAL_GATE decode_reference_seconds=0.023281
+REAL_GATE decode_pcc_pass=True 0.9986942473726979
+REAL_GATE decode_max_abs=0.21777344
+REAL_GATE advancing_decode=[{'position': 130, 'pcc': 0.9994071235901876, 'pcc_pass': True, 'max_abs': 0.15625}, {'position': 131, 'pcc': 0.9991411118574204, 'pcc_pass': True, 'max_abs': 0.21875}] distinct_physical_cache_slots=True
+2026-08-23 01:38:18.808 | info     |    BuildKernels | JIT cache stats: 757/1051 hits (72.0%) [757 cached, 806 build-once dedup, 0 merged artifacts, 0 merged genfiles] (build_cache_telemetry.cpp:207)
+2026-08-23 01:38:18.808 | info     |    BuildKernels | JIT telemetry: 3 registered TelemetryTokens (build_cache_telemetry.cpp:230)
+2026-08-23 01:38:18.827 | info     |          Device | Closing user mode device drivers (tt_cluster.cpp:547)
+2026-08-23 01:38:18.827 | info     |             UMD | Closing devices in cluster (cluster.cpp:1201)
+2026-08-23 01:38:19.419 | info     |             UMD | Closing devices in cluster completed. (cluster.cpp:1210)
+2026-08-23 01:38:19.419 | info     |             UMD | Cluster destructor started. (cluster.cpp:916)
+2026-08-23 01:38:19.419 | info     |             UMD | Cluster destructor completed. (cluster.cpp:919)

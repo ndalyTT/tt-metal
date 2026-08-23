@@ -1,0 +1,361 @@
+{
+  "advancing_decode": {
+    "distinct_physical_cache_slots": true,
+    "logical_to_physical_rows": {
+      "129": 97,
+      "130": 98,
+      "131": 99
+    },
+    "results": [
+      {
+        "max_abs": 0.15625,
+        "pcc": 0.999403329604516,
+        "pcc_pass": true,
+        "position": 130
+      },
+      {
+        "max_abs": 0.21875,
+        "pcc": 0.9991309050748463,
+        "pcc_pass": true,
+        "position": 131
+      }
+    ]
+  },
+  "advancing_decode_steps": 2,
+  "batch_size": 1,
+  "build_seconds": 21.820298922015354,
+  "checkpoint": "/home/ttuser/deepseekv4flash/model_assets/DeepSeek-V4-Flash-0731",
+  "command": [
+    "/home/ttuser/deepseekv4flash/tt-metal/python_env/bin/python",
+    "models/autoports/deepseek_ai_deepseek_v4_flash_0731/tests/run_multichip_decoder_gate.py",
+    "--checkpoint",
+    "/home/ttuser/deepseekv4flash/model_assets/DeepSeek-V4-Flash-0731",
+    "--layer",
+    "3",
+    "--seq-len",
+    "129",
+    "--max-context",
+    "256",
+    "--permute-pages",
+    "--trace-region-size",
+    "268435456",
+    "--prefill-warmup-replays",
+    "2",
+    "--decode-trace-replays",
+    "100",
+    "--advancing-decode-steps",
+    "2",
+    "--minimum-pcc",
+    "0.995",
+    "--artifact-json",
+    "models/autoports/deepseek_ai_deepseek_v4_flash_0731/doc/multichip_decoder/final_selected_layer3_seq129_20260823.json"
+  ],
+  "decode_max_abs": 0.21875,
+  "decode_pcc": 0.9986917791326333,
+  "decode_pcc_pass": true,
+  "decode_position": 129,
+  "decode_trace_capture_seconds": 0.1282795339357108,
+  "decode_trace_replays": 100,
+  "device_zero_input": false,
+  "dram_after_build": {
+    "allocated_bytes": 963595776,
+    "free_bytes": 32946699776,
+    "largest_contiguous_free_bytes": 32944606208,
+    "num_banks": 8,
+    "total_bytes": 33910295552
+  },
+  "layer": 3,
+  "layer_kind": {
+    "attention": "heavily_compressed_attention",
+    "router": "learned_moe"
+  },
+  "materialize_seconds": 22.261906370986253,
+  "max_context": 256,
+  "mesh_graph_descriptor": null,
+  "minimum_pcc": 0.995,
+  "page_tables": {
+    "compressed": {
+      "algorithm": "reverse",
+      "first_pages": [
+        0
+      ],
+      "last_pages": [
+        0
+      ],
+      "non_identity": false,
+      "page_count": 1,
+      "sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9"
+    },
+    "compressor_history": "identity (internal exact logical-row history)",
+    "indexer_history": "identity (internal exact logical-row history)",
+    "local": {
+      "algorithm": "reverse",
+      "first_pages": [
+        7,
+        6,
+        5,
+        4,
+        3,
+        2,
+        1,
+        0
+      ],
+      "last_pages": [
+        7,
+        6,
+        5,
+        4,
+        3,
+        2,
+        1,
+        0
+      ],
+      "non_identity": true,
+      "page_count": 8,
+      "sha256": "85c0fcfb0481e76bcef48d408dff594c73f2da3c6ccce722d38433626374848b"
+    }
+  },
+  "prefill_max_abs": 0.90625,
+  "prefill_pcc": 0.9977368176014509,
+  "prefill_pcc_pass": true,
+  "prefill_warmup_replays": 2,
+  "schema_version": 1,
+  "seed": 29,
+  "seq_len": 129,
+  "status": "passed",
+  "timestamp_utc": "2026-08-23T03:48:18.344775+00:00",
+  "trace_region_size": 268435456,
+  "traced_decode_average_seconds": 0.0024752917501609773,
+  "traced_decode_deterministic": true,
+  "traced_decode_total_seconds": 0.24752917501609772,
+  "traced_decode_validation_replays": 2,
+  "ttnn_config": "Config{cache_path=/home/ttuser/.cache/ttnn,model_cache_path=/home/ttuser/.cache/ttnn/models,tmp_dir=/tmp/ttnn,enable_model_cache=false,enable_fast_runtime_mode=true,validate_program_args=false,throw_exception_on_fallback=true,enable_logging=false,enable_graph_report=false,enable_graph_python_stack_traces=false,enable_detailed_buffer_report=false,enable_detailed_tensor_report=false,enable_comparison_mode=false,comparison_mode_should_raise_exception=false,comparison_mode_pcc=0.9999,root_report_path=generated/ttnn/reports,report_name=std::nullopt,std::nullopt}",
+  "warmed_prefill_seconds": 0.058240283047780395,
+  "multichip_strategy": {
+    "mesh_shape": [
+      4,
+      1
+    ],
+    "tp_degree": 4,
+    "tp_axis": 0,
+    "ccl_num_links": 2,
+    "topology": "ring",
+    "residual": "replicated",
+    "kv_cache": "replicated_single_kv_head",
+    "experts": "top6_intermediate_tensor_parallel"
+  },
+  "runtime_fallback_audit": {
+    "throw_exception_on_fallback": true,
+    "complete_production_graph_completed": true
+  },
+  "fabric_runtime": {
+    "disable_fabric_two_erisc": "1",
+    "fabric_links_retained": true,
+    "validation": "exact four-rank BF16 all-reduce"
+  },
+  "topology_experiment": "grouped_o_a_split_shared_dram",
+  "effective_multichip_cache": {
+    "banks": {
+      "local": {
+        "logical_pages": 8,
+        "physical_pages": 5,
+        "rows": 160,
+        "width": 512,
+        "cyclic": true,
+        "first_pages": [
+          2,
+          1,
+          0,
+          4,
+          3,
+          2,
+          1,
+          0
+        ],
+        "last_pages": [
+          2,
+          1,
+          0,
+          4,
+          3,
+          2,
+          1,
+          0
+        ],
+        "sha256": "c6caddc89731e39aa9f63e0177854d8f1c578eaf5e077535853e697f78e99de0"
+      },
+      "compressed": {
+        "logical_pages": 1,
+        "physical_pages": 1,
+        "rows": 32,
+        "width": 512,
+        "cyclic": false,
+        "first_pages": [
+          0
+        ],
+        "last_pages": [
+          0
+        ],
+        "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
+      },
+      "compressor_kv": {
+        "logical_pages": 8,
+        "physical_pages": 5,
+        "rows": 160,
+        "width": 1024,
+        "cyclic": true,
+        "first_pages": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          0,
+          1,
+          2
+        ],
+        "last_pages": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          0,
+          1,
+          2
+        ],
+        "sha256": "dbbd50d2124a7f968fd9e86d469984336a62d69fcc6e99c457586d479dbb67f8"
+      },
+      "compressor_score": {
+        "logical_pages": 8,
+        "physical_pages": 5,
+        "rows": 160,
+        "width": 1024,
+        "cyclic": true,
+        "first_pages": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          0,
+          1,
+          2
+        ],
+        "last_pages": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          0,
+          1,
+          2
+        ],
+        "sha256": "dbbd50d2124a7f968fd9e86d469984336a62d69fcc6e99c457586d479dbb67f8"
+      },
+      "indexer": null,
+      "indexer_compressor_kv": null,
+      "indexer_compressor_score": null
+    },
+    "aliases": [
+      [
+        "compressor_kv",
+        "compressor_score"
+      ]
+    ],
+    "page_size": 32,
+    "public_max_context": 256
+  },
+  "rank_replication_evidence": {
+    "observations": [
+      {
+        "conversion_index": 0,
+        "shape": [
+          1,
+          129,
+          4,
+          4096
+        ],
+        "dtype": "torch.bfloat16",
+        "rank_sha256": [
+          "467b18e6199e739cda66d0016fd717125aee7e1690717e2b6fc6d84bea5960bd",
+          "467b18e6199e739cda66d0016fd717125aee7e1690717e2b6fc6d84bea5960bd",
+          "467b18e6199e739cda66d0016fd717125aee7e1690717e2b6fc6d84bea5960bd",
+          "467b18e6199e739cda66d0016fd717125aee7e1690717e2b6fc6d84bea5960bd"
+        ],
+        "all_ranks_equal": true,
+        "all_ranks_finite": true
+      },
+      {
+        "conversion_index": 1,
+        "shape": [
+          1,
+          1,
+          4,
+          4096
+        ],
+        "dtype": "torch.bfloat16",
+        "rank_sha256": [
+          "39c32d4a9d7dbec7cec393dfea834df1ab2c31e44df66f20d47daf72c8f9eca5",
+          "39c32d4a9d7dbec7cec393dfea834df1ab2c31e44df66f20d47daf72c8f9eca5",
+          "39c32d4a9d7dbec7cec393dfea834df1ab2c31e44df66f20d47daf72c8f9eca5",
+          "39c32d4a9d7dbec7cec393dfea834df1ab2c31e44df66f20d47daf72c8f9eca5"
+        ],
+        "all_ranks_equal": true,
+        "all_ranks_finite": true
+      },
+      {
+        "conversion_index": 2,
+        "shape": [
+          1,
+          512
+        ],
+        "dtype": "torch.bfloat16",
+        "rank_sha256": [
+          "587cfc94e25f85dc315a970846bdef2206bfb4ef4a8524039e6a72ee080d1713",
+          "587cfc94e25f85dc315a970846bdef2206bfb4ef4a8524039e6a72ee080d1713",
+          "587cfc94e25f85dc315a970846bdef2206bfb4ef4a8524039e6a72ee080d1713",
+          "587cfc94e25f85dc315a970846bdef2206bfb4ef4a8524039e6a72ee080d1713"
+        ],
+        "all_ranks_equal": true,
+        "all_ranks_finite": true
+      },
+      {
+        "conversion_index": 3,
+        "shape": [
+          1,
+          512
+        ],
+        "dtype": "torch.bfloat16",
+        "rank_sha256": [
+          "1d0e2cb8d48cabe55676106b20496000616e2c976fd136f7f8919c0fdadafdd1",
+          "1d0e2cb8d48cabe55676106b20496000616e2c976fd136f7f8919c0fdadafdd1",
+          "1d0e2cb8d48cabe55676106b20496000616e2c976fd136f7f8919c0fdadafdd1",
+          "1d0e2cb8d48cabe55676106b20496000616e2c976fd136f7f8919c0fdadafdd1"
+        ],
+        "all_ranks_equal": true,
+        "all_ranks_finite": true
+      },
+      {
+        "conversion_index": 4,
+        "shape": [
+          1,
+          512
+        ],
+        "dtype": "torch.bfloat16",
+        "rank_sha256": [
+          "c366de6e53499ded231639b0bf9e640b360f82bd58666e44d736b9f8e5c4d9ac",
+          "c366de6e53499ded231639b0bf9e640b360f82bd58666e44d736b9f8e5c4d9ac",
+          "c366de6e53499ded231639b0bf9e640b360f82bd58666e44d736b9f8e5c4d9ac",
+          "c366de6e53499ded231639b0bf9e640b360f82bd58666e44d736b9f8e5c4d9ac"
+        ],
+        "all_ranks_equal": true,
+        "all_ranks_finite": true
+      }
+    ],
+    "observation_count": 5,
+    "all_equal": true,
+    "all_finite": true
+  }
+}

@@ -1,0 +1,102 @@
+2026-08-23 03:44:49.380 | DEBUG    | ttnn:<module>:75 - Loading ttnn configuration overrides from environment variable TTNN_CONFIG_OVERRIDES
+2026-08-23 03:44:49.380 | DEBUG    | ttnn:<module>:78 - Initial ttnn.CONFIG:
+Config{cache_path=/home/ttuser/.cache/ttnn,model_cache_path=/home/ttuser/.cache/ttnn/models,tmp_dir=/tmp/ttnn,enable_model_cache=false,enable_fast_runtime_mode=true,validate_program_args=false,throw_exception_on_fallback=true,enable_logging=false,enable_graph_report=false,enable_graph_python_stack_traces=false,enable_detailed_buffer_report=false,enable_detailed_tensor_report=false,enable_comparison_mode=false,comparison_mode_should_raise_exception=false,comparison_mode_pcc=0.9999,root_report_path=generated/ttnn/reports,report_name=std::nullopt,std::nullopt}
+REAL_GATE materialize layer=4
+REAL_GATE materialize_seconds=21.818
+2026-08-23 03:45:12.514 | info     |           Metal | Disabling two-erisc fabric mode with TT_METAL_DISABLE_FABRIC_TWO_ERISC (rtoptions.cpp:744)
+2026-08-23 03:45:12.514 | info     |          Device | Opening user mode device driver (tt_cluster.cpp:227)
+2026-08-23 03:45:12.514 | info     |             UMD | Cluster constructor started. (cluster.cpp:389)
+2026-08-23 03:45:12.515 | info     |             UMD | Creating TopologyDiscovery for architecture: blackhole (topology_discovery.cpp:96)
+2026-08-23 03:45:12.515 | info     |             UMD | Starting topology discovery. (topology_discovery.cpp:115)
+2026-08-23 03:45:12.526 | info     |             UMD | Established firmware bundle version: 19.11.0 (topology_discovery.cpp:575)
+2026-08-23 03:45:12.526 | info     |             UMD | Completed topology discovery. (topology_discovery.cpp:119)
+2026-08-23 03:45:12.605 | info     |             UMD | Opening local chip ids/PCIe ids: {0, 1, 2, 3}/[0, 1, 2, 3] and remote chip ids {} (cluster.cpp:173)
+2026-08-23 03:45:12.605 | info     |             UMD | IOMMU: enabled (cluster.cpp:147)
+2026-08-23 03:45:12.605 | info     |             UMD | KMD version: 2.9.0 (cluster.cpp:150)
+2026-08-23 03:45:12.605 | info     |             UMD | Cluster constructor completed. (cluster.cpp:648)
+2026-08-23 03:45:12.606 | info     |             UMD | Starting devices in cluster (cluster.cpp:1188)
+2026-08-23 03:45:12.825 | info     |             UMD | Starting devices in cluster completed. (cluster.cpp:1196)
+2026-08-23 03:45:13.762 | info     |     Distributed | Using auto discovery to generate mesh graph. (metal_env.cpp:424)
+2026-08-23 03:45:13.762 | info     |     Distributed | Constructing control plane using auto-discovery (no mesh graph descriptor). (metal_env.cpp:486)
+2026-08-23 03:45:13.762 | warning  |          Always | Unknown motherboard 'B850M-C' for chip_id=2 (bus_id=0x3) — falling back to bus_id as tray_id. Add this motherboard and its bus IDs to mobo_to_bus_ids in physical_system_discovery.cpp. (physical_system_discovery.cpp:119)
+2026-08-23 03:45:13.762 | info     |          Fabric | Logical multi-mesh adjacency: intermesh degree histogram {0:1}; intra-mesh degree histograms mesh0 {2:4} (topology_mapper_utils.cpp:3341)
+2026-08-23 03:45:13.762 | info     |          Fabric | Physical multi-mesh adjacency: intermesh degree histogram {0:1}; intra-mesh degree histograms mesh0 {2:4} (topology_mapper_utils.cpp:3349)
+2026-08-23 03:45:13.809 | info     |           Metal | Initializing Fabric (fabric_firmware_initializer.cpp:296)
+2026-08-23 03:45:13.831 | info     |           Metal | Fabric initialized on 4 devices (fabric_firmware_initializer.cpp:444)
+2026-08-23 03:45:13.831 | info     |           Metal | Fabric Initialized with config FabricConfig::FABRIC_1D_RING (fabric_firmware_initializer.cpp:313)
+REAL_GATE build_seconds=21.857
+REAL_GATE dram_after_build allocated_gib=0.906101 free_gib=30.675323 largest_contiguous_free_gib=30.643970
+2026-08-23 03:45:36.672 | critical |          Always | TT_THROW: Only L1 buffers can have an associated circular buffer! (assert.hpp:104)
+Traceback (most recent call last):
+  File "/home/ttuser/deepseekv4flash/tt-metal/models/autoports/deepseek_ai_deepseek_v4_flash_0731/tests/run_multichip_decoder_gate.py", line 287, in <module>
+    main()
+  File "/home/ttuser/deepseekv4flash/tt-metal/models/autoports/deepseek_ai_deepseek_v4_flash_0731/tests/run_multichip_decoder_gate.py", line 221, in main
+    run_real_layer_gate.main()
+  File "/home/ttuser/deepseekv4flash/tt-metal/models/autoports/deepseek_ai_deepseek_v4_flash_0731/tools/run_real_layer_gate.py", line 354, in main
+    decoder.prefill_forward(hidden_tt, plan)
+  File "/home/ttuser/deepseekv4flash/tt-metal/models/autoports/deepseek_ai_deepseek_v4_flash_0731/tt/optimized_decoder.py", line 1881, in prefill_forward
+    moe = self._moe_forward(
+          ^^^^^^^^^^^^^^^^^^
+  File "/home/ttuser/deepseekv4flash/tt-metal/models/autoports/deepseek_ai_deepseek_v4_flash_0731/tt/multichip_decoder.py", line 945, in _moe_forward
+    return _all_reduce_partial(super()._moe_forward(x, input_ids))
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ttuser/deepseekv4flash/tt-metal/models/autoports/deepseek_ai_deepseek_v4_flash_0731/tt/functional_decoder.py", line 1219, in _moe_forward
+    out = self.moe.forward(chunk, selected, weights)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ttuser/deepseekv4flash/tt-metal/models/autoports/deepseek_ai_deepseek_v4_flash_0731/tt/multichip_decoder.py", line 538, in forward
+    shared_gate_up = self._shared_linear(hidden_l1, "shared_gate_up")
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ttuser/deepseekv4flash/tt-metal/models/autoports/deepseek_ai_deepseek_v4_flash_0731/tt/multichip_decoder.py", line 420, in _shared_linear
+    return ttnn.linear(
+           ^^^^^^^^^^^^
+  File "/home/ttuser/deepseekv4flash/tt-metal/ttnn/ttnn/decorators.py", line 728, in __call__
+    result = self.function(*function_args, **function_kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: TT_THROW @ /home/ttuser/deepseekv4flash/tt-metal/tt_metal/impl/buffers/circular_buffer_config.cpp:222: tt::exception
+info:
+Only L1 buffers can have an associated circular buffer!
+backtrace:
+ --- /home/ttuser/deepseekv4flash/tt-metal/ttnn/ttnn/_ttnn.so(+0x7392d7) [0x784c8cb392d7]
+ --- /home/ttuser/deepseekv4flash/tt-metal/ttnn/ttnn/../../build/lib/libtt_metal.so(+0xb25051) [0x784c89125051]
+ --- tt::tt_metal::CircularBufferConfig::CircularBufferConfig(tt::tt_metal::CBDescriptor const&)
+ --- tt::tt_metal::CircularBufferImpl::CircularBufferImpl(tt::tt_metal::CBDescriptor const&)
+ --- tt::tt_metal::Program::Program(tt::tt_metal::ProgramDescriptor const&)
+ --- /home/ttuser/deepseekv4flash/tt-metal/ttnn/ttnn/../../build/lib/_ttnncpp.so(+0x100e48a) [0x784c8ac0e48a]
+ --- /home/ttuser/deepseekv4flash/tt-metal/ttnn/ttnn/../../build/lib/_ttnncpp.so(+0x100e281) [0x784c8ac0e281]
+ --- /home/ttuser/deepseekv4flash/tt-metal/ttnn/ttnn/../../build/lib/_ttnncpp.so(+0x100dbfb) [0x784c8ac0dbfb]
+ --- /home/ttuser/deepseekv4flash/tt-metal/ttnn/ttnn/../../build/lib/_ttnncpp.so(_ZN4ttnn16device_operation6detail30create_and_cache_mesh_workloadITkNS0_22DeviceOperationConceptENS0_26MeshDeviceOperationAdapterINS_4prim21MatmulDeviceOperationEEEEEvRKNT_22operation_attributes_tERKNS7_13tensor_args_tERNS7_21tensor_return_value_tEPN2tt8tt_metal11distributed10MeshDeviceERNSH_13program_cache6detail12ProgramCacheERKNSM_15ProgramCacheKeyE+0xff) [0x784c8ac0186f]
+ --- /home/ttuser/deepseekv4flash/tt-metal/ttnn/ttnn/../../build/lib/_ttnncpp.so(_ZN4ttnn16device_operation6detail29launch_operation_with_adapterITkNS0_36DeviceOperationWithMeshDeviceAdapterENS0_26MeshDeviceOperationAdapterINS_4prim21MatmulDeviceOperationEEEEEvRKNT_22operation_attributes_tERKNS7_13tensor_args_tERNS7_21tensor_return_value_tEPN2tt8tt_metal11distributed10MeshDeviceE+0x1a6) [0x784c8abff3f6]
+ --- /home/ttuser/deepseekv4flash/tt-metal/ttnn/ttnn/../../build/lib/_ttnncpp.so(_ZN4ttnn16device_operation6detail6launchITkNS0_22DeviceOperationConceptENS_4prim21MatmulDeviceOperationEEENT_21tensor_return_value_tERKNS5_22operation_attributes_tERKNS5_13tensor_args_tE+0x508) [0x784c8abe35f8]
+ --- ttnn::prim::matmul(ttnn::Tensor const&, ttnn::Tensor const&, std::optional<ttnn::Tensor> const&, std::optional<ttnn::Tensor> const&, ttnn::prim::MatmulParams const&)
+ --- /home/ttuser/deepseekv4flash/tt-metal/ttnn/ttnn/../../build/lib/_ttnncpp.so(+0xf746e4) [0x784c8ab746e4]
+ --- /home/ttuser/deepseekv4flash/tt-metal/ttnn/ttnn/../../build/lib/_ttnncpp.so(_ZN4ttnn10operations6matmul6linearERKNS_6TensorES4_RKSt8optionalIS3_EbbRKS5_IKN2tt8tt_metal12MemoryConfigEES5_IKNSA_8DataTypeEERKS5_IKSt7variantIJNS1_28MatmulMultiCoreProgramConfigENS1_33MatmulMultiCoreReuseProgramConfigENS1_42MatmulMultiCoreReuseMultiCastProgramConfigENS1_44MatmulMultiCoreReuseMultiCast1DProgramConfigENS1_53MatmulMultiCoreReuseMultiCastDRAMShardedProgramConfigENS1_60MatmulMultiCoreReuseMultiCastBatchedDRAMShardedProgramConfigEEEERKS5_IKSJ_IJNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEENS0_5unary19BasicUnaryWithParamIJfEEEEEES5_IKNS_19ComputeKernelConfigEES5_IKNS_5types8CoreGridEERKS5_IKNSA_4TileEES5_IS2_ERKS5_IKNSA_12experimental20GlobalCircularBufferEERKS5_IN4ttsl10StrongTypeIhNSA_14SubDeviceIdTagEEEE+0x25a) [0x784c8ab75d1a]
+ --- /home/ttuser/deepseekv4flash/tt-metal/ttnn/ttnn/_ttnn.so(+0x778ff3) [0x784c8cb78ff3]
+ --- /home/ttuser/deepseekv4flash/tt-metal/ttnn/ttnn/_ttnn.so(+0x778cd0) [0x784c8cb78cd0]
+ --- /home/ttuser/deepseekv4flash/tt-metal/ttnn/ttnn/_ttnn.so(+0x366f24) [0x784c8c766f24]
+ --- python_env/bin/python() [0x1ab4762]
+ --- python_env/bin/python() [0x18a1ef2]
+ --- python_env/bin/python(_PyEval_EvalFrameDefault+0xa992) [0x181e052]
+ --- python_env/bin/python() [0x1ab4762]
+ --- python_env/bin/python() [0x18a1ef2]
+ --- python_env/bin/python(_PyEval_EvalFrameDefault+0x1a8c) [0x181514c]
+ --- python_env/bin/python(PyEval_EvalCode+0xde) [0x189efa0]
+ --- python_env/bin/python() [0x18af2c9]
+ --- python_env/bin/python() [0x19f7ec5]
+ --- python_env/bin/python(_PyRun_SimpleFileObject+0x106) [0x19f7906]
+ --- python_env/bin/python(_PyRun_AnyFileObject+0x4a) [0x19f768a]
+ --- python_env/bin/python() [0x19f7610]
+ --- python_env/bin/python() [0x19f751d]
+ --- python_env/bin/python() [0x1ad74a3]
+ --- python_env/bin/python() [0x198135f]
+ --- python_env/bin/python() [0x198116c]
+ --- /lib/x86_64-linux-gnu/libc.so.6(+0x2a1ca) [0x784cd0e2a1ca]
+ --- /lib/x86_64-linux-gnu/libc.so.6(__libc_start_main+0x8b) [0x784cd0e2a28b]
+ --- python_env/bin/python(_start+0x29) [0x19aaa29]
+
+2026-08-23 03:45:37.803 | info     |    BuildKernels | JIT cache stats: 897/897 hits (100.0%) [897 cached, 621 build-once dedup, 0 merged artifacts, 0 merged genfiles] (build_cache_telemetry.cpp:207)
+2026-08-23 03:45:37.803 | info     |    BuildKernels | JIT telemetry: 3 registered TelemetryTokens (build_cache_telemetry.cpp:230)
+2026-08-23 03:45:37.819 | info     |          Device | Closing user mode device drivers (tt_cluster.cpp:547)
+2026-08-23 03:45:37.819 | info     |             UMD | Closing devices in cluster (cluster.cpp:1201)
+2026-08-23 03:45:38.350 | info     |             UMD | Closing devices in cluster completed. (cluster.cpp:1210)
+2026-08-23 03:45:38.350 | info     |             UMD | Cluster destructor started. (cluster.cpp:916)
+2026-08-23 03:45:38.350 | info     |             UMD | Cluster destructor completed. (cluster.cpp:919)

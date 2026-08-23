@@ -1,0 +1,8 @@
+Detected CSV format: v2.1 (with device arch and worker core count)
+Using architecture from CSV: blackhole
+Architecture: blackhole, Worker cores: 110
+Sorting CSV by 'HOST START TS' column...
+Detected signposts: PERF_PREFILL, PERF_PREFILL_END, PERF_DECODE, PERF_DECODE_END
+Using last signpost: PERF_DECODE_END for analysis.
+No device operations found in the CSV data.
+No operations to display after applying filters.

@@ -1,0 +1,5 @@
+model,context_tokens,batch_lanes,layer_kind,layer_count,bytes_per_layer_per_device,total_bytes_per_device,calculation
+deepseek-ai/DeepSeek-V4-Flash-0731,1048576,1,sliding,2,4412416,8824832,"BFP8 payload + int32 page table + int32 row LUT"
+deepseek-ai/DeepSeek-V4-Flash-0731,1048576,1,csa_ratio4,21,189336992,3976076832,"BFP8 payload + int32 page tables + int32 row LUTs"
+deepseek-ai/DeepSeek-V4-Flash-0731,1048576,1,hca_ratio128,20,13402112,268042240,"BFP8 payload + int32 page tables + int32 row LUTs"
+deepseek-ai/DeepSeek-V4-Flash-0731,1048576,1,full_stack,43,,4252943904,"2*4412416 + 21*189336992 + 20*13402112"

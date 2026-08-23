@@ -1,0 +1,134 @@
+{
+  "advancing_decode": {
+    "distinct_physical_cache_slots": true,
+    "logical_to_physical_rows": {
+      "129": 97,
+      "130": 98,
+      "131": 99
+    },
+    "results": [
+      {
+        "max_abs": 0.15625,
+        "pcc": 0.9994098246517326,
+        "pcc_pass": true,
+        "position": 130
+      },
+      {
+        "max_abs": 0.21875,
+        "pcc": 0.9991420075799643,
+        "pcc_pass": true,
+        "position": 131
+      }
+    ]
+  },
+  "advancing_decode_steps": 2,
+  "batch_size": 1,
+  "build_seconds": 21.80298598401714,
+  "ccl_validated": false,
+  "checkpoint": "/home/ttuser/deepseekv4flash/model_assets/DeepSeek-V4-Flash-0731",
+  "command": [
+    "/home/ttuser/deepseekv4flash/tt-metal/python_env/bin/python",
+    "models/autoports/deepseek_ai_deepseek_v4_flash_0731/doc/multichip_decoder/triage/run_fabric_disabled_layer_diagnostic.py",
+    "--checkpoint",
+    "/home/ttuser/deepseekv4flash/model_assets/DeepSeek-V4-Flash-0731",
+    "--layer",
+    "3",
+    "--seq-len",
+    "129",
+    "--max-context",
+    "256",
+    "--minimum-pcc",
+    "0.995",
+    "--permute-pages",
+    "--advancing-decode-steps",
+    "2",
+    "--artifact-json",
+    "models/autoports/deepseek_ai_deepseek_v4_flash_0731/doc/multichip_decoder/triage/host_reduced_decode_layer3_seq129_20260823.json",
+    "--diagnostic-untraced-decode"
+  ],
+  "decode_max_abs": 0.2158203125,
+  "decode_pcc": 0.9986977721954686,
+  "decode_pcc_pass": true,
+  "decode_position": 129,
+  "device_zero_input": false,
+  "diagnostic_decode_setup_seconds": 0.09338262293022126,
+  "diagnostic_host_composed_reductions": true,
+  "diagnostic_untraced_decode": true,
+  "diagnostic_untraced_decode_average_seconds": 0.010546464007347822,
+  "diagnostic_untraced_decode_deterministic": true,
+  "diagnostic_untraced_decode_requested_replays": 1,
+  "diagnostic_untraced_decode_total_seconds": 0.010546464007347822,
+  "diagnostic_untraced_decode_validation_replays": 2,
+  "dram_after_build": {
+    "allocated_bytes": 945975808,
+    "free_bytes": 32964319744,
+    "largest_contiguous_free_bytes": 32961203200,
+    "num_banks": 8,
+    "total_bytes": 33910295552
+  },
+  "fabric": "disabled",
+  "latency_valid": false,
+  "layer": 3,
+  "layer_kind": {
+    "attention": "heavily_compressed_attention",
+    "router": "learned_moe"
+  },
+  "materialize_seconds": 21.088132884935476,
+  "max_context": 256,
+  "mesh_graph_descriptor": null,
+  "minimum_pcc": 0.995,
+  "page_tables": {
+    "compressed": {
+      "algorithm": "reverse",
+      "first_pages": [
+        0
+      ],
+      "last_pages": [
+        0
+      ],
+      "non_identity": false,
+      "page_count": 1,
+      "sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9"
+    },
+    "compressor_history": "identity (internal exact logical-row history)",
+    "indexer_history": "identity (internal exact logical-row history)",
+    "local": {
+      "algorithm": "reverse",
+      "first_pages": [
+        7,
+        6,
+        5,
+        4,
+        3,
+        2,
+        1,
+        0
+      ],
+      "last_pages": [
+        7,
+        6,
+        5,
+        4,
+        3,
+        2,
+        1,
+        0
+      ],
+      "non_identity": true,
+      "page_count": 8,
+      "sha256": "85c0fcfb0481e76bcef48d408dff594c73f2da3c6ccce722d38433626374848b"
+    }
+  },
+  "prefill_max_abs": 0.91015625,
+  "prefill_pcc": 0.9977393145792302,
+  "prefill_pcc_pass": true,
+  "prefill_warmup_replays": 0,
+  "schema_version": 1,
+  "seed": 29,
+  "seq_len": 129,
+  "status": "passed",
+  "timestamp_utc": "2026-08-23T00:23:24.825097+00:00",
+  "trace_region_size": 268435456,
+  "ttnn_config": "Config{cache_path=/home/ttuser/.cache/ttnn,model_cache_path=/home/ttuser/.cache/ttnn/models,tmp_dir=/tmp/ttnn,enable_model_cache=false,enable_fast_runtime_mode=true,validate_program_args=false,throw_exception_on_fallback=false,enable_logging=false,enable_graph_report=false,enable_graph_python_stack_traces=false,enable_detailed_buffer_report=false,enable_detailed_tensor_report=false,enable_comparison_mode=false,comparison_mode_should_raise_exception=false,comparison_mode_pcc=0.9999,root_report_path=generated/ttnn/reports,report_name=std::nullopt,std::nullopt}",
+  "warmed_prefill_seconds": 0.3951027679722756
+}

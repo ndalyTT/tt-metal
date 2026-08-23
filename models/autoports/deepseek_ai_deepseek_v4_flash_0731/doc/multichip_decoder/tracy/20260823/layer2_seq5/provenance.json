@@ -1,0 +1,53 @@
+{
+  "artifact_sha256": {
+    "decode_perf_report.console.log": "18117e198724606b0e808b08543916987077924df7f169692fa1d3b7c6da7683",
+    "decode_perf_report.csv": "a3eb0a337e22d6791fbca4bd46821929083f3eae079f4b16b457e43ea64c4f5a",
+    "decode_perf_report.txt": "3c8bd574f2137fa49bd215873ae92020abf24a2c82579d35d05027d9ed659fd9",
+    "decode_perf_report_per_device.console.log": "b1954f6d03c0839ee4d2f69e2e15c8001d6da3d785def2a4c8d80f80fbed92e4",
+    "decode_perf_report_per_device.csv": "1cddea6ce96fc5d6b1926324914ba45bef9b5feaacd86dbb8bd6e5eeca1804ee",
+    "decode_perf_report_per_device.txt": "6d9a5c86707575fc736605399cc5df220d40c1e42503a25de2079f7b1eedd4b3",
+    "ops.csv.xz": "77d183d7db3841f90264559f143a3fb4adb3e672235a9bab2e8f556bf35a1886",
+    "prefill_perf_report.console.log": "b0004ccb4984aeabc3c8be2767d08090852d541467f4417090fe9688c9d727ed",
+    "prefill_perf_report.csv": "58a5dceb8063e736f7b97b221d658aa75d5afe59c0176f6e586adb4383658745",
+    "prefill_perf_report.txt": "fc48c8b0e34932e51e79a4e446fd6ba2a7b09f48ad7d73d03d758a262bde86aa",
+    "prefill_perf_report_per_device.console.log": "c020fa7f4c0ab90dc082b15c580dadb401bf4876c57331d618c1c05d0638ee2f",
+    "prefill_perf_report_per_device.csv": "38dc5074235d4eba8dad262f6017d00edeb63edb05e8fb2d221a10d729ca06fa",
+    "prefill_perf_report_per_device.txt": "efccbd9e2e2ae8c753e14aedde92a0d67708e8a3642e628d59128c8551ac2a30",
+    "runner_metrics.json": "b8a0b405de1e3307bafd220c00b72695f5a40f53c0c5ca3a376d0aae9ce6ec6d",
+    "signposts.txt": "fa2729b58ab8560f5684d0c4046b9ac8040f8e1dbe47e7ed1b4a6c1243c549dd",
+    "tracy_console.log": "72ec68a422dce6257a6a1235f9623b343143fd4fee634eee1808b6a40696716f"
+  },
+  "commands": {
+    "compress_ops_csv": "xz -T0 -f models/autoports/deepseek_ai_deepseek_v4_flash_0731/doc/multichip_decoder/tracy/20260823/layer2_seq5/ops.csv",
+    "copy_ops_csv": "cp models/autoports/deepseek_ai_deepseek_v4_flash_0731/doc/multichip_decoder/tracy/20260823/layer2_seq5/capture/reports/2026_08_23_01_49_41/ops_perf_results_2026_08_23_01_49_41.csv models/autoports/deepseek_ai_deepseek_v4_flash_0731/doc/multichip_decoder/tracy/20260823/layer2_seq5/ops.csv",
+    "decode_report_csv": "python_env/bin/tt-perf-report <(xzcat models/autoports/deepseek_ai_deepseek_v4_flash_0731/doc/multichip_decoder/tracy/20260823/layer2_seq5/ops.csv.xz) --start-signpost PERF_DECODE --end-signpost PERF_DECODE_END --active-experts 6 --no-host-ops --no-summary --no-color --csv models/autoports/deepseek_ai_deepseek_v4_flash_0731/doc/multichip_decoder/tracy/20260823/layer2_seq5/decode_perf_report.csv > models/autoports/deepseek_ai_deepseek_v4_flash_0731/doc/multichip_decoder/tracy/20260823/layer2_seq5/decode_perf_report.console.log",
+    "decode_report_per_device_csv": "python_env/bin/tt-perf-report <(xzcat models/autoports/deepseek_ai_deepseek_v4_flash_0731/doc/multichip_decoder/tracy/20260823/layer2_seq5/ops.csv.xz) --start-signpost PERF_DECODE --end-signpost PERF_DECODE_END --active-experts 6 --no-host-ops --no-summary --no-color --no-merge-devices --csv models/autoports/deepseek_ai_deepseek_v4_flash_0731/doc/multichip_decoder/tracy/20260823/layer2_seq5/decode_perf_report_per_device.csv > models/autoports/deepseek_ai_deepseek_v4_flash_0731/doc/multichip_decoder/tracy/20260823/layer2_seq5/decode_perf_report_per_device.console.log",
+    "decode_report_per_device_text": "python_env/bin/tt-perf-report <(xzcat models/autoports/deepseek_ai_deepseek_v4_flash_0731/doc/multichip_decoder/tracy/20260823/layer2_seq5/ops.csv.xz) --start-signpost PERF_DECODE --end-signpost PERF_DECODE_END --active-experts 6 --no-host-ops --no-summary --no-color --no-merge-devices > models/autoports/deepseek_ai_deepseek_v4_flash_0731/doc/multichip_decoder/tracy/20260823/layer2_seq5/decode_perf_report_per_device.txt",
+    "decode_report_text": "python_env/bin/tt-perf-report <(xzcat models/autoports/deepseek_ai_deepseek_v4_flash_0731/doc/multichip_decoder/tracy/20260823/layer2_seq5/ops.csv.xz) --start-signpost PERF_DECODE --end-signpost PERF_DECODE_END --active-experts 6 --no-host-ops --no-summary --no-color > models/autoports/deepseek_ai_deepseek_v4_flash_0731/doc/multichip_decoder/tracy/20260823/layer2_seq5/decode_perf_report.txt",
+    "prefill_report_csv": "python_env/bin/tt-perf-report <(xzcat models/autoports/deepseek_ai_deepseek_v4_flash_0731/doc/multichip_decoder/tracy/20260823/layer2_seq5/ops.csv.xz) --start-signpost PERF_PREFILL --end-signpost PERF_PREFILL_END --active-experts 6 --no-host-ops --no-summary --no-color --csv models/autoports/deepseek_ai_deepseek_v4_flash_0731/doc/multichip_decoder/tracy/20260823/layer2_seq5/prefill_perf_report.csv > models/autoports/deepseek_ai_deepseek_v4_flash_0731/doc/multichip_decoder/tracy/20260823/layer2_seq5/prefill_perf_report.console.log",
+    "prefill_report_per_device_csv": "python_env/bin/tt-perf-report <(xzcat models/autoports/deepseek_ai_deepseek_v4_flash_0731/doc/multichip_decoder/tracy/20260823/layer2_seq5/ops.csv.xz) --start-signpost PERF_PREFILL --end-signpost PERF_PREFILL_END --active-experts 6 --no-host-ops --no-summary --no-color --no-merge-devices --csv models/autoports/deepseek_ai_deepseek_v4_flash_0731/doc/multichip_decoder/tracy/20260823/layer2_seq5/prefill_perf_report_per_device.csv > models/autoports/deepseek_ai_deepseek_v4_flash_0731/doc/multichip_decoder/tracy/20260823/layer2_seq5/prefill_perf_report_per_device.console.log",
+    "prefill_report_per_device_text": "python_env/bin/tt-perf-report <(xzcat models/autoports/deepseek_ai_deepseek_v4_flash_0731/doc/multichip_decoder/tracy/20260823/layer2_seq5/ops.csv.xz) --start-signpost PERF_PREFILL --end-signpost PERF_PREFILL_END --active-experts 6 --no-host-ops --no-summary --no-color --no-merge-devices > models/autoports/deepseek_ai_deepseek_v4_flash_0731/doc/multichip_decoder/tracy/20260823/layer2_seq5/prefill_perf_report_per_device.txt",
+    "prefill_report_text": "python_env/bin/tt-perf-report <(xzcat models/autoports/deepseek_ai_deepseek_v4_flash_0731/doc/multichip_decoder/tracy/20260823/layer2_seq5/ops.csv.xz) --start-signpost PERF_PREFILL --end-signpost PERF_PREFILL_END --active-experts 6 --no-host-ops --no-summary --no-color > models/autoports/deepseek_ai_deepseek_v4_flash_0731/doc/multichip_decoder/tracy/20260823/layer2_seq5/prefill_perf_report.txt",
+    "signposts": "python_env/bin/tt-perf-report <(xzcat models/autoports/deepseek_ai_deepseek_v4_flash_0731/doc/multichip_decoder/tracy/20260823/layer2_seq5/ops.csv.xz) --print-signposts --no-color > models/autoports/deepseek_ai_deepseek_v4_flash_0731/doc/multichip_decoder/tracy/20260823/layer2_seq5/signposts.txt"
+  },
+  "git_head": "089f8661affe54fcd2e75f9fcf570f8dc6a0bb99",
+  "layer": 2,
+  "platform": "Linux-7.0.0-28-generic-x86_64-with-glibc2.39",
+  "postprocess_scope": "multichip decoder profiler layer2_seq5 only",
+  "python": "3.12.13 (main, Aug  7 2026, 02:25:39) [Clang 22.1.3 ]",
+  "raw_ops_csv_sha256": "e2f1668683aadc75295bd10df981b9fd861874a2d6a8380f7851bb4691cbb9fe",
+  "raw_ops_csv_source": "models/autoports/deepseek_ai_deepseek_v4_flash_0731/doc/multichip_decoder/tracy/20260823/layer2_seq5/capture/reports/2026_08_23_01_49_41/ops_perf_results_2026_08_23_01_49_41.csv",
+  "schema_version": 1,
+  "seq_len": 5,
+  "source_sha256": {
+    "tests/run_multichip_decoder_gate.py": "0d14b61c034c10bbfd7dada5d00a3f7d93f89d06689451c151c635ce91379559",
+    "tools/run_real_layer_gate.py": "dcab389679e1623abc86b71e212ce4726390af76c2c3be5bc6126739ef318b3a",
+    "tt/multichip_decoder.py": "718896a014ae77def6faf7f53b6f1f4bd9fb52b47189e75003b129282dc2cf57"
+  },
+  "timestamp_utc": "2026-08-23T01:55:35.613109+00:00",
+  "tool_versions": {
+    "tt-perf-report": "1.2.8",
+    "tt_perf_report": "1.2.8",
+    "ttnn": "0.75.0rc10.dev733"
+  }
+}

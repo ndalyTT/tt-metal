@@ -1,0 +1,54 @@
+2026-08-23 02:04:48.954 | DEBUG    | ttnn:<module>:78 - Initial ttnn.CONFIG:
+Config{cache_path=/home/ttuser/.cache/ttnn,model_cache_path=/home/ttuser/.cache/ttnn/models,tmp_dir=/tmp/ttnn,enable_model_cache=false,enable_fast_runtime_mode=true,validate_program_args=false,throw_exception_on_fallback=false,enable_logging=false,enable_graph_report=false,enable_graph_python_stack_traces=false,enable_detailed_buffer_report=false,enable_detailed_tensor_report=false,enable_comparison_mode=false,comparison_mode_should_raise_exception=false,comparison_mode_pcc=0.9999,root_report_path=generated/ttnn/reports,report_name=std::nullopt,std::nullopt}
+REAL_GATE materialize layer=0
+REAL_GATE materialize_seconds=19.162
+2026-08-23 02:05:09.946 | info     |          Device | Opening user mode device driver (tt_cluster.cpp:227)
+2026-08-23 02:05:09.946 | info     |             UMD | Cluster constructor started. (cluster.cpp:389)
+2026-08-23 02:05:09.946 | info     |             UMD | Creating TopologyDiscovery for architecture: blackhole (topology_discovery.cpp:96)
+2026-08-23 02:05:09.946 | info     |             UMD | Starting topology discovery. (topology_discovery.cpp:115)
+2026-08-23 02:05:09.957 | info     |             UMD | Established firmware bundle version: 19.11.0 (topology_discovery.cpp:575)
+2026-08-23 02:05:09.958 | info     |             UMD | Completed topology discovery. (topology_discovery.cpp:119)
+2026-08-23 02:05:10.036 | info     |             UMD | Opening local chip ids/PCIe ids: {0, 1, 2, 3}/[0, 1, 2, 3] and remote chip ids {} (cluster.cpp:173)
+2026-08-23 02:05:10.036 | info     |             UMD | IOMMU: enabled (cluster.cpp:147)
+2026-08-23 02:05:10.036 | info     |             UMD | KMD version: 2.9.0 (cluster.cpp:150)
+2026-08-23 02:05:10.036 | info     |             UMD | Cluster constructor completed. (cluster.cpp:648)
+2026-08-23 02:05:10.037 | info     |             UMD | Starting devices in cluster (cluster.cpp:1188)
+2026-08-23 02:05:10.263 | info     |             UMD | Starting devices in cluster completed. (cluster.cpp:1196)
+2026-08-23 02:05:11.158 | info     |     Distributed | Using auto discovery to generate mesh graph. (metal_env.cpp:424)
+2026-08-23 02:05:11.158 | info     |     Distributed | Constructing control plane using auto-discovery (no mesh graph descriptor). (metal_env.cpp:486)
+2026-08-23 02:05:11.158 | warning  |          Always | Unknown motherboard 'B850M-C' for chip_id=2 (bus_id=0x3) — falling back to bus_id as tray_id. Add this motherboard and its bus IDs to mobo_to_bus_ids in physical_system_discovery.cpp. (physical_system_discovery.cpp:119)
+2026-08-23 02:05:11.159 | info     |          Fabric | Logical multi-mesh adjacency: intermesh degree histogram {0:1}; intra-mesh degree histograms mesh0 {2:4} (topology_mapper_utils.cpp:3341)
+2026-08-23 02:05:11.159 | info     |          Fabric | Physical multi-mesh adjacency: intermesh degree histogram {0:1}; intra-mesh degree histograms mesh0 {2:4} (topology_mapper_utils.cpp:3349)
+2026-08-23 02:05:12.645 | INFO     | models.autoports.deepseek_ai_deepseek_v4_flash_0731.tt.fused_decoder:upload:87 - Uploading fused DeepSeek sparse-MoE routed gate+up: shape=(1, 256, 4096, 4096) dtype=DataType.BFLOAT4_B
+2026-08-23 02:05:22.307 | INFO     | models.autoports.deepseek_ai_deepseek_v4_flash_0731.tt.fused_decoder:upload:99 - Uploaded fused DeepSeek sparse-MoE routed gate+up in 9.66s
+2026-08-23 02:05:22.478 | INFO     | models.autoports.deepseek_ai_deepseek_v4_flash_0731.tt.fused_decoder:upload:87 - Uploading fused DeepSeek sparse-MoE routed down: shape=(1, 256, 2048, 4096) dtype=DataType.BFLOAT4_B
+2026-08-23 02:05:27.275 | INFO     | models.autoports.deepseek_ai_deepseek_v4_flash_0731.tt.fused_decoder:upload:99 - Uploaded fused DeepSeek sparse-MoE routed down in 4.80s
+2026-08-23 02:05:27.278 | INFO     | models.autoports.deepseek_ai_deepseek_v4_flash_0731.tt.fused_decoder:upload:87 - Uploading fused DeepSeek sparse-MoE shared gate+up: shape=(4096, 4096) dtype=DataType.BFLOAT4_B
+2026-08-23 02:05:27.318 | INFO     | models.autoports.deepseek_ai_deepseek_v4_flash_0731.tt.fused_decoder:upload:99 - Uploaded fused DeepSeek sparse-MoE shared gate+up in 0.04s
+2026-08-23 02:05:27.319 | INFO     | models.autoports.deepseek_ai_deepseek_v4_flash_0731.tt.fused_decoder:upload:87 - Uploading fused DeepSeek sparse-MoE shared down: shape=(2048, 4096) dtype=DataType.BFLOAT4_B
+2026-08-23 02:05:27.338 | INFO     | models.autoports.deepseek_ai_deepseek_v4_flash_0731.tt.fused_decoder:upload:99 - Uploaded fused DeepSeek sparse-MoE shared down in 0.02s
+REAL_GATE build_seconds=15.465
+REAL_GATE dram_after_build allocated_gib=3.513989 free_gib=28.067435 largest_contiguous_free_gib=28.053164
+2026-08-23 02:05:27.579 | INFO     | tracy:signpost:49 - PERF_PREFILL
+2026-08-23 02:05:27.606 | INFO     | tracy:signpost:49 - PERF_PREFILL_END
+REAL_GATE tt_prefill_seconds=0.027
+REAL_GATE decode_trace_capture_seconds=0.081
+2026-08-23 02:05:27.691 | INFO     | tracy:signpost:49 - PERF_DECODE
+2026-08-23 02:05:27.694 | INFO     | tracy:signpost:49 - PERF_DECODE_END
+REAL_GATE traced_decode_replays=1 total_seconds=0.002671 average_seconds=0.002671
+REAL_GATE traced_decode_deterministic=True
+[transformers] You tried to access the `ExpertsInterface` with a `config._experts_implementation` set to `None`. This is expected if you use an Expert Module as a standalone Module. If this is not the case, something went wrong with the dispatch of `config._experts_implementation`
+REAL_GATE reference_seconds=0.228
+REAL_GATE pcc_pass=True 0.9958218470306206
+REAL_GATE max_abs=0.53125000
+REAL_GATE decode_reference_seconds=0.021270
+REAL_GATE decode_pcc_pass=True 0.9960017909004469
+REAL_GATE decode_max_abs=0.46875000
+REAL_GATE advancing_decode=[{'position': 34, 'pcc': 0.9958678341878175, 'pcc_pass': True, 'max_abs': 0.4921875}, {'position': 35, 'pcc': 0.9969226503390214, 'pcc_pass': True, 'max_abs': 0.40625}] distinct_physical_cache_slots=True
+2026-08-23 02:05:30.127 | info     |    BuildKernels | JIT cache stats: 804/804 hits (100.0%) [804 cached, 568 build-once dedup, 0 merged artifacts, 0 merged genfiles] (build_cache_telemetry.cpp:207)
+2026-08-23 02:05:30.127 | info     |    BuildKernels | JIT telemetry: 3 registered TelemetryTokens (build_cache_telemetry.cpp:230)
+2026-08-23 02:05:30.143 | info     |          Device | Closing user mode device drivers (tt_cluster.cpp:547)
+2026-08-23 02:05:30.143 | info     |             UMD | Closing devices in cluster (cluster.cpp:1201)
+2026-08-23 02:05:30.687 | info     |             UMD | Closing devices in cluster completed. (cluster.cpp:1210)
+2026-08-23 02:05:30.687 | info     |             UMD | Cluster destructor started. (cluster.cpp:916)
+2026-08-23 02:05:30.687 | info     |             UMD | Cluster destructor completed. (cluster.cpp:919)

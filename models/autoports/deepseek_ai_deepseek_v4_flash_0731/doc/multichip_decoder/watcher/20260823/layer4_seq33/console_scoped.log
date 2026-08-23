@@ -1,0 +1,396 @@
+2026-08-23 01:59:45.607 | DEBUG    | ttnn:<module>:75 - Loading ttnn configuration overrides from environment variable TTNN_CONFIG_OVERRIDES
+2026-08-23 01:59:45.607 | DEBUG    | ttnn:<module>:78 - Initial ttnn.CONFIG:
+Config{cache_path=/home/ttuser/.cache/ttnn,model_cache_path=/home/ttuser/.cache/ttnn/models,tmp_dir=/tmp/ttnn,enable_model_cache=false,enable_fast_runtime_mode=true,validate_program_args=false,throw_exception_on_fallback=true,enable_logging=false,enable_graph_report=false,enable_graph_python_stack_traces=false,enable_detailed_buffer_report=false,enable_detailed_tensor_report=false,enable_comparison_mode=false,comparison_mode_should_raise_exception=false,comparison_mode_pcc=0.9999,root_report_path=generated/ttnn/reports,report_name=std::nullopt,std::nullopt}
+REAL_GATE materialize layer=4
+REAL_GATE materialize_seconds=19.563
+2026-08-23 02:00:07.072 | info     |           Metal | Disabling two-erisc fabric mode with TT_METAL_DISABLE_FABRIC_TWO_ERISC (rtoptions.cpp:744)
+2026-08-23 02:00:07.072 | info     |          Device | Opening user mode device driver (tt_cluster.cpp:227)
+2026-08-23 02:00:07.072 | info     |             UMD | Cluster constructor started. (cluster.cpp:389)
+2026-08-23 02:00:07.072 | info     |             UMD | Creating TopologyDiscovery for architecture: blackhole (topology_discovery.cpp:96)
+2026-08-23 02:00:07.072 | info     |             UMD | Starting topology discovery. (topology_discovery.cpp:115)
+2026-08-23 02:00:07.084 | info     |             UMD | Established firmware bundle version: 19.11.0 (topology_discovery.cpp:575)
+2026-08-23 02:00:07.084 | info     |             UMD | Completed topology discovery. (topology_discovery.cpp:119)
+2026-08-23 02:00:07.162 | info     |             UMD | Opening local chip ids/PCIe ids: {0, 1, 2, 3}/[0, 1, 2, 3] and remote chip ids {} (cluster.cpp:173)
+2026-08-23 02:00:07.162 | info     |             UMD | IOMMU: enabled (cluster.cpp:147)
+2026-08-23 02:00:07.162 | info     |             UMD | KMD version: 2.9.0 (cluster.cpp:150)
+2026-08-23 02:00:07.162 | info     |             UMD | Cluster constructor completed. (cluster.cpp:648)
+2026-08-23 02:00:07.164 | info     |             UMD | Starting devices in cluster (cluster.cpp:1188)
+2026-08-23 02:00:07.398 | info     |             UMD | Starting devices in cluster completed. (cluster.cpp:1196)
+2026-08-23 02:00:08.296 | info     |     Distributed | Using auto discovery to generate mesh graph. (metal_env.cpp:424)
+2026-08-23 02:00:08.296 | info     |     Distributed | Constructing control plane using auto-discovery (no mesh graph descriptor). (metal_env.cpp:486)
+2026-08-23 02:00:08.296 | warning  |          Always | Unknown motherboard 'B850M-C' for chip_id=2 (bus_id=0x3) — falling back to bus_id as tray_id. Add this motherboard and its bus IDs to mobo_to_bus_ids in physical_system_discovery.cpp. (physical_system_discovery.cpp:119)
+2026-08-23 02:00:08.296 | info     |          Fabric | Logical multi-mesh adjacency: intermesh degree histogram {0:1}; intra-mesh degree histograms mesh0 {2:4} (topology_mapper_utils.cpp:3341)
+2026-08-23 02:00:08.296 | info     |          Fabric | Physical multi-mesh adjacency: intermesh degree histogram {0:1}; intra-mesh degree histograms mesh0 {2:4} (topology_mapper_utils.cpp:3349)
+2026-08-23 02:00:08.883 | info     |       LLRuntime | Watcher log file: /home/ttuser/deepseekv4flash/tt-metal/generated/watcher/watcher.log (watcher_server.cpp:296)
+2026-08-23 02:00:08.883 | info     |       LLRuntime | Watcher server initialized, disabled features: ETH (watcher_server.cpp:568)
+2026-08-23 02:00:08.883 | info     |           Metal | Watcher checking device 0 (watcher_device_reader.cpp:422)
+2026-08-23 02:00:08.889 | info     |           Metal | Initializing Fabric (fabric_firmware_initializer.cpp:296)
+2026-08-23 02:00:08.890 | info     |           Metal | Watcher checking device 1 (watcher_device_reader.cpp:422)
+2026-08-23 02:00:08.899 | info     |           Metal | Watcher checking device 2 (watcher_device_reader.cpp:422)
+2026-08-23 02:00:08.905 | info     |           Metal | Watcher checking device 3 (watcher_device_reader.cpp:422)
+2026-08-23 02:00:11.658 | info     |           Metal | Fabric initialized on 4 devices (fabric_firmware_initializer.cpp:444)
+2026-08-23 02:00:11.658 | info     |           Metal | Fabric Initialized with config FabricConfig::FABRIC_1D_RING (fabric_firmware_initializer.cpp:313)
+2026-08-23 02:00:19.031 | info     |           Metal | Watcher checking device 0 (watcher_device_reader.cpp:422)
+2026-08-23 02:00:19.037 | info     |           Metal | Watcher checking device 1 (watcher_device_reader.cpp:422)
+2026-08-23 02:00:19.043 | info     |           Metal | Watcher checking device 2 (watcher_device_reader.cpp:422)
+2026-08-23 02:00:19.049 | info     |           Metal | Watcher checking device 3 (watcher_device_reader.cpp:422)
+2026-08-23 02:00:29.061 | info     |           Metal | Watcher checking device 0 (watcher_device_reader.cpp:422)
+2026-08-23 02:00:29.075 | info     |           Metal | Watcher checking device 1 (watcher_device_reader.cpp:422)
+2026-08-23 02:00:29.088 | info     |           Metal | Watcher checking device 2 (watcher_device_reader.cpp:422)
+2026-08-23 02:00:29.101 | info     |           Metal | Watcher checking device 3 (watcher_device_reader.cpp:422)
+2026-08-23 02:00:39.121 | info     |           Metal | Watcher checking device 0 (watcher_device_reader.cpp:422)
+2026-08-23 02:00:39.128 | info     |           Metal | Watcher checking device 1 (watcher_device_reader.cpp:422)
+2026-08-23 02:00:39.134 | info     |           Metal | Watcher checking device 2 (watcher_device_reader.cpp:422)
+2026-08-23 02:00:39.139 | info     |           Metal | Watcher checking device 3 (watcher_device_reader.cpp:422)
+2026-08-23 02:00:49.153 | info     |           Metal | Watcher checking device 0 (watcher_device_reader.cpp:422)
+2026-08-23 02:00:49.159 | info     |           Metal | Watcher checking device 1 (watcher_device_reader.cpp:422)
+2026-08-23 02:00:49.165 | info     |           Metal | Watcher checking device 2 (watcher_device_reader.cpp:422)
+2026-08-23 02:00:49.171 | info     |           Metal | Watcher checking device 3 (watcher_device_reader.cpp:422)
+REAL_GATE build_seconds=35.030
+REAL_GATE dram_after_build allocated_gib=0.901829 free_gib=30.679595 largest_contiguous_free_gib=30.643847
+2026-08-23 02:00:59.182 | info     |           Metal | Watcher checking device 0 (watcher_device_reader.cpp:422)
+2026-08-23 02:00:59.189 | info     |           Metal | Watcher checking device 1 (watcher_device_reader.cpp:422)
+2026-08-23 02:00:59.195 | info     |           Metal | Watcher checking device 2 (watcher_device_reader.cpp:422)
+2026-08-23 02:00:59.202 | info     |           Metal | Watcher checking device 3 (watcher_device_reader.cpp:422)
+2026-08-23 02:01:09.214 | info     |           Metal | Watcher checking device 0 (watcher_device_reader.cpp:422)
+2026-08-23 02:01:09.220 | info     |           Metal | Watcher checking device 1 (watcher_device_reader.cpp:422)
+2026-08-23 02:01:09.226 | info     |           Metal | Watcher checking device 2 (watcher_device_reader.cpp:422)
+2026-08-23 02:01:09.232 | info     |           Metal | Watcher checking device 3 (watcher_device_reader.cpp:422)
+2026-08-23 02:01:19.243 | info     |           Metal | Watcher checking device 0 (watcher_device_reader.cpp:422)
+2026-08-23 02:01:19.249 | info     |           Metal | Watcher checking device 1 (watcher_device_reader.cpp:422)
+2026-08-23 02:01:19.256 | info     |           Metal | Watcher checking device 2 (watcher_device_reader.cpp:422)
+2026-08-23 02:01:19.262 | info     |           Metal | Watcher checking device 3 (watcher_device_reader.cpp:422)
+2026-08-23 02:01:29.274 | info     |           Metal | Watcher checking device 0 (watcher_device_reader.cpp:422)
+2026-08-23 02:01:29.280 | info     |           Metal | Watcher checking device 1 (watcher_device_reader.cpp:422)
+2026-08-23 02:01:29.286 | info     |           Metal | Watcher checking device 2 (watcher_device_reader.cpp:422)
+2026-08-23 02:01:29.292 | info     |           Metal | Watcher checking device 3 (watcher_device_reader.cpp:422)
+2026-08-23 02:01:39.303 | info     |           Metal | Watcher checking device 0 (watcher_device_reader.cpp:422)
+2026-08-23 02:01:39.309 | info     |           Metal | Watcher checking device 1 (watcher_device_reader.cpp:422)
+2026-08-23 02:01:39.315 | info     |           Metal | Watcher checking device 2 (watcher_device_reader.cpp:422)
+2026-08-23 02:01:39.321 | info     |           Metal | Watcher checking device 3 (watcher_device_reader.cpp:422)
+Building trisc0, compile step:
+/home/ttuser/deepseekv4flash/tt-metal/runtime/sfpi/compiler/bin/riscv-tt-elf-g++ -O3 -std=c++17 -ftt-nttp -ftt-constinit -ftt-consteval -ftt-no-dyninit -flto=auto -ffast-math -fno-finite-math-only -fsigned-zeros -fno-associative-math -fno-exceptions -fno-rtti -fno-use-cxa-atexit -g -MMD -Wall -Werror -Wno-error=deprecated-declarations -Wno-error=multistatement-macros -Wno-error=parentheses -Wno-error=unused-but-set-variable -Wno-unused-variable -Wno-unused-function -mcpu=tt-bh-tensix -I. -I.. -I/home/ttuser/deepseekv4flash/tt-metal/ -I/home/ttuser/deepseekv4flash/tt-metal/ttnn -I/home/ttuser/deepseekv4flash/tt-metal/ttnn/cpp -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/inc -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/tt-llk/common -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hostdevcommon/api -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/api/ -I/home/ttuser/deepseekv4flash/tt-metal/runtime/sfpi/include -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/ckernels/blackhole/metal/common -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/ckernels/blackhole/metal/llk_io -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/inc/internal/tt-1xx -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/inc/internal/tt-1xx/blackhole -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/inc/internal/tt-1xx/blackhole/blackhole_defines -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/inc/internal/tt-1xx/blackhole/noc -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/tt-llk/tt_llk_blackhole/common/inc -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/tt-llk/tt_llk_blackhole/llk_lib -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/ckernels/blackhole/metal/llk_api -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/ckernels/blackhole/metal/llk_api/llk_sfpu -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/firmware/src/tt-1xx -I/home/ttuser/deepseekv4flash/tt-metal/ttnn/cpp/ttnn/operations/experimental/ccl/reduce_scatter_minimal_direct/device/kernels -DIS_NOT_POW2_NUM_L1_BANKS=1 -DLOG_BASE_2_OF_NUM_DRAM_BANKS=3 -DNUM_DRAM_BANKS=8 -DNUM_L1_BANKS=110 -DPCIE_NOC_X=19 -DPCIE_NOC_Y=24 -DTENSIX_FIRMWARE -DLOCAL_MEM_EN=0 -DWATCHER_ENABLED -DWATCHER_DISABLE_ETH -DPROCESSOR_INDEX=2 -DUCK_CHLKC_UNPACK -DCOMPILE_FOR_TRISC=0 -DPROGRAMMABLE_CORE_TYPE=0 -DARCH_BLACKHOLE -DDISPATCH_MESSAGE_ADDR=4290184248 -DKERNEL_BUILD -DFULL_KERNEL_NAME="reduce_scatter_minimal_direct_compute/9314262064346745737/" -DKERNEL_COMPILE_TIME_ARGS=8,4,1,16,0 -c -o /home/ttuser/.cache/tt-metal-cache/5188469638238306414/kernels/reduce_scatter_minimal_direct_compute/9314262064346745737/trisc0/trisck.5741255421616437893_3243534.o /home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/firmware/src/tt-1xx/trisck.cc -MF /home/ttuser/.cache/tt-metal-cache/5188469638238306414/kernels/reduce_scatter_minimal_direct_compute/9314262064346745737/trisc0/trisck.5741255421616437893_3243534.d
+In file included from ../chlkc_unpack.cpp:3,
+                 from /home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/ckernels/blackhole/metal/common/chlkc_list.h:26,
+                 from /home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/firmware/src/tt-1xx/trisck.cc:13:
+/home/ttuser/deepseekv4flash/tt-metal/ttnn/cpp/ttnn/operations/experimental/ccl/reduce_scatter_minimal_direct/device/kernels/reduce_scatter_minimal_direct_compute.cpp: In function 'void kernel_main()':
+/home/ttuser/deepseekv4flash/tt-metal/ttnn/cpp/ttnn/operations/experimental/ccl/reduce_scatter_minimal_direct/device/kernels/reduce_scatter_minimal_direct_compute.cpp:64:23: warning: 'void ckernel::add_tiles_init(uint32_t, uint32_t, bool, uint32_t)' is deprecated: Renamed to add_init(). This will be removed after September 15th, 2026. [-Wdeprecated-declarations]
+   64 |         add_tiles_init(cb_reduce_id, cb_reduce_id, true);
+      |         ~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from /home/ttuser/deepseekv4flash/tt-metal/ttnn/cpp/ttnn/operations/experimental/ccl/reduce_scatter_minimal_direct/device/kernels/reduce_scatter_minimal_direct_compute.cpp:9:
+/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/inc/api/compute/eltwise_binary.h:551:101: note: declared here
+  551 | [[deprecated("Renamed to add_init(). This will be removed after September 15th, 2026.")]] ALWI void add_tiles_init(
+      |                                                                                                     ^~~~~~~~~~~~~~
+/home/ttuser/deepseekv4flash/tt-metal/ttnn/cpp/ttnn/operations/experimental/ccl/reduce_scatter_minimal_direct/device/kernels/reduce_scatter_minimal_direct_compute.cpp:83:27: warning: 'void ckernel::add_tiles_init(uint32_t, uint32_t, bool, uint32_t)' is deprecated: Renamed to add_init(). This will be removed after September 15th, 2026. [-Wdeprecated-declarations]
+   83 |             add_tiles_init(cb_reduce_id, cb_reduce_id, true);
+      |             ~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/inc/api/compute/eltwise_binary.h:551:101: note: declared here
+  551 | [[deprecated("Renamed to add_init(). This will be removed after September 15th, 2026.")]] ALWI void add_tiles_init(
+      |                                                                                                     ^~~~~~~~~~~~~~
+Building trisc2, compile step:
+/home/ttuser/deepseekv4flash/tt-metal/runtime/sfpi/compiler/bin/riscv-tt-elf-g++ -O3 -std=c++17 -ftt-nttp -ftt-constinit -ftt-consteval -ftt-no-dyninit -flto=auto -ffast-math -fno-finite-math-only -fsigned-zeros -fno-associative-math -fno-exceptions -fno-rtti -fno-use-cxa-atexit -g -MMD -Wall -Werror -Wno-error=deprecated-declarations -Wno-error=multistatement-macros -Wno-error=parentheses -Wno-error=unused-but-set-variable -Wno-unused-variable -Wno-unused-function -mcpu=tt-bh-tensix -I. -I.. -I/home/ttuser/deepseekv4flash/tt-metal/ -I/home/ttuser/deepseekv4flash/tt-metal/ttnn -I/home/ttuser/deepseekv4flash/tt-metal/ttnn/cpp -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/inc -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/tt-llk/common -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hostdevcommon/api -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/api/ -I/home/ttuser/deepseekv4flash/tt-metal/runtime/sfpi/include -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/ckernels/blackhole/metal/common -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/ckernels/blackhole/metal/llk_io -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/inc/internal/tt-1xx -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/inc/internal/tt-1xx/blackhole -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/inc/internal/tt-1xx/blackhole/blackhole_defines -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/inc/internal/tt-1xx/blackhole/noc -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/tt-llk/tt_llk_blackhole/common/inc -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/tt-llk/tt_llk_blackhole/llk_lib -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/ckernels/blackhole/metal/llk_api -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/ckernels/blackhole/metal/llk_api/llk_sfpu -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/firmware/src/tt-1xx -I/home/ttuser/deepseekv4flash/tt-metal/ttnn/cpp/ttnn/operations/experimental/ccl/reduce_scatter_minimal_direct/device/kernels -DIS_NOT_POW2_NUM_L1_BANKS=1 -DLOG_BASE_2_OF_NUM_DRAM_BANKS=3 -DNUM_DRAM_BANKS=8 -DNUM_L1_BANKS=110 -DPCIE_NOC_X=19 -DPCIE_NOC_Y=24 -DTENSIX_FIRMWARE -DLOCAL_MEM_EN=0 -DWATCHER_ENABLED -DWATCHER_DISABLE_ETH -DPROCESSOR_INDEX=4 -DUCK_CHLKC_PACK -DCOMPILE_FOR_TRISC=2 -DPROGRAMMABLE_CORE_TYPE=0 -DARCH_BLACKHOLE -DDISPATCH_MESSAGE_ADDR=4290184248 -DKERNEL_BUILD -DFULL_KERNEL_NAME="reduce_scatter_minimal_direct_compute/9314262064346745737/" -DKERNEL_COMPILE_TIME_ARGS=8,4,1,16,0 -c -o /home/ttuser/.cache/tt-metal-cache/5188469638238306414/kernels/reduce_scatter_minimal_direct_compute/9314262064346745737/trisc2/trisck.5741255421616437893_3243534.o /home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/firmware/src/tt-1xx/trisck.cc -MF /home/ttuser/.cache/tt-metal-cache/5188469638238306414/kernels/reduce_scatter_minimal_direct_compute/9314262064346745737/trisc2/trisck.5741255421616437893_3243534.d
+In file included from ../chlkc_pack.cpp:3,
+                 from /home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/ckernels/blackhole/metal/common/chlkc_list.h:21,
+                 from /home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/firmware/src/tt-1xx/trisck.cc:13:
+/home/ttuser/deepseekv4flash/tt-metal/ttnn/cpp/ttnn/operations/experimental/ccl/reduce_scatter_minimal_direct/device/kernels/reduce_scatter_minimal_direct_compute.cpp: In function 'void kernel_main()':
+/home/ttuser/deepseekv4flash/tt-metal/ttnn/cpp/ttnn/operations/experimental/ccl/reduce_scatter_minimal_direct/device/kernels/reduce_scatter_minimal_direct_compute.cpp:64:23: warning: 'void ckernel::add_tiles_init(uint32_t, uint32_t, bool, uint32_t)' is deprecated: Renamed to add_init(). This will be removed after September 15th, 2026. [-Wdeprecated-declarations]
+   64 |         add_tiles_init(cb_reduce_id, cb_reduce_id, true);
+      |         ~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from /home/ttuser/deepseekv4flash/tt-metal/ttnn/cpp/ttnn/operations/experimental/ccl/reduce_scatter_minimal_direct/device/kernels/reduce_scatter_minimal_direct_compute.cpp:9:
+/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/inc/api/compute/eltwise_binary.h:551:101: note: declared here
+  551 | [[deprecated("Renamed to add_init(). This will be removed after September 15th, 2026.")]] ALWI void add_tiles_init(
+      |                                                                                                     ^~~~~~~~~~~~~~
+/home/ttuser/deepseekv4flash/tt-metal/ttnn/cpp/ttnn/operations/experimental/ccl/reduce_scatter_minimal_direct/device/kernels/reduce_scatter_minimal_direct_compute.cpp:83:27: warning: 'void ckernel::add_tiles_init(uint32_t, uint32_t, bool, uint32_t)' is deprecated: Renamed to add_init(). This will be removed after September 15th, 2026. [-Wdeprecated-declarations]
+   83 |             add_tiles_init(cb_reduce_id, cb_reduce_id, true);
+      |             ~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/inc/api/compute/eltwise_binary.h:551:101: note: declared here
+  551 | [[deprecated("Renamed to add_init(). This will be removed after September 15th, 2026.")]] ALWI void add_tiles_init(
+      |                                                                                                     ^~~~~~~~~~~~~~
+Building trisc1, compile step:
+/home/ttuser/deepseekv4flash/tt-metal/runtime/sfpi/compiler/bin/riscv-tt-elf-g++ -O3 -std=c++17 -ftt-nttp -ftt-constinit -ftt-consteval -ftt-no-dyninit -flto=auto -ffast-math -fno-finite-math-only -fsigned-zeros -fno-associative-math -fno-exceptions -fno-rtti -fno-use-cxa-atexit -g -MMD -Wall -Werror -Wno-error=deprecated-declarations -Wno-error=multistatement-macros -Wno-error=parentheses -Wno-error=unused-but-set-variable -Wno-unused-variable -Wno-unused-function -mcpu=tt-bh-tensix -I. -I.. -I/home/ttuser/deepseekv4flash/tt-metal/ -I/home/ttuser/deepseekv4flash/tt-metal/ttnn -I/home/ttuser/deepseekv4flash/tt-metal/ttnn/cpp -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/inc -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/tt-llk/common -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hostdevcommon/api -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/api/ -I/home/ttuser/deepseekv4flash/tt-metal/runtime/sfpi/include -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/ckernels/blackhole/metal/common -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/ckernels/blackhole/metal/llk_io -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/inc/internal/tt-1xx -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/inc/internal/tt-1xx/blackhole -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/inc/internal/tt-1xx/blackhole/blackhole_defines -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/inc/internal/tt-1xx/blackhole/noc -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/tt-llk/tt_llk_blackhole/common/inc -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/tt-llk/tt_llk_blackhole/llk_lib -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/ckernels/blackhole/metal/llk_api -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/ckernels/blackhole/metal/llk_api/llk_sfpu -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/firmware/src/tt-1xx -I/home/ttuser/deepseekv4flash/tt-metal/ttnn/cpp/ttnn/operations/experimental/ccl/reduce_scatter_minimal_direct/device/kernels -DIS_NOT_POW2_NUM_L1_BANKS=1 -DLOG_BASE_2_OF_NUM_DRAM_BANKS=3 -DNUM_DRAM_BANKS=8 -DNUM_L1_BANKS=110 -DPCIE_NOC_X=19 -DPCIE_NOC_Y=24 -DTENSIX_FIRMWARE -DLOCAL_MEM_EN=0 -DWATCHER_ENABLED -DWATCHER_DISABLE_ETH -DPROCESSOR_INDEX=3 -DUCK_CHLKC_MATH -DCOMPILE_FOR_TRISC=1 -DPROGRAMMABLE_CORE_TYPE=0 -DARCH_BLACKHOLE -DDISPATCH_MESSAGE_ADDR=4290184248 -DKERNEL_BUILD -DFULL_KERNEL_NAME="reduce_scatter_minimal_direct_compute/9314262064346745737/" -DKERNEL_COMPILE_TIME_ARGS=8,4,1,16,0 -c -o /home/ttuser/.cache/tt-metal-cache/5188469638238306414/kernels/reduce_scatter_minimal_direct_compute/9314262064346745737/trisc1/trisck.5741255421616437893_3243534.o /home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/firmware/src/tt-1xx/trisck.cc -MF /home/ttuser/.cache/tt-metal-cache/5188469638238306414/kernels/reduce_scatter_minimal_direct_compute/9314262064346745737/trisc1/trisck.5741255421616437893_3243534.d
+In file included from ../chlkc_math.cpp:3,
+                 from /home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/ckernels/blackhole/metal/common/chlkc_list.h:16,
+                 from /home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/firmware/src/tt-1xx/trisck.cc:13:
+/home/ttuser/deepseekv4flash/tt-metal/ttnn/cpp/ttnn/operations/experimental/ccl/reduce_scatter_minimal_direct/device/kernels/reduce_scatter_minimal_direct_compute.cpp: In function 'void kernel_main()':
+/home/ttuser/deepseekv4flash/tt-metal/ttnn/cpp/ttnn/operations/experimental/ccl/reduce_scatter_minimal_direct/device/kernels/reduce_scatter_minimal_direct_compute.cpp:64:23: warning: 'void ckernel::add_tiles_init(uint32_t, uint32_t, bool, uint32_t)' is deprecated: Renamed to add_init(). This will be removed after September 15th, 2026. [-Wdeprecated-declarations]
+   64 |         add_tiles_init(cb_reduce_id, cb_reduce_id, true);
+      |         ~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from /home/ttuser/deepseekv4flash/tt-metal/ttnn/cpp/ttnn/operations/experimental/ccl/reduce_scatter_minimal_direct/device/kernels/reduce_scatter_minimal_direct_compute.cpp:9:
+/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/inc/api/compute/eltwise_binary.h:551:101: note: declared here
+  551 | [[deprecated("Renamed to add_init(). This will be removed after September 15th, 2026.")]] ALWI void add_tiles_init(
+      |                                                                                                     ^~~~~~~~~~~~~~
+/home/ttuser/deepseekv4flash/tt-metal/ttnn/cpp/ttnn/operations/experimental/ccl/reduce_scatter_minimal_direct/device/kernels/reduce_scatter_minimal_direct_compute.cpp:83:27: warning: 'void ckernel::add_tiles_init(uint32_t, uint32_t, bool, uint32_t)' is deprecated: Renamed to add_init(). This will be removed after September 15th, 2026. [-Wdeprecated-declarations]
+   83 |             add_tiles_init(cb_reduce_id, cb_reduce_id, true);
+      |             ~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/inc/api/compute/eltwise_binary.h:551:101: note: declared here
+  551 | [[deprecated("Renamed to add_init(). This will be removed after September 15th, 2026.")]] ALWI void add_tiles_init(
+      |                                                                                                     ^~~~~~~~~~~~~~
+2026-08-23 02:01:49.333 | info     |           Metal | Watcher checking device 0 (watcher_device_reader.cpp:422)
+2026-08-23 02:01:49.339 | info     |           Metal | Watcher checking device 1 (watcher_device_reader.cpp:422)
+2026-08-23 02:01:49.345 | info     |           Metal | Watcher checking device 2 (watcher_device_reader.cpp:422)
+2026-08-23 02:01:49.351 | info     |           Metal | Watcher checking device 3 (watcher_device_reader.cpp:422)
+2026-08-23 02:01:59.081 | INFO     | tracy:signpost:49 - PERF_PREFILL
+2026-08-23 02:01:59.240 | INFO     | tracy:signpost:49 - PERF_PREFILL_END
+REAL_GATE tt_prefill_seconds=0.159
+2026-08-23 02:01:59.362 | info     |           Metal | Watcher checking device 0 (watcher_device_reader.cpp:422)
+2026-08-23 02:01:59.368 | info     |           Metal | Watcher checking device 1 (watcher_device_reader.cpp:422)
+2026-08-23 02:01:59.374 | info     |           Metal | Watcher checking device 2 (watcher_device_reader.cpp:422)
+2026-08-23 02:01:59.380 | info     |           Metal | Watcher checking device 3 (watcher_device_reader.cpp:422)
+2026-08-23 02:02:09.392 | info     |           Metal | Watcher checking device 0 (watcher_device_reader.cpp:422)
+2026-08-23 02:02:09.398 | info     |           Metal | Watcher checking device 1 (watcher_device_reader.cpp:422)
+2026-08-23 02:02:09.404 | info     |           Metal | Watcher checking device 2 (watcher_device_reader.cpp:422)
+2026-08-23 02:02:09.410 | info     |           Metal | Watcher checking device 3 (watcher_device_reader.cpp:422)
+Building ncrisc, compile step:
+/home/ttuser/deepseekv4flash/tt-metal/runtime/sfpi/compiler/bin/riscv-tt-elf-g++ -O2 -std=c++17 -ftt-nttp -ftt-constinit -ftt-consteval -ftt-no-dyninit -flto=auto -ffast-math -fno-finite-math-only -fsigned-zeros -fno-associative-math -fno-exceptions -fno-rtti -fno-use-cxa-atexit -g -MMD -Wall -Werror -Wno-error=deprecated-declarations -Wno-error=multistatement-macros -Wno-error=parentheses -Wno-error=unused-but-set-variable -Wno-unused-variable -Wno-unused-function -mcpu=tt-bh -fno-tree-loop-distribute-patterns -I. -I.. -I/home/ttuser/deepseekv4flash/tt-metal/ -I/home/ttuser/deepseekv4flash/tt-metal/ttnn -I/home/ttuser/deepseekv4flash/tt-metal/ttnn/cpp -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/inc -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/tt-llk/common -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hostdevcommon/api -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/api/ -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/ckernels/blackhole/metal/common -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/ckernels/blackhole/metal/llk_io -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/inc/internal/tt-1xx -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/inc/internal/tt-1xx/blackhole -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/inc/internal/tt-1xx/blackhole/blackhole_defines -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/inc/internal/tt-1xx/blackhole/noc -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/tt-llk/tt_llk_blackhole/common/inc -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/tt-llk/tt_llk_blackhole/llk_lib -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/firmware/src/tt-1xx -I/home/ttuser/deepseekv4flash/tt-metal/ttnn/cpp/ttnn/operations/data_movement/gather/device/kernels/dataflow -DIS_NOT_POW2_NUM_L1_BANKS=1 -DLOG_BASE_2_OF_NUM_DRAM_BANKS=3 -DNUM_DRAM_BANKS=8 -DNUM_L1_BANKS=110 -DPCIE_NOC_X=19 -DPCIE_NOC_Y=24 -DTENSIX_FIRMWARE -DLOCAL_MEM_EN=0 -DWATCHER_ENABLED -DWATCHER_DISABLE_ETH -DPROCESSOR_INDEX=1 -DCOMPILE_FOR_NCRISC -DPROGRAMMABLE_CORE_TYPE=0 -DARCH_BLACKHOLE -DDISPATCH_MESSAGE_ADDR=4290184248 -DKERNEL_BUILD -DFABRIC_1D_PKT_HDR_EXTENSION_WORDS=0 -DROUTING_MODE=145 -DNOC_INDEX=0 -DNOC_MODE=0 -DFULL_KERNEL_NAME="gather_reader_rm_single_row_single_core/10015797283699900415/" -DKERNEL_COMPILE_TIME_ARGS=0,1,2,1,256,128,1,4,4,4,2,512 -c -o /home/ttuser/.cache/tt-metal-cache/5188469638238306414/kernels/gather_reader_rm_single_row_single_core/10015797283699900415/ncrisc/ncrisck.5741255421616437893_3243534.o /home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/firmware/src/tt-1xx/ncrisck.cc -MF /home/ttuser/.cache/tt-metal-cache/5188469638238306414/kernels/gather_reader_rm_single_row_single_core/10015797283699900415/ncrisc/ncrisck.5741255421616437893_3243534.d
+In file included from ../kernel_includes.hpp:1,
+                 from /home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/firmware/src/tt-1xx/ncrisck.cc:23:
+/home/ttuser/deepseekv4flash/tt-metal/ttnn/cpp/ttnn/operations/data_movement/gather/device/kernels/dataflow/gather_reader_rm_single_row_single_core.cpp: In function 'void kernel_main()':
+/home/ttuser/deepseekv4flash/tt-metal/ttnn/cpp/ttnn/operations/data_movement/gather/device/kernels/dataflow/gather_reader_rm_single_row_single_core.cpp:53:58: warning: 'void tt::data_movement::common::noc_async_read_sharded(uint32_t, AddrGenType, uint32_t, uint32_t, uint32_t) [with AddrGenType = TensorAccessor<tensor_accessor::DistributionSpec<0, 0, tensor_accessor::ArrayStaticWrapper<long unsigned int>, tensor_accessor::ArrayStaticWrapper<long unsigned int>, tensor_accessor::ArrayStaticWrapper<short unsigned int>, true, true, false> >; uint32_t = long unsigned int]' is deprecated: Use the overload with leading Noc parameter instead. [-Wdeprecated-declarations]
+   53 |         tt::data_movement::common::noc_async_read_sharded(
+      |         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+   54 |             input_index_cb.get_write_ptr(),
+      |             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~               
+   55 |             input_index_accessor,
+      |             ~~~~~~~~~~~~~~~~~~~~~                         
+   56 |             /*src_id=*/h,
+      |             ~~~~~~~~~~~~~                                 
+   57 |             /*offset=*/0,
+      |             ~~~~~~~~~~~~~                                 
+   58 |             /*size=*/input_index_stick_size_bytes);
+      |             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~        
+In file included from /home/ttuser/deepseekv4flash/tt-metal/ttnn/cpp/ttnn/operations/data_movement/gather/device/kernels/dataflow/gather_reader_rm_single_row_single_core.cpp:11:
+/home/ttuser/deepseekv4flash/tt-metal/ttnn/cpp/ttnn/operations/data_movement/common/kernels/common.hpp:413:19: note: declared here
+  413 | FORCE_INLINE void noc_async_read_sharded(
+      |                   ^~~~~~~~~~~~~~~~~~~~~~
+Building brisc, compile step:
+/home/ttuser/deepseekv4flash/tt-metal/runtime/sfpi/compiler/bin/riscv-tt-elf-g++ -O2 -std=c++17 -ftt-nttp -ftt-constinit -ftt-consteval -ftt-no-dyninit -flto=auto -ffast-math -fno-finite-math-only -fsigned-zeros -fno-associative-math -fno-exceptions -fno-rtti -fno-use-cxa-atexit -g -MMD -Wall -Werror -Wno-error=deprecated-declarations -Wno-error=multistatement-macros -Wno-error=parentheses -Wno-error=unused-but-set-variable -Wno-unused-variable -Wno-unused-function -mcpu=tt-bh -fno-tree-loop-distribute-patterns -I. -I.. -I/home/ttuser/deepseekv4flash/tt-metal/ -I/home/ttuser/deepseekv4flash/tt-metal/ttnn -I/home/ttuser/deepseekv4flash/tt-metal/ttnn/cpp -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/inc -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/tt-llk/common -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hostdevcommon/api -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/api/ -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/ckernels/blackhole/metal/common -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/ckernels/blackhole/metal/llk_io -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/inc/internal/tt-1xx -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/inc/internal/tt-1xx/blackhole -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/inc/internal/tt-1xx/blackhole/blackhole_defines -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/inc/internal/tt-1xx/blackhole/noc -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/tt-llk/tt_llk_blackhole/common/inc -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/tt-llk/tt_llk_blackhole/llk_lib -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/firmware/src/tt-1xx -I/home/ttuser/deepseekv4flash/tt-metal/ttnn/cpp/ttnn/operations/data_movement/gather/device/kernels/dataflow -DIS_NOT_POW2_NUM_L1_BANKS=1 -DLOG_BASE_2_OF_NUM_DRAM_BANKS=3 -DNUM_DRAM_BANKS=8 -DNUM_L1_BANKS=110 -DPCIE_NOC_X=19 -DPCIE_NOC_Y=24 -DTENSIX_FIRMWARE -DLOCAL_MEM_EN=0 -DWATCHER_ENABLED -DWATCHER_DISABLE_ETH -DPROCESSOR_INDEX=0 -DCOMPILE_FOR_BRISC -DPROGRAMMABLE_CORE_TYPE=0 -DARCH_BLACKHOLE -DDISPATCH_MESSAGE_ADDR=4290184248 -DKERNEL_BUILD -DFABRIC_1D_PKT_HDR_EXTENSION_WORDS=0 -DROUTING_MODE=145 -DNOC_INDEX=1 -DNOC_MODE=0 -DFULL_KERNEL_NAME="gather_writer_rm_single_row_single_core/1426289937853935850/" -DKERNEL_COMPILE_TIME_ARGS=0,2,1,256,128,1,4,4,2,1024,2,512 -c -o /home/ttuser/.cache/tt-metal-cache/5188469638238306414/kernels/gather_writer_rm_single_row_single_core/1426289937853935850/brisc/brisck.5741255421616437893_3243534.o /home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/firmware/src/tt-1xx/brisck.cc -MF /home/ttuser/.cache/tt-metal-cache/5188469638238306414/kernels/gather_writer_rm_single_row_single_core/1426289937853935850/brisc/brisck.5741255421616437893_3243534.d
+In file included from ../kernel_includes.hpp:1,
+                 from /home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/firmware/src/tt-1xx/brisck.cc:22:
+/home/ttuser/deepseekv4flash/tt-metal/ttnn/cpp/ttnn/operations/data_movement/gather/device/kernels/dataflow/gather_writer_rm_single_row_single_core.cpp: In function 'void kernel_main()':
+/home/ttuser/deepseekv4flash/tt-metal/ttnn/cpp/ttnn/operations/data_movement/gather/device/kernels/dataflow/gather_writer_rm_single_row_single_core.cpp:53:58: warning: 'void tt::data_movement::common::noc_async_read_sharded(uint32_t, AddrGenType, uint32_t, uint32_t, uint32_t) [with AddrGenType = TensorAccessor<tensor_accessor::DistributionSpec<0, 0, tensor_accessor::ArrayStaticWrapper<long unsigned int>, tensor_accessor::ArrayStaticWrapper<long unsigned int>, tensor_accessor::ArrayStaticWrapper<short unsigned int>, true, true, false> >; uint32_t = long unsigned int]' is deprecated: Use the overload with leading Noc parameter instead. [-Wdeprecated-declarations]
+   53 |         tt::data_movement::common::noc_async_read_sharded(
+      |         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+   54 |             input_cb.get_write_ptr(),
+      |             ~~~~~~~~~~~~~~~~~~~~~~~~~                     
+   55 |             input_accessor,
+      |             ~~~~~~~~~~~~~~~                               
+   56 |             /*src_id=*/h,
+      |             ~~~~~~~~~~~~~                                 
+   57 |             /*offset=*/0,
+      |             ~~~~~~~~~~~~~                                 
+   58 |             /*size=*/input_stick_size_bytes);
+      |             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~              
+In file included from /home/ttuser/deepseekv4flash/tt-metal/ttnn/cpp/ttnn/operations/data_movement/gather/device/kernels/dataflow/gather_writer_rm_single_row_single_core.cpp:9:
+/home/ttuser/deepseekv4flash/tt-metal/ttnn/cpp/ttnn/operations/data_movement/common/kernels/common.hpp:413:19: note: declared here
+  413 | FORCE_INLINE void noc_async_read_sharded(
+      |                   ^~~~~~~~~~~~~~~~~~~~~~
+/home/ttuser/deepseekv4flash/tt-metal/ttnn/cpp/ttnn/operations/data_movement/gather/device/kernels/dataflow/gather_writer_rm_single_row_single_core.cpp:63:59: warning: 'void tt::data_movement::common::noc_async_write_sharded(uint32_t, AddrGenType, uint32_t, uint32_t, uint32_t) [with AddrGenType = TensorAccessor<tensor_accessor::DistributionSpec<0, 0, tensor_accessor::ArrayStaticWrapper<long unsigned int>, tensor_accessor::ArrayStaticWrapper<long unsigned int>, tensor_accessor::ArrayStaticWrapper<short unsigned int>, true, true, false> >; uint32_t = long unsigned int]' is deprecated: Use the overload with leading Noc parameter instead. [-Wdeprecated-declarations]
+   63 |         tt::data_movement::common::noc_async_write_sharded(
+      |         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+   64 |             output_cb.get_read_ptr(),
+      |             ~~~~~~~~~~~~~~~~~~~~~~~~~                      
+   65 |             output_accessor,
+      |             ~~~~~~~~~~~~~~~~                               
+   66 |             /*dest_id=*/h,
+      |             ~~~~~~~~~~~~~~                                 
+   67 |             /*offset=*/0,
+      |             ~~~~~~~~~~~~~                                  
+   68 |             /*size=*/output_stick_size_bytes);
+      |             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~              
+/home/ttuser/deepseekv4flash/tt-metal/ttnn/cpp/ttnn/operations/data_movement/common/kernels/common.hpp:364:19: note: declared here
+  364 | FORCE_INLINE void noc_async_write_sharded(
+      |                   ^~~~~~~~~~~~~~~~~~~~~~~
+Building ncrisc, compile step:
+/home/ttuser/deepseekv4flash/tt-metal/runtime/sfpi/compiler/bin/riscv-tt-elf-g++ -O2 -std=c++17 -ftt-nttp -ftt-constinit -ftt-consteval -ftt-no-dyninit -flto=auto -ffast-math -fno-finite-math-only -fsigned-zeros -fno-associative-math -fno-exceptions -fno-rtti -fno-use-cxa-atexit -g -MMD -Wall -Werror -Wno-error=deprecated-declarations -Wno-error=multistatement-macros -Wno-error=parentheses -Wno-error=unused-but-set-variable -Wno-unused-variable -Wno-unused-function -mcpu=tt-bh -fno-tree-loop-distribute-patterns -I. -I.. -I/home/ttuser/deepseekv4flash/tt-metal/ -I/home/ttuser/deepseekv4flash/tt-metal/ttnn -I/home/ttuser/deepseekv4flash/tt-metal/ttnn/cpp -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/inc -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/tt-llk/common -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hostdevcommon/api -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/api/ -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/ckernels/blackhole/metal/common -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/ckernels/blackhole/metal/llk_io -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/inc/internal/tt-1xx -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/inc/internal/tt-1xx/blackhole -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/inc/internal/tt-1xx/blackhole/blackhole_defines -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/inc/internal/tt-1xx/blackhole/noc -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/tt-llk/tt_llk_blackhole/common/inc -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/tt-llk/tt_llk_blackhole/llk_lib -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/firmware/src/tt-1xx -I/home/ttuser/deepseekv4flash/tt-metal/ttnn/cpp/ttnn/operations/data_movement/gather/device/kernels/dataflow -DIS_NOT_POW2_NUM_L1_BANKS=1 -DLOG_BASE_2_OF_NUM_DRAM_BANKS=3 -DNUM_DRAM_BANKS=8 -DNUM_L1_BANKS=110 -DPCIE_NOC_X=19 -DPCIE_NOC_Y=24 -DTENSIX_FIRMWARE -DLOCAL_MEM_EN=0 -DWATCHER_ENABLED -DWATCHER_DISABLE_ETH -DPROCESSOR_INDEX=1 -DCOMPILE_FOR_NCRISC -DPROGRAMMABLE_CORE_TYPE=0 -DARCH_BLACKHOLE -DDISPATCH_MESSAGE_ADDR=4290184248 -DKERNEL_BUILD -DFABRIC_1D_PKT_HDR_EXTENSION_WORDS=0 -DROUTING_MODE=145 -DNOC_INDEX=0 -DNOC_MODE=0 -DFULL_KERNEL_NAME="gather_reader_rm_single_row_single_core/6800739571317475807/" -DKERNEL_COMPILE_TIME_ARGS=0,1,2,1,256,8,1,4,4,4,2,64 -c -o /home/ttuser/.cache/tt-metal-cache/5188469638238306414/kernels/gather_reader_rm_single_row_single_core/6800739571317475807/ncrisc/ncrisck.5741255421616437893_3243534.o /home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/firmware/src/tt-1xx/ncrisck.cc -MF /home/ttuser/.cache/tt-metal-cache/5188469638238306414/kernels/gather_reader_rm_single_row_single_core/6800739571317475807/ncrisc/ncrisck.5741255421616437893_3243534.d
+In file included from ../kernel_includes.hpp:1,
+                 from /home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/firmware/src/tt-1xx/ncrisck.cc:23:
+/home/ttuser/deepseekv4flash/tt-metal/ttnn/cpp/ttnn/operations/data_movement/gather/device/kernels/dataflow/gather_reader_rm_single_row_single_core.cpp: In function 'void kernel_main()':
+/home/ttuser/deepseekv4flash/tt-metal/ttnn/cpp/ttnn/operations/data_movement/gather/device/kernels/dataflow/gather_reader_rm_single_row_single_core.cpp:53:58: warning: 'void tt::data_movement::common::noc_async_read_sharded(uint32_t, AddrGenType, uint32_t, uint32_t, uint32_t) [with AddrGenType = TensorAccessor<tensor_accessor::DistributionSpec<0, 0, tensor_accessor::ArrayStaticWrapper<long unsigned int>, tensor_accessor::ArrayStaticWrapper<long unsigned int>, tensor_accessor::ArrayStaticWrapper<short unsigned int>, true, true, false> >; uint32_t = long unsigned int]' is deprecated: Use the overload with leading Noc parameter instead. [-Wdeprecated-declarations]
+   53 |         tt::data_movement::common::noc_async_read_sharded(
+      |         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+   54 |             input_index_cb.get_write_ptr(),
+      |             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~               
+   55 |             input_index_accessor,
+      |             ~~~~~~~~~~~~~~~~~~~~~                         
+   56 |             /*src_id=*/h,
+      |             ~~~~~~~~~~~~~                                 
+   57 |             /*offset=*/0,
+      |             ~~~~~~~~~~~~~                                 
+   58 |             /*size=*/input_index_stick_size_bytes);
+      |             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~        
+In file included from /home/ttuser/deepseekv4flash/tt-metal/ttnn/cpp/ttnn/operations/data_movement/gather/device/kernels/dataflow/gather_reader_rm_single_row_single_core.cpp:11:
+/home/ttuser/deepseekv4flash/tt-metal/ttnn/cpp/ttnn/operations/data_movement/common/kernels/common.hpp:413:19: note: declared here
+  413 | FORCE_INLINE void noc_async_read_sharded(
+      |                   ^~~~~~~~~~~~~~~~~~~~~~
+Building brisc, compile step:
+/home/ttuser/deepseekv4flash/tt-metal/runtime/sfpi/compiler/bin/riscv-tt-elf-g++ -O2 -std=c++17 -ftt-nttp -ftt-constinit -ftt-consteval -ftt-no-dyninit -flto=auto -ffast-math -fno-finite-math-only -fsigned-zeros -fno-associative-math -fno-exceptions -fno-rtti -fno-use-cxa-atexit -g -MMD -Wall -Werror -Wno-error=deprecated-declarations -Wno-error=multistatement-macros -Wno-error=parentheses -Wno-error=unused-but-set-variable -Wno-unused-variable -Wno-unused-function -mcpu=tt-bh -fno-tree-loop-distribute-patterns -I. -I.. -I/home/ttuser/deepseekv4flash/tt-metal/ -I/home/ttuser/deepseekv4flash/tt-metal/ttnn -I/home/ttuser/deepseekv4flash/tt-metal/ttnn/cpp -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/inc -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/tt-llk/common -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hostdevcommon/api -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/api/ -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/ckernels/blackhole/metal/common -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/ckernels/blackhole/metal/llk_io -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/inc/internal/tt-1xx -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/inc/internal/tt-1xx/blackhole -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/inc/internal/tt-1xx/blackhole/blackhole_defines -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/inc/internal/tt-1xx/blackhole/noc -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/tt-llk/tt_llk_blackhole/common/inc -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/tt-llk/tt_llk_blackhole/llk_lib -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/firmware/src/tt-1xx -I/home/ttuser/deepseekv4flash/tt-metal/ttnn/cpp/ttnn/operations/data_movement/gather/device/kernels/dataflow -DIS_NOT_POW2_NUM_L1_BANKS=1 -DLOG_BASE_2_OF_NUM_DRAM_BANKS=3 -DNUM_DRAM_BANKS=8 -DNUM_L1_BANKS=110 -DPCIE_NOC_X=19 -DPCIE_NOC_Y=24 -DTENSIX_FIRMWARE -DLOCAL_MEM_EN=0 -DWATCHER_ENABLED -DWATCHER_DISABLE_ETH -DPROCESSOR_INDEX=0 -DCOMPILE_FOR_BRISC -DPROGRAMMABLE_CORE_TYPE=0 -DARCH_BLACKHOLE -DDISPATCH_MESSAGE_ADDR=4290184248 -DKERNEL_BUILD -DFABRIC_1D_PKT_HDR_EXTENSION_WORDS=0 -DROUTING_MODE=145 -DNOC_INDEX=1 -DNOC_MODE=0 -DFULL_KERNEL_NAME="gather_writer_rm_single_row_single_core/4497611054093851064/" -DKERNEL_COMPILE_TIME_ARGS=0,2,1,256,8,1,4,4,2,1024,2,64 -c -o /home/ttuser/.cache/tt-metal-cache/5188469638238306414/kernels/gather_writer_rm_single_row_single_core/4497611054093851064/brisc/brisck.5741255421616437893_3243534.o /home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/firmware/src/tt-1xx/brisck.cc -MF /home/ttuser/.cache/tt-metal-cache/5188469638238306414/kernels/gather_writer_rm_single_row_single_core/4497611054093851064/brisc/brisck.5741255421616437893_3243534.d
+In file included from ../kernel_includes.hpp:1,
+                 from /home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/firmware/src/tt-1xx/brisck.cc:22:
+/home/ttuser/deepseekv4flash/tt-metal/ttnn/cpp/ttnn/operations/data_movement/gather/device/kernels/dataflow/gather_writer_rm_single_row_single_core.cpp: In function 'void kernel_main()':
+/home/ttuser/deepseekv4flash/tt-metal/ttnn/cpp/ttnn/operations/data_movement/gather/device/kernels/dataflow/gather_writer_rm_single_row_single_core.cpp:53:58: warning: 'void tt::data_movement::common::noc_async_read_sharded(uint32_t, AddrGenType, uint32_t, uint32_t, uint32_t) [with AddrGenType = TensorAccessor<tensor_accessor::DistributionSpec<0, 0, tensor_accessor::ArrayStaticWrapper<long unsigned int>, tensor_accessor::ArrayStaticWrapper<long unsigned int>, tensor_accessor::ArrayStaticWrapper<short unsigned int>, true, true, false> >; uint32_t = long unsigned int]' is deprecated: Use the overload with leading Noc parameter instead. [-Wdeprecated-declarations]
+   53 |         tt::data_movement::common::noc_async_read_sharded(
+      |         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+   54 |             input_cb.get_write_ptr(),
+      |             ~~~~~~~~~~~~~~~~~~~~~~~~~                     
+   55 |             input_accessor,
+      |             ~~~~~~~~~~~~~~~                               
+   56 |             /*src_id=*/h,
+      |             ~~~~~~~~~~~~~                                 
+   57 |             /*offset=*/0,
+      |             ~~~~~~~~~~~~~                                 
+   58 |             /*size=*/input_stick_size_bytes);
+      |             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~              
+In file included from /home/ttuser/deepseekv4flash/tt-metal/ttnn/cpp/ttnn/operations/data_movement/gather/device/kernels/dataflow/gather_writer_rm_single_row_single_core.cpp:9:
+/home/ttuser/deepseekv4flash/tt-metal/ttnn/cpp/ttnn/operations/data_movement/common/kernels/common.hpp:413:19: note: declared here
+  413 | FORCE_INLINE void noc_async_read_sharded(
+      |                   ^~~~~~~~~~~~~~~~~~~~~~
+/home/ttuser/deepseekv4flash/tt-metal/ttnn/cpp/ttnn/operations/data_movement/gather/device/kernels/dataflow/gather_writer_rm_single_row_single_core.cpp:63:59: warning: 'void tt::data_movement::common::noc_async_write_sharded(uint32_t, AddrGenType, uint32_t, uint32_t, uint32_t) [with AddrGenType = TensorAccessor<tensor_accessor::DistributionSpec<0, 0, tensor_accessor::ArrayStaticWrapper<long unsigned int>, tensor_accessor::ArrayStaticWrapper<long unsigned int>, tensor_accessor::ArrayStaticWrapper<short unsigned int>, true, true, false> >; uint32_t = long unsigned int]' is deprecated: Use the overload with leading Noc parameter instead. [-Wdeprecated-declarations]
+   63 |         tt::data_movement::common::noc_async_write_sharded(
+      |         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+   64 |             output_cb.get_read_ptr(),
+      |             ~~~~~~~~~~~~~~~~~~~~~~~~~                      
+   65 |             output_accessor,
+      |             ~~~~~~~~~~~~~~~~                               
+   66 |             /*dest_id=*/h,
+      |             ~~~~~~~~~~~~~~                                 
+   67 |             /*offset=*/0,
+      |             ~~~~~~~~~~~~~                                  
+   68 |             /*size=*/output_stick_size_bytes);
+      |             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~              
+/home/ttuser/deepseekv4flash/tt-metal/ttnn/cpp/ttnn/operations/data_movement/common/kernels/common.hpp:364:19: note: declared here
+  364 | FORCE_INLINE void noc_async_write_sharded(
+      |                   ^~~~~~~~~~~~~~~~~~~~~~~
+2026-08-23 02:02:19.421 | info     |           Metal | Watcher checking device 0 (watcher_device_reader.cpp:422)
+2026-08-23 02:02:19.427 | info     |           Metal | Watcher checking device 1 (watcher_device_reader.cpp:422)
+Building ncrisc, compile step:
+/home/ttuser/deepseekv4flash/tt-metal/runtime/sfpi/compiler/bin/riscv-tt-elf-g++ -O2 -std=c++17 -ftt-nttp -ftt-constinit -ftt-consteval -ftt-no-dyninit -flto=auto -ffast-math -fno-finite-math-only -fsigned-zeros -fno-associative-math -fno-exceptions -fno-rtti -fno-use-cxa-atexit -g -MMD -Wall -Werror -Wno-error=deprecated-declarations -Wno-error=multistatement-macros -Wno-error=parentheses -Wno-error=unused-but-set-variable -Wno-unused-variable -Wno-unused-function -mcpu=tt-bh -fno-tree-loop-distribute-patterns -I. -I.. -I/home/ttuser/deepseekv4flash/tt-metal/ -I/home/ttuser/deepseekv4flash/tt-metal/ttnn -I/home/ttuser/deepseekv4flash/tt-metal/ttnn/cpp -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/inc -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/tt-llk/common -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hostdevcommon/api -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/api/ -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/ckernels/blackhole/metal/common -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/ckernels/blackhole/metal/llk_io -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/inc/internal/tt-1xx -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/inc/internal/tt-1xx/blackhole -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/inc/internal/tt-1xx/blackhole/blackhole_defines -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/inc/internal/tt-1xx/blackhole/noc -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/tt-llk/tt_llk_blackhole/common/inc -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/tt-llk/tt_llk_blackhole/llk_lib -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/firmware/src/tt-1xx -I/home/ttuser/deepseekv4flash/tt-metal/ttnn/cpp/ttnn/operations/data_movement/gather/device/kernels/dataflow -DIS_NOT_POW2_NUM_L1_BANKS=1 -DLOG_BASE_2_OF_NUM_DRAM_BANKS=3 -DNUM_DRAM_BANKS=8 -DNUM_L1_BANKS=110 -DPCIE_NOC_X=19 -DPCIE_NOC_Y=24 -DTENSIX_FIRMWARE -DLOCAL_MEM_EN=0 -DWATCHER_ENABLED -DWATCHER_DISABLE_ETH -DPROCESSOR_INDEX=1 -DCOMPILE_FOR_NCRISC -DPROGRAMMABLE_CORE_TYPE=0 -DARCH_BLACKHOLE -DDISPATCH_MESSAGE_ADDR=4290184248 -DKERNEL_BUILD -DFABRIC_1D_PKT_HDR_EXTENSION_WORDS=0 -DROUTING_MODE=145 -DNOC_INDEX=0 -DNOC_MODE=0 -DFULL_KERNEL_NAME="gather_reader_rm_single_row_single_core/10356729372484195022/" -DKERNEL_COMPILE_TIME_ARGS=0,1,2,1,64,512,1,4,4,4,2,2048 -c -o /home/ttuser/.cache/tt-metal-cache/5188469638238306414/kernels/gather_reader_rm_single_row_single_core/10356729372484195022/ncrisc/ncrisck.5741255421616437893_3243534.o /home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/firmware/src/tt-1xx/ncrisck.cc -MF /home/ttuser/.cache/tt-metal-cache/5188469638238306414/kernels/gather_reader_rm_single_row_single_core/10356729372484195022/ncrisc/ncrisck.5741255421616437893_3243534.d
+In file included from ../kernel_includes.hpp:1,
+                 from /home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/firmware/src/tt-1xx/ncrisck.cc:23:
+/home/ttuser/deepseekv4flash/tt-metal/ttnn/cpp/ttnn/operations/data_movement/gather/device/kernels/dataflow/gather_reader_rm_single_row_single_core.cpp: In function 'void kernel_main()':
+/home/ttuser/deepseekv4flash/tt-metal/ttnn/cpp/ttnn/operations/data_movement/gather/device/kernels/dataflow/gather_reader_rm_single_row_single_core.cpp:53:58: warning: 'void tt::data_movement::common::noc_async_read_sharded(uint32_t, AddrGenType, uint32_t, uint32_t, uint32_t) [with AddrGenType = TensorAccessor<tensor_accessor::DistributionSpec<0, 0, tensor_accessor::ArrayStaticWrapper<long unsigned int>, tensor_accessor::ArrayStaticWrapper<long unsigned int>, tensor_accessor::ArrayStaticWrapper<short unsigned int>, true, true, false> >; uint32_t = long unsigned int]' is deprecated: Use the overload with leading Noc parameter instead. [-Wdeprecated-declarations]
+   53 |         tt::data_movement::common::noc_async_read_sharded(
+      |         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+   54 |             input_index_cb.get_write_ptr(),
+      |             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~               
+   55 |             input_index_accessor,
+      |             ~~~~~~~~~~~~~~~~~~~~~                         
+   56 |             /*src_id=*/h,
+      |             ~~~~~~~~~~~~~                                 
+   57 |             /*offset=*/0,
+      |             ~~~~~~~~~~~~~                                 
+   58 |             /*size=*/input_index_stick_size_bytes);
+      |             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~        
+In file included from /home/ttuser/deepseekv4flash/tt-metal/ttnn/cpp/ttnn/operations/data_movement/gather/device/kernels/dataflow/gather_reader_rm_single_row_single_core.cpp:11:
+/home/ttuser/deepseekv4flash/tt-metal/ttnn/cpp/ttnn/operations/data_movement/common/kernels/common.hpp:413:19: note: declared here
+  413 | FORCE_INLINE void noc_async_read_sharded(
+      |                   ^~~~~~~~~~~~~~~~~~~~~~
+2026-08-23 02:02:19.433 | info     |           Metal | Watcher checking device 2 (watcher_device_reader.cpp:422)
+Building brisc, compile step:
+/home/ttuser/deepseekv4flash/tt-metal/runtime/sfpi/compiler/bin/riscv-tt-elf-g++ -O2 -std=c++17 -ftt-nttp -ftt-constinit -ftt-consteval -ftt-no-dyninit -flto=auto -ffast-math -fno-finite-math-only -fsigned-zeros -fno-associative-math -fno-exceptions -fno-rtti -fno-use-cxa-atexit -g -MMD -Wall -Werror -Wno-error=deprecated-declarations -Wno-error=multistatement-macros -Wno-error=parentheses -Wno-error=unused-but-set-variable -Wno-unused-variable -Wno-unused-function -mcpu=tt-bh -fno-tree-loop-distribute-patterns -I. -I.. -I/home/ttuser/deepseekv4flash/tt-metal/ -I/home/ttuser/deepseekv4flash/tt-metal/ttnn -I/home/ttuser/deepseekv4flash/tt-metal/ttnn/cpp -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/inc -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/tt-llk/common -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hostdevcommon/api -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/api/ -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/ckernels/blackhole/metal/common -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/ckernels/blackhole/metal/llk_io -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/inc/internal/tt-1xx -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/inc/internal/tt-1xx/blackhole -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/inc/internal/tt-1xx/blackhole/blackhole_defines -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/inc/internal/tt-1xx/blackhole/noc -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/tt-llk/tt_llk_blackhole/common/inc -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/tt-llk/tt_llk_blackhole/llk_lib -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/firmware/src/tt-1xx -I/home/ttuser/deepseekv4flash/tt-metal/ttnn/cpp/ttnn/operations/data_movement/gather/device/kernels/dataflow -DIS_NOT_POW2_NUM_L1_BANKS=1 -DLOG_BASE_2_OF_NUM_DRAM_BANKS=3 -DNUM_DRAM_BANKS=8 -DNUM_L1_BANKS=110 -DPCIE_NOC_X=19 -DPCIE_NOC_Y=24 -DTENSIX_FIRMWARE -DLOCAL_MEM_EN=0 -DWATCHER_ENABLED -DWATCHER_DISABLE_ETH -DPROCESSOR_INDEX=0 -DCOMPILE_FOR_BRISC -DPROGRAMMABLE_CORE_TYPE=0 -DARCH_BLACKHOLE -DDISPATCH_MESSAGE_ADDR=4290184248 -DKERNEL_BUILD -DFABRIC_1D_PKT_HDR_EXTENSION_WORDS=0 -DROUTING_MODE=145 -DNOC_INDEX=1 -DNOC_MODE=0 -DFULL_KERNEL_NAME="gather_writer_rm_single_row_single_core/9436520401458497027/" -DKERNEL_COMPILE_TIME_ARGS=0,2,1,64,512,1,4,4,2,256,2,2048 -c -o /home/ttuser/.cache/tt-metal-cache/5188469638238306414/kernels/gather_writer_rm_single_row_single_core/9436520401458497027/brisc/brisck.5741255421616437893_3243534.o /home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/firmware/src/tt-1xx/brisck.cc -MF /home/ttuser/.cache/tt-metal-cache/5188469638238306414/kernels/gather_writer_rm_single_row_single_core/9436520401458497027/brisc/brisck.5741255421616437893_3243534.d
+In file included from ../kernel_includes.hpp:1,
+                 from /home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/firmware/src/tt-1xx/brisck.cc:22:
+/home/ttuser/deepseekv4flash/tt-metal/ttnn/cpp/ttnn/operations/data_movement/gather/device/kernels/dataflow/gather_writer_rm_single_row_single_core.cpp: In function 'void kernel_main()':
+/home/ttuser/deepseekv4flash/tt-metal/ttnn/cpp/ttnn/operations/data_movement/gather/device/kernels/dataflow/gather_writer_rm_single_row_single_core.cpp:53:58: warning: 'void tt::data_movement::common::noc_async_read_sharded(uint32_t, AddrGenType, uint32_t, uint32_t, uint32_t) [with AddrGenType = TensorAccessor<tensor_accessor::DistributionSpec<0, 0, tensor_accessor::ArrayStaticWrapper<long unsigned int>, tensor_accessor::ArrayStaticWrapper<long unsigned int>, tensor_accessor::ArrayStaticWrapper<short unsigned int>, true, true, false> >; uint32_t = long unsigned int]' is deprecated: Use the overload with leading Noc parameter instead. [-Wdeprecated-declarations]
+   53 |         tt::data_movement::common::noc_async_read_sharded(
+      |         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+   54 |             input_cb.get_write_ptr(),
+      |             ~~~~~~~~~~~~~~~~~~~~~~~~~                     
+   55 |             input_accessor,
+      |             ~~~~~~~~~~~~~~~                               
+   56 |             /*src_id=*/h,
+      |             ~~~~~~~~~~~~~                                 
+   57 |             /*offset=*/0,
+      |             ~~~~~~~~~~~~~                                 
+   58 |             /*size=*/input_stick_size_bytes);
+      |             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~              
+In file included from /home/ttuser/deepseekv4flash/tt-metal/ttnn/cpp/ttnn/operations/data_movement/gather/device/kernels/dataflow/gather_writer_rm_single_row_single_core.cpp:9:
+/home/ttuser/deepseekv4flash/tt-metal/ttnn/cpp/ttnn/operations/data_movement/common/kernels/common.hpp:413:19: note: declared here
+  413 | FORCE_INLINE void noc_async_read_sharded(
+      |                   ^~~~~~~~~~~~~~~~~~~~~~
+/home/ttuser/deepseekv4flash/tt-metal/ttnn/cpp/ttnn/operations/data_movement/gather/device/kernels/dataflow/gather_writer_rm_single_row_single_core.cpp:63:59: warning: 'void tt::data_movement::common::noc_async_write_sharded(uint32_t, AddrGenType, uint32_t, uint32_t, uint32_t) [with AddrGenType = TensorAccessor<tensor_accessor::DistributionSpec<0, 0, tensor_accessor::ArrayStaticWrapper<long unsigned int>, tensor_accessor::ArrayStaticWrapper<long unsigned int>, tensor_accessor::ArrayStaticWrapper<short unsigned int>, true, true, false> >; uint32_t = long unsigned int]' is deprecated: Use the overload with leading Noc parameter instead. [-Wdeprecated-declarations]
+   63 |         tt::data_movement::common::noc_async_write_sharded(
+      |         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+   64 |             output_cb.get_read_ptr(),
+      |             ~~~~~~~~~~~~~~~~~~~~~~~~~                      
+   65 |             output_accessor,
+      |             ~~~~~~~~~~~~~~~~                               
+   66 |             /*dest_id=*/h,
+      |             ~~~~~~~~~~~~~~                                 
+   67 |             /*offset=*/0,
+      |             ~~~~~~~~~~~~~                                  
+   68 |             /*size=*/output_stick_size_bytes);
+      |             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~              
+/home/ttuser/deepseekv4flash/tt-metal/ttnn/cpp/ttnn/operations/data_movement/common/kernels/common.hpp:364:19: note: declared here
+  364 | FORCE_INLINE void noc_async_write_sharded(
+      |                   ^~~~~~~~~~~~~~~~~~~~~~~
+2026-08-23 02:02:19.439 | info     |           Metal | Watcher checking device 3 (watcher_device_reader.cpp:422)
+Building trisc0, compile step:
+/home/ttuser/deepseekv4flash/tt-metal/runtime/sfpi/compiler/bin/riscv-tt-elf-g++ -O3 -std=c++17 -ftt-nttp -ftt-constinit -ftt-consteval -ftt-no-dyninit -flto=auto -ffast-math -fno-finite-math-only -fsigned-zeros -fno-associative-math -fno-exceptions -fno-rtti -fno-use-cxa-atexit -g -MMD -Wall -Werror -Wno-error=deprecated-declarations -Wno-error=multistatement-macros -Wno-error=parentheses -Wno-error=unused-but-set-variable -Wno-unused-variable -Wno-unused-function -mcpu=tt-bh-tensix -I. -I.. -I/home/ttuser/deepseekv4flash/tt-metal/ -I/home/ttuser/deepseekv4flash/tt-metal/ttnn -I/home/ttuser/deepseekv4flash/tt-metal/ttnn/cpp -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/inc -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/tt-llk/common -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hostdevcommon/api -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/api/ -I/home/ttuser/deepseekv4flash/tt-metal/runtime/sfpi/include -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/ckernels/blackhole/metal/common -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/ckernels/blackhole/metal/llk_io -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/inc/internal/tt-1xx -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/inc/internal/tt-1xx/blackhole -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/inc/internal/tt-1xx/blackhole/blackhole_defines -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/inc/internal/tt-1xx/blackhole/noc -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/tt-llk/tt_llk_blackhole/common/inc -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/tt-llk/tt_llk_blackhole/llk_lib -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/ckernels/blackhole/metal/llk_api -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/ckernels/blackhole/metal/llk_api/llk_sfpu -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/firmware/src/tt-1xx -I/home/ttuser/deepseekv4flash/tt-metal/ttnn/cpp/ttnn/operations/experimental/ccl/reduce_scatter_minimal_direct/device/kernels -DIS_NOT_POW2_NUM_L1_BANKS=1 -DLOG_BASE_2_OF_NUM_DRAM_BANKS=3 -DNUM_DRAM_BANKS=8 -DNUM_L1_BANKS=110 -DPCIE_NOC_X=19 -DPCIE_NOC_Y=24 -DTENSIX_FIRMWARE -DLOCAL_MEM_EN=0 -DWATCHER_ENABLED -DWATCHER_DISABLE_ETH -DPROCESSOR_INDEX=2 -DUCK_CHLKC_UNPACK -DCOMPILE_FOR_TRISC=0 -DPROGRAMMABLE_CORE_TYPE=0 -DARCH_BLACKHOLE -DDISPATCH_MESSAGE_ADDR=4290184248 -DKERNEL_BUILD -DFULL_KERNEL_NAME="reduce_scatter_minimal_direct_compute/11095805764152267768/" -DKERNEL_COMPILE_TIME_ARGS=8,4,1,16,128 -c -o /home/ttuser/.cache/tt-metal-cache/5188469638238306414/kernels/reduce_scatter_minimal_direct_compute/11095805764152267768/trisc0/trisck.5741255421616437893_3243534.o /home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/firmware/src/tt-1xx/trisck.cc -MF /home/ttuser/.cache/tt-metal-cache/5188469638238306414/kernels/reduce_scatter_minimal_direct_compute/11095805764152267768/trisc0/trisck.5741255421616437893_3243534.d
+In file included from ../chlkc_unpack.cpp:3,
+                 from /home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/ckernels/blackhole/metal/common/chlkc_list.h:26,
+                 from /home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/firmware/src/tt-1xx/trisck.cc:13:
+/home/ttuser/deepseekv4flash/tt-metal/ttnn/cpp/ttnn/operations/experimental/ccl/reduce_scatter_minimal_direct/device/kernels/reduce_scatter_minimal_direct_compute.cpp: In function 'void kernel_main()':
+/home/ttuser/deepseekv4flash/tt-metal/ttnn/cpp/ttnn/operations/experimental/ccl/reduce_scatter_minimal_direct/device/kernels/reduce_scatter_minimal_direct_compute.cpp:64:23: warning: 'void ckernel::add_tiles_init(uint32_t, uint32_t, bool, uint32_t)' is deprecated: Renamed to add_init(). This will be removed after September 15th, 2026. [-Wdeprecated-declarations]
+   64 |         add_tiles_init(cb_reduce_id, cb_reduce_id, true);
+      |         ~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from /home/ttuser/deepseekv4flash/tt-metal/ttnn/cpp/ttnn/operations/experimental/ccl/reduce_scatter_minimal_direct/device/kernels/reduce_scatter_minimal_direct_compute.cpp:9:
+/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/inc/api/compute/eltwise_binary.h:551:101: note: declared here
+  551 | [[deprecated("Renamed to add_init(). This will be removed after September 15th, 2026.")]] ALWI void add_tiles_init(
+      |                                                                                                     ^~~~~~~~~~~~~~
+/home/ttuser/deepseekv4flash/tt-metal/ttnn/cpp/ttnn/operations/experimental/ccl/reduce_scatter_minimal_direct/device/kernels/reduce_scatter_minimal_direct_compute.cpp:83:27: warning: 'void ckernel::add_tiles_init(uint32_t, uint32_t, bool, uint32_t)' is deprecated: Renamed to add_init(). This will be removed after September 15th, 2026. [-Wdeprecated-declarations]
+   83 |             add_tiles_init(cb_reduce_id, cb_reduce_id, true);
+      |             ~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/inc/api/compute/eltwise_binary.h:551:101: note: declared here
+  551 | [[deprecated("Renamed to add_init(). This will be removed after September 15th, 2026.")]] ALWI void add_tiles_init(
+      |                                                                                                     ^~~~~~~~~~~~~~
+Building trisc2, compile step:
+/home/ttuser/deepseekv4flash/tt-metal/runtime/sfpi/compiler/bin/riscv-tt-elf-g++ -O3 -std=c++17 -ftt-nttp -ftt-constinit -ftt-consteval -ftt-no-dyninit -flto=auto -ffast-math -fno-finite-math-only -fsigned-zeros -fno-associative-math -fno-exceptions -fno-rtti -fno-use-cxa-atexit -g -MMD -Wall -Werror -Wno-error=deprecated-declarations -Wno-error=multistatement-macros -Wno-error=parentheses -Wno-error=unused-but-set-variable -Wno-unused-variable -Wno-unused-function -mcpu=tt-bh-tensix -I. -I.. -I/home/ttuser/deepseekv4flash/tt-metal/ -I/home/ttuser/deepseekv4flash/tt-metal/ttnn -I/home/ttuser/deepseekv4flash/tt-metal/ttnn/cpp -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/inc -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/tt-llk/common -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hostdevcommon/api -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/api/ -I/home/ttuser/deepseekv4flash/tt-metal/runtime/sfpi/include -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/ckernels/blackhole/metal/common -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/ckernels/blackhole/metal/llk_io -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/inc/internal/tt-1xx -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/inc/internal/tt-1xx/blackhole -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/inc/internal/tt-1xx/blackhole/blackhole_defines -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/inc/internal/tt-1xx/blackhole/noc -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/tt-llk/tt_llk_blackhole/common/inc -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/tt-llk/tt_llk_blackhole/llk_lib -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/ckernels/blackhole/metal/llk_api -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/ckernels/blackhole/metal/llk_api/llk_sfpu -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/firmware/src/tt-1xx -I/home/ttuser/deepseekv4flash/tt-metal/ttnn/cpp/ttnn/operations/experimental/ccl/reduce_scatter_minimal_direct/device/kernels -DIS_NOT_POW2_NUM_L1_BANKS=1 -DLOG_BASE_2_OF_NUM_DRAM_BANKS=3 -DNUM_DRAM_BANKS=8 -DNUM_L1_BANKS=110 -DPCIE_NOC_X=19 -DPCIE_NOC_Y=24 -DTENSIX_FIRMWARE -DLOCAL_MEM_EN=0 -DWATCHER_ENABLED -DWATCHER_DISABLE_ETH -DPROCESSOR_INDEX=4 -DUCK_CHLKC_PACK -DCOMPILE_FOR_TRISC=2 -DPROGRAMMABLE_CORE_TYPE=0 -DARCH_BLACKHOLE -DDISPATCH_MESSAGE_ADDR=4290184248 -DKERNEL_BUILD -DFULL_KERNEL_NAME="reduce_scatter_minimal_direct_compute/11095805764152267768/" -DKERNEL_COMPILE_TIME_ARGS=8,4,1,16,128 -c -o /home/ttuser/.cache/tt-metal-cache/5188469638238306414/kernels/reduce_scatter_minimal_direct_compute/11095805764152267768/trisc2/trisck.5741255421616437893_3243534.o /home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/firmware/src/tt-1xx/trisck.cc -MF /home/ttuser/.cache/tt-metal-cache/5188469638238306414/kernels/reduce_scatter_minimal_direct_compute/11095805764152267768/trisc2/trisck.5741255421616437893_3243534.d
+In file included from ../chlkc_pack.cpp:3,
+                 from /home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/ckernels/blackhole/metal/common/chlkc_list.h:21,
+                 from /home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/firmware/src/tt-1xx/trisck.cc:13:
+/home/ttuser/deepseekv4flash/tt-metal/ttnn/cpp/ttnn/operations/experimental/ccl/reduce_scatter_minimal_direct/device/kernels/reduce_scatter_minimal_direct_compute.cpp: In function 'void kernel_main()':
+/home/ttuser/deepseekv4flash/tt-metal/ttnn/cpp/ttnn/operations/experimental/ccl/reduce_scatter_minimal_direct/device/kernels/reduce_scatter_minimal_direct_compute.cpp:64:23: warning: 'void ckernel::add_tiles_init(uint32_t, uint32_t, bool, uint32_t)' is deprecated: Renamed to add_init(). This will be removed after September 15th, 2026. [-Wdeprecated-declarations]
+   64 |         add_tiles_init(cb_reduce_id, cb_reduce_id, true);
+      |         ~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from /home/ttuser/deepseekv4flash/tt-metal/ttnn/cpp/ttnn/operations/experimental/ccl/reduce_scatter_minimal_direct/device/kernels/reduce_scatter_minimal_direct_compute.cpp:9:
+/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/inc/api/compute/eltwise_binary.h:551:101: note: declared here
+  551 | [[deprecated("Renamed to add_init(). This will be removed after September 15th, 2026.")]] ALWI void add_tiles_init(
+      |                                                                                                     ^~~~~~~~~~~~~~
+/home/ttuser/deepseekv4flash/tt-metal/ttnn/cpp/ttnn/operations/experimental/ccl/reduce_scatter_minimal_direct/device/kernels/reduce_scatter_minimal_direct_compute.cpp:83:27: warning: 'void ckernel::add_tiles_init(uint32_t, uint32_t, bool, uint32_t)' is deprecated: Renamed to add_init(). This will be removed after September 15th, 2026. [-Wdeprecated-declarations]
+   83 |             add_tiles_init(cb_reduce_id, cb_reduce_id, true);
+      |             ~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/inc/api/compute/eltwise_binary.h:551:101: note: declared here
+  551 | [[deprecated("Renamed to add_init(). This will be removed after September 15th, 2026.")]] ALWI void add_tiles_init(
+      |                                                                                                     ^~~~~~~~~~~~~~
+Building trisc1, compile step:
+/home/ttuser/deepseekv4flash/tt-metal/runtime/sfpi/compiler/bin/riscv-tt-elf-g++ -O3 -std=c++17 -ftt-nttp -ftt-constinit -ftt-consteval -ftt-no-dyninit -flto=auto -ffast-math -fno-finite-math-only -fsigned-zeros -fno-associative-math -fno-exceptions -fno-rtti -fno-use-cxa-atexit -g -MMD -Wall -Werror -Wno-error=deprecated-declarations -Wno-error=multistatement-macros -Wno-error=parentheses -Wno-error=unused-but-set-variable -Wno-unused-variable -Wno-unused-function -mcpu=tt-bh-tensix -I. -I.. -I/home/ttuser/deepseekv4flash/tt-metal/ -I/home/ttuser/deepseekv4flash/tt-metal/ttnn -I/home/ttuser/deepseekv4flash/tt-metal/ttnn/cpp -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/inc -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/tt-llk/common -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hostdevcommon/api -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/api/ -I/home/ttuser/deepseekv4flash/tt-metal/runtime/sfpi/include -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/ckernels/blackhole/metal/common -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/ckernels/blackhole/metal/llk_io -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/inc/internal/tt-1xx -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/inc/internal/tt-1xx/blackhole -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/inc/internal/tt-1xx/blackhole/blackhole_defines -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/inc/internal/tt-1xx/blackhole/noc -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/tt-llk/tt_llk_blackhole/common/inc -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/tt-llk/tt_llk_blackhole/llk_lib -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/ckernels/blackhole/metal/llk_api -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/ckernels/blackhole/metal/llk_api/llk_sfpu -I/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/firmware/src/tt-1xx -I/home/ttuser/deepseekv4flash/tt-metal/ttnn/cpp/ttnn/operations/experimental/ccl/reduce_scatter_minimal_direct/device/kernels -DIS_NOT_POW2_NUM_L1_BANKS=1 -DLOG_BASE_2_OF_NUM_DRAM_BANKS=3 -DNUM_DRAM_BANKS=8 -DNUM_L1_BANKS=110 -DPCIE_NOC_X=19 -DPCIE_NOC_Y=24 -DTENSIX_FIRMWARE -DLOCAL_MEM_EN=0 -DWATCHER_ENABLED -DWATCHER_DISABLE_ETH -DPROCESSOR_INDEX=3 -DUCK_CHLKC_MATH -DCOMPILE_FOR_TRISC=1 -DPROGRAMMABLE_CORE_TYPE=0 -DARCH_BLACKHOLE -DDISPATCH_MESSAGE_ADDR=4290184248 -DKERNEL_BUILD -DFULL_KERNEL_NAME="reduce_scatter_minimal_direct_compute/11095805764152267768/" -DKERNEL_COMPILE_TIME_ARGS=8,4,1,16,128 -c -o /home/ttuser/.cache/tt-metal-cache/5188469638238306414/kernels/reduce_scatter_minimal_direct_compute/11095805764152267768/trisc1/trisck.5741255421616437893_3243534.o /home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/firmware/src/tt-1xx/trisck.cc -MF /home/ttuser/.cache/tt-metal-cache/5188469638238306414/kernels/reduce_scatter_minimal_direct_compute/11095805764152267768/trisc1/trisck.5741255421616437893_3243534.d
+In file included from ../chlkc_math.cpp:3,
+                 from /home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/ckernels/blackhole/metal/common/chlkc_list.h:16,
+                 from /home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/firmware/src/tt-1xx/trisck.cc:13:
+/home/ttuser/deepseekv4flash/tt-metal/ttnn/cpp/ttnn/operations/experimental/ccl/reduce_scatter_minimal_direct/device/kernels/reduce_scatter_minimal_direct_compute.cpp: In function 'void kernel_main()':
+/home/ttuser/deepseekv4flash/tt-metal/ttnn/cpp/ttnn/operations/experimental/ccl/reduce_scatter_minimal_direct/device/kernels/reduce_scatter_minimal_direct_compute.cpp:64:23: warning: 'void ckernel::add_tiles_init(uint32_t, uint32_t, bool, uint32_t)' is deprecated: Renamed to add_init(). This will be removed after September 15th, 2026. [-Wdeprecated-declarations]
+   64 |         add_tiles_init(cb_reduce_id, cb_reduce_id, true);
+      |         ~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from /home/ttuser/deepseekv4flash/tt-metal/ttnn/cpp/ttnn/operations/experimental/ccl/reduce_scatter_minimal_direct/device/kernels/reduce_scatter_minimal_direct_compute.cpp:9:
+/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/inc/api/compute/eltwise_binary.h:551:101: note: declared here
+  551 | [[deprecated("Renamed to add_init(). This will be removed after September 15th, 2026.")]] ALWI void add_tiles_init(
+      |                                                                                                     ^~~~~~~~~~~~~~
+/home/ttuser/deepseekv4flash/tt-metal/ttnn/cpp/ttnn/operations/experimental/ccl/reduce_scatter_minimal_direct/device/kernels/reduce_scatter_minimal_direct_compute.cpp:83:27: warning: 'void ckernel::add_tiles_init(uint32_t, uint32_t, bool, uint32_t)' is deprecated: Renamed to add_init(). This will be removed after September 15th, 2026. [-Wdeprecated-declarations]
+   83 |             add_tiles_init(cb_reduce_id, cb_reduce_id, true);
+      |             ~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/ttuser/deepseekv4flash/tt-metal/tt_metal/hw/inc/api/compute/eltwise_binary.h:551:101: note: declared here
+  551 | [[deprecated("Renamed to add_init(). This will be removed after September 15th, 2026.")]] ALWI void add_tiles_init(
+      |                                                                                                     ^~~~~~~~~~~~~~
+REAL_GATE decode_trace_capture_seconds=23.612
+2026-08-23 02:02:23.226 | INFO     | tracy:signpost:49 - PERF_DECODE
+2026-08-23 02:02:23.295 | INFO     | tracy:signpost:49 - PERF_DECODE_END
+REAL_GATE traced_decode_replays=2 total_seconds=0.068052 average_seconds=0.034026
+REAL_GATE traced_decode_deterministic=True
+2026-08-23 02:02:24.510 | info     |    BuildKernels | JIT cache stats: 0/1172 hits (0.0%) [0 cached, 964 build-once dedup, 0 merged artifacts, 0 merged genfiles] (build_cache_telemetry.cpp:207)
+2026-08-23 02:02:24.510 | info     |    BuildKernels | JIT telemetry: 2 registered TelemetryTokens (build_cache_telemetry.cpp:230)
+2026-08-23 02:02:24.513 | info     |       LLRuntime | Watcher thread stopped watching... (watcher_server.cpp:616)
+2026-08-23 02:02:24.529 | info     |          Device | Closing user mode device drivers (tt_cluster.cpp:547)
+2026-08-23 02:02:24.529 | info     |             UMD | Closing devices in cluster (cluster.cpp:1201)
+2026-08-23 02:02:25.139 | info     |             UMD | Closing devices in cluster completed. (cluster.cpp:1210)
+2026-08-23 02:02:25.139 | info     |             UMD | Cluster destructor started. (cluster.cpp:916)
+2026-08-23 02:02:25.139 | info     |             UMD | Cluster destructor completed. (cluster.cpp:919)

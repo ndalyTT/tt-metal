@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "timestamp_utc": "2026-08-23T04:31:23Z",
+  "scope": "final selected grouped_o_a_split_shared_dram layer4_seq33 multichip decoder profiler",
+  "hardware": {
+    "architecture": "Blackhole",
+    "boards": "four p300c devices",
+    "firmware_bundle": "19.11.0",
+    "mesh_shape": [4, 1],
+    "fabric": "FABRIC_1D_RING, RELAXED_INIT, two links, single ERISC, 8192-byte router payload"
+  },
+  "git_head": "089f8661affe54fcd2e75f9fcf570f8dc6a0bb99",
+  "platform": "Linux-7.0.0-28-generic-x86_64-with-glibc2.39",
+  "python": "3.12.13 (main, Aug  7 2026, 02:25:39) [Clang 22.1.3 ]",
+  "tool_versions": {
+    "ttnn": "0.75.0rc10.dev733",
+    "tt-perf-report": "1.2.8"
+  },
+  "capture": {
+    "topology_experiment": "grouped_o_a_split_shared_dram",
+    "profiler_program_support_count": 5000,
+    "profiler_buffer_bytes_per_risc": 240000,
+    "command": "env -u TT_MESH_GRAPH_DESC_PATH -u DSV4_MULTICHIP_TOPOLOGY_EXPERIMENT PYTHONPATH=build_Release TTNN_CONFIG_OVERRIDES='{\"throw_exception_on_fallback\":true}' TT_METAL_DISABLE_FABRIC_TWO_ERISC=1 python_env/bin/python -m tracy -r --op-support-count=5000 -o models/autoports/deepseek_ai_deepseek_v4_flash_0731/doc/multichip_decoder/tracy/20260823/final_selected_layer4_seq33/capture models/autoports/deepseek_ai_deepseek_v4_flash_0731/tests/run_multichip_decoder_gate.py --checkpoint /home/ttuser/deepseekv4flash/model_assets/DeepSeek-V4-Flash-0731 --layer 4 --seq-len 33 --max-context 256 --trace-region-size 268435456 --minimum-pcc 0.995 --permute-pages --prefill-warmup-replays 1 --decode-trace-replays 1 --skip-reference --flush-device-profiler --artifact-json models/autoports/deepseek_ai_deepseek_v4_flash_0731/doc/multichip_decoder/tracy/20260823/final_selected_layer4_seq33/runner_metrics.json",
+    "failed_small_buffer_control": "../failed_48k_final_selected_layer4_seq33/tracy_console.log",
+    "failed_control_reason": "the default 1000-operation support count allocated 48000 bytes/RISC and emitted 60 dropped-marker warnings; AutoFix isolated the buffer size and the 5000-operation rerun completed without dropped markers"
+  },
+  "raw_ops_csv_source": "capture/reports/2026_08_23_04_13_05/ops_perf_results_2026_08_23_04_13_05.csv",
+  "raw_ops_csv_sha256": "e87e20e41adebc598f02a4fc70b7d92754167460fc2e9e57ce90000479c38a71",
+  "commands": {
+    "copy_ops_csv": "cp capture/reports/2026_08_23_04_13_05/ops_perf_results_2026_08_23_04_13_05.csv ops.csv",
+    "compress_ops_csv": "xz -T0 -f ops.csv",
+    "signposts": "python_env/bin/tt-perf-report <(xzcat ops.csv.xz) --print-signposts --no-color > signposts.txt",
+    "prefill_report_text": "python_env/bin/tt-perf-report <(xzcat ops.csv.xz) --start-signpost PERF_PREFILL --end-signpost PERF_PREFILL_END --active-experts 6 --no-host-ops --no-summary --no-color > prefill_perf_report.txt",
+    "prefill_report_csv": "python_env/bin/tt-perf-report <(xzcat ops.csv.xz) --start-signpost PERF_PREFILL --end-signpost PERF_PREFILL_END --active-experts 6 --no-host-ops --no-summary --no-color --csv prefill_perf_report.csv > prefill_perf_report.console.log",
+    "prefill_report_per_device_text": "python_env/bin/tt-perf-report <(xzcat ops.csv.xz) --start-signpost PERF_PREFILL --end-signpost PERF_PREFILL_END --active-experts 6 --no-host-ops --no-summary --no-color --no-merge-devices > prefill_perf_report_per_device.txt",
+    "prefill_report_per_device_csv": "python_env/bin/tt-perf-report <(xzcat ops.csv.xz) --start-signpost PERF_PREFILL --end-signpost PERF_PREFILL_END --active-experts 6 --no-host-ops --no-summary --no-color --no-merge-devices --csv prefill_perf_report_per_device.csv > prefill_perf_report_per_device.console.log",
+    "decode_report_text": "python_env/bin/tt-perf-report <(xzcat ops.csv.xz) --start-signpost PERF_DECODE --end-signpost PERF_DECODE_END --active-experts 6 --no-host-ops --no-summary --no-color > decode_perf_report.txt",
+    "decode_report_csv": "python_env/bin/tt-perf-report <(xzcat ops.csv.xz) --start-signpost PERF_DECODE --end-signpost PERF_DECODE_END --active-experts 6 --no-host-ops --no-summary --no-color --csv decode_perf_report.csv > decode_perf_report.console.log",
+    "decode_report_per_device_text": "python_env/bin/tt-perf-report <(xzcat ops.csv.xz) --start-signpost PERF_DECODE --end-signpost PERF_DECODE_END --active-experts 6 --no-host-ops --no-summary --no-color --no-merge-devices > decode_perf_report_per_device.txt",
+    "decode_report_per_device_csv": "python_env/bin/tt-perf-report <(xzcat ops.csv.xz) --start-signpost PERF_DECODE --end-signpost PERF_DECODE_END --active-experts 6 --no-host-ops --no-summary --no-color --no-merge-devices --csv decode_perf_report_per_device.csv > decode_perf_report_per_device.console.log"
+  },
+  "source_sha256": {
+    "tt/multichip_decoder.py": "2919a10db417cce38d37ad04029a4a54a22cba9f60ccf1dce3b5af0e9146724c",
+    "tt/optimized_decoder.py": "ed9583f6ebaaa72cc19e9c00820014f6a09cbef75f4fd3d1364241b4738c171c",
+    "tests/run_multichip_decoder_gate.py": "621337c67e1c79b0b0c3933b4d49279577c8c1591d12d3235d6a16ecead94dd0",
+    "tests/direct_output_capture.py": "b72bc759c00f09fe81cd5daca971eaa735fe234a6f0417c4b834da9e899c3e95",
+    "tools/run_real_layer_gate.py": "dcab389679e1623abc86b71e212ce4726390af76c2c3be5bc6126739ef318b3a",
+    "checkpoint/config.json": "6c8f3d2d3b48707541b88f32f22ef3f0f8a6b57d8523281e2b8d3cdb0ae9a023",
+    "checkpoint/model.safetensors.index.json": "98efab455cf08dfbbbaaba6f570e1bf10bf927d2b4c3c453a59c2f6f0e3be92b"
+  },
+  "artifact_sha256": {
+    "decode_perf_report.console.log": "7500b30e491250a2bff1e722c1c56a0a2b396817415913db37688a26c3e6beb3",
+    "decode_perf_report.csv": "cd02cc471f2141cdfbe5e7839165cab3f2ee9cb4474613344abd9efd2fa57d4d",
+    "decode_perf_report.txt": "7aa90f92398d113c78396d9629b4971bdb4f4fdf3664d7435b77d076560ac68a",
+    "decode_perf_report_per_device.console.log": "440f33c4d57d03b29e43b0fa8fc29f598c998a5ae6ee9eaf4cc78fa77efcf717",
+    "decode_perf_report_per_device.csv": "fc44091aa7816ca72f00ab590c9a854a27d75c2000e8ac353b93fd1f9d0b4343",
+    "decode_perf_report_per_device.txt": "4732de02c0cba1ac52174e68b3035fba49db7eef684382aa5a9d22b78aa9c06a",
+    "ops.csv.xz": "04b5a878b47dd3ee030d0b326625adb6e2df708889e0b91b67e347ba741ac9b7",
+    "prefill_perf_report.console.log": "ad87e2fd03364fb1cb0a30637715e5da87a217c9e22d8c823e37452554f532d8",
+    "prefill_perf_report.csv": "939725c8204bae00f293b94fabc58e4ff6e4589427ba68dfaea043bc0772ef38",
+    "prefill_perf_report.txt": "45f3cf970b159d4ddf9eab355330ac4daa5af6272c4301ecd12ddf72d2f44f22",
+    "prefill_perf_report_per_device.console.log": "2d97bac3204d0d8d3c86d34d4f150eec93ce45c6f2558747777e91394b8eea41",
+    "prefill_perf_report_per_device.csv": "2e4f43c840f7d77aacde3cb22781d4f8d5b3b583e106df05568efea7a889d1ab",
+    "prefill_perf_report_per_device.txt": "30b2de5899a1ce9f57b2bc2f1aae7f94817301d22c4280c1f4fe54509747fdf3",
+    "runner_metrics.json": "3329826d3bbb6abaf297e42bf9d5e0ae30bcdce65a6eac760a614e3364275585",
+    "signposts.txt": "fa2729b58ab8560f5684d0c4046b9ac8040f8e1dbe47e7ed1b4a6c1243c549dd",
+    "tracy_console.log": "3755bbaa3a1c21fc94d9973b0fb84b5e8fd55e95524e07323089f64581393cd2"
+  },
+  "completeness": {
+    "dropped_marker_warnings": 0,
+    "prefill_device_rows_per_rank": 1278,
+    "decode_device_rows_per_rank": 504,
+    "null_device_times": 0,
+    "duplicate_device_global_call_keys": 0,
+    "decode_timeline_gap_caveat": "one 268080.865-us host op-to-op gap corrupts Total-percent attribution; complete per-device row counts and summed device durations remain valid"
+  }
+}
