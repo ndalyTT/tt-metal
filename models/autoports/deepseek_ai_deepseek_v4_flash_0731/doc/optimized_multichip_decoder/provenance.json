@@ -4,6 +4,7 @@
   "stage": "optimized-multichip-decoder",
   "model": "deepseek-ai/DeepSeek-V4-Flash-0731",
   "input_git_commit": "fcf0e3764011e5cf5f39d5fdd408849a1ff885d9",
+  "stage_implementation_commit": "9550d0cdd56fc432f8d3b2a3fae9f86ca746ef70",
   "workspace": "/home/ttuser/deepseekv4flash/tt-metal",
   "checkpoint": {
     "path": "/home/ttuser/deepseekv4flash/model_assets/DeepSeek-V4-Flash-0731",

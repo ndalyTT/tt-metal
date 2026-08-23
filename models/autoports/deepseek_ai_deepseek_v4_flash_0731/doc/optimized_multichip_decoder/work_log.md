@@ -365,5 +365,10 @@ reported modest decode win.  Stage-owned commit SHAs are recorded below.
 
 ## Commit record
 
-No remote push is authorized or performed.  The implementation/evidence SHA
-and the follow-up review-log SHA are filled after their local commits.
+No remote push is authorized or performed.
+
+- Implementation, evidence, and clean review:
+  `9550d0cdd56fc432f8d3b2a3fae9f86ca746ef70`
+- A follow-up documentation commit records that immutable SHA and final
+  provenance packaging.  Its own SHA cannot be self-recorded inside its tree;
+  it is reported with the implementation SHA in the final handoff.
