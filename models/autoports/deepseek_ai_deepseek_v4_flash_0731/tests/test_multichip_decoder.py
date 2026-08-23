@@ -97,7 +97,7 @@ def test_moe_collective_occurs_once_after_all_chunks(monkeypatch) -> None:
     partial = object()
     calls = []
     monkeypatch.setattr(OptimizedDecoder, "_moe_forward", lambda self, x, ids: partial, raising=False)
-    monkeypatch.setattr(module, "_all_reduce_partial", lambda value: calls.append(value) or "reduced")
+    monkeypatch.setattr(module, "_all_reduce_partial", lambda value, persistent=None: calls.append(value) or "reduced")
     assert decoder._moe_forward("hidden", "ids") == "reduced"
     assert calls == [partial]
 
@@ -115,8 +115,11 @@ def test_runtime_reshapes_use_rank_local_tensor_dimensions() -> None:
     assert "self._optimized_linear(projected, self.o_b)" in output_source
     assert "self.local_intermediate_size" in moe_source
     assert "(self.top_k, 1, self.intermediate_size)" not in moe_source
-    assert moe_source.count("self._sparse_projection") == 2
+    assert moe_source.count("self._sparse_projection") >= 2
     assert "self.routed_gate_up" in moe_source
+    assert "self.routed_gate" in moe_source
+    assert "self.routed_up" in moe_source
+    assert 'self.projection_experiment == "packed"' in moe_source
     upload_source = inspect.getsource(MultichipDecoder._upload_dense_weights)
     assert 'self._configure_tp_dram_linear("q_b", "q_b")' in upload_source
     assert 'self._configure_tp_dram_linear("o_b", "o_b")' in upload_source
@@ -143,11 +146,11 @@ def test_shared_dram_candidate_has_exact_tp_local_bank_geometry() -> None:
     configure = inspect.getsource(MultichipDeepSeekSparseMoE.configure_shared_dram_sharding)
     linear = inspect.getsource(MultichipDeepSeekSparseMoE._shared_linear)
     constructor = inspect.getsource(MultichipDecoder.__init__)
-    assert '("shared_gate_up", 16, 1)' in configure
-    assert '("shared_down", 2, 2)' in configure
+    assert '("shared_gate_up", dram_cores, 16, 1)' in configure
+    assert '("shared_down", shared_down_input_cores, shared_down_block, 2)' in configure
     assert "dram_cores != 8" in configure
     assert "(k, n // dram_cores)" in configure
-    assert "shape=(32, k // dram_cores)" in configure
+    assert "shape=(32, k // input_cores)" in configure
     assert "MatmulMultiCoreReuseMultiCastDRAMShardedProgramConfig" in configure
     assert "self._shared_interleaved_weights[attribute] = weight" in configure
     assert "L1_WIDTH_SHARDED_MEMORY_CONFIG" in linear
@@ -172,11 +175,29 @@ def test_grouped_o_a_candidate_splits_exact_rank_local_pairs() -> None:
     assert "shard_dim=1" in configure
     assert "weight.shape[-1] // dram_cores" in configure
     assert "shape=(32, self.config.grouped_attention_width // dram_cores)" in configure
-    assert "in0_block_w=16" in configure
+    assert 'os.environ.get("DSV4_GROUPED_O_A_BLOCK", "16")' in configure
     assert "per_core_N=1" in configure
     assert "self._grouped_o_a_split_weights and seq_len == 1" in project
     assert "for local_group, weight in enumerate(self._grouped_o_a_split_weights)" in project
     assert "ttnn.concat(outputs, dim=1)" in project
+
+
+def test_optimized_multichip_defaults_preserve_replicated_sparse_contract() -> None:
+    upload = inspect.getsource(MultichipDecoder._upload_dense_weights)
+    constructor = inspect.getsource(MultichipDecoder.__init__)
+    shared = inspect.getsource(MultichipDeepSeekSparseMoE.configure_shared_dram_sharding)
+    moe_forward = inspect.getsource(MultichipDecoder._moe_forward)
+
+    assert 'os.environ.get("DSV4_MULTICHIP_ROUTER_DTYPE", "bf16")' in upload
+    assert 'os.environ.get("DSV4_SHARED_DOWN_INPUT_CORES", "4")' in shared
+    assert 'os.environ.get("DSV4_SHARED_DOWN_BLOCK", "4")' in shared
+    assert 'os.environ.get("DSV4_RESIDUAL_LAYOUT", "replicated")' in constructor
+    assert 'os.environ.get("DSV4_ATTENTION_CCL_PLACEMENT", "post_matmul_allreduce")' in constructor
+    assert 'os.environ.get("DSV4_MULTICHIP_MOE_PROJECTION", "packed")' in inspect.getsource(
+        MultichipDeepSeekSparseMoE.__init__
+    )
+    assert "return _all_reduce_partial(partial, persistent)" in moe_forward
+    assert "reduce_scatter" in moe_forward
 
 
 def test_measured_combined_topology_is_the_production_default() -> None:

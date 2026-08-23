@@ -227,16 +227,169 @@ def _flat_shard_mapper(mesh_device: ttnn.MeshDevice, dim: int):
     )
 
 
-def _all_reduce_partial(tensor: ttnn.Tensor) -> ttnn.Tensor:
+class _PersistentDecodeAllReduce:
+    """Caller-owned exact-shape decode all-reduce buffers and semaphore."""
+
+    def __init__(self, mesh_device: ttnn.MeshDevice) -> None:
+        grid = ttnn.num_cores_to_corerangeset(
+            64,
+            mesh_device.compute_with_storage_grid_size(),
+            row_wise=True,
+        )
+        self.input_memory = ttnn.MemoryConfig(
+            ttnn.TensorMemoryLayout.WIDTH_SHARDED,
+            ttnn.BufferType.L1,
+            ttnn.ShardSpec(grid, [32, 64], ttnn.ShardOrientation.ROW_MAJOR),
+        )
+        self.output_memory = self.input_memory
+        intermediate_memory = ttnn.MemoryConfig(
+            ttnn.TensorMemoryLayout.WIDTH_SHARDED,
+            ttnn.BufferType.L1,
+            ttnn.ShardSpec(grid, [32, 256], ttnn.ShardOrientation.ROW_MAJOR),
+        )
+        self.buffer = ttnn.from_torch(
+            torch.zeros((1, 1, 1, 4 * 4096), dtype=torch.bfloat16),
+            device=mesh_device,
+            mesh_mapper=ttnn.ReplicateTensorToMesh(mesh_device),
+            dtype=ttnn.bfloat16,
+            layout=ttnn.TILE_LAYOUT,
+            memory_config=intermediate_memory,
+        )
+        self.semaphore = ttnn.create_global_semaphore(mesh_device, grid, 0)
+        self.mesh_device = mesh_device
+
+    def __call__(self, tensor: ttnn.Tensor) -> ttnn.Tensor:
+        sharded = ttnn.to_memory_config(tensor, self.input_memory)
+        reduced = ttnn.experimental.all_reduce_async(
+            sharded,
+            self.buffer,
+            cluster_axis=TP_AXIS,
+            mesh_device=self.mesh_device,
+            multi_device_global_semaphore=self.semaphore,
+            dtype=ttnn.bfloat16,
+            memory_config=self.output_memory,
+            topology=ttnn.Topology.Ring,
+            num_links=CCL_NUM_LINKS,
+        )
+        return ttnn.sharded_to_interleaved(reduced, ttnn.DRAM_MEMORY_CONFIG)
+
+
+class _FusedDecodeMatmulAllReduce:
+    """Exact O-B matmul+reduce-scatter, followed by the required replication gather.
+
+    This is the fused-CCL placement A/B.  Its persistent buffers and semaphore
+    ownership follow the production Blackhole MMRS contract; the all-gather is
+    retained because the current public/inter-layer residual contract is
+    replicated.
+    """
+
+    def __init__(self, mesh_device: ttnn.MeshDevice, *, k: int, n: int) -> None:
+        grid = (8, 6)
+        worker_cores = ttnn.CoreRangeSet(
+            {ttnn.CoreRange(ttnn.CoreCoord(0, 0), ttnn.CoreCoord(grid[0] - 1, grid[1] - 1))}
+        )
+        self.program = ttnn.MatmulMultiCoreReuseMultiCastProgramConfig(
+            compute_with_storage_grid_size=grid,
+            in0_block_w=min(4, max(1, (k // 32) // grid[0])),
+            out_subblock_h=1,
+            out_subblock_w=1,
+            per_core_M=1,
+            per_core_N=math.ceil(n / 32 / grid[0]),
+            out_block_w=max(1, math.ceil(n / 32 / grid[0]) // 2),
+            transpose_mcast=False,
+            fused_activation=None,
+            fuse_batch=False,
+            allowed_worker_cores=worker_cores,
+        )
+
+        def buffer(width: int) -> ttnn.Tensor:
+            return ttnn.from_torch(
+                torch.zeros((1, 1, 1, width), dtype=torch.bfloat16),
+                device=mesh_device,
+                mesh_mapper=ttnn.ReplicateTensorToMesh(mesh_device),
+                dtype=ttnn.bfloat16,
+                layout=ttnn.TILE_LAYOUT,
+                memory_config=ttnn.DRAM_MEMORY_CONFIG,
+            )
+
+        self.intermediate = buffer(n)
+        self.output = buffer(n // TP_DEGREE)
+        semaphore_grid = ttnn.CoreRangeSet(
+            {
+                ttnn.CoreRange(
+                    ttnn.CoreCoord(0, 0),
+                    ttnn.CoreCoord(
+                        mesh_device.compute_with_storage_grid_size().x - 1,
+                        mesh_device.compute_with_storage_grid_size().y - 1,
+                    ),
+                )
+            }
+        )
+        self.rs_semaphores = [ttnn.create_global_semaphore(mesh_device, semaphore_grid, 0) for _ in range(3)]
+        self.barrier = ttnn.create_global_semaphore(mesh_device, semaphore_grid, 0)
+        self.num_links = int(os.environ.get("DSV4_MMRS_LINKS", "1"))
+        if self.num_links not in {1, 2}:
+            raise ValueError(f"MMRS link experiment must use one or two links, got {self.num_links}")
+
+    def __call__(
+        self,
+        activation: ttnn.Tensor,
+        weight: ttnn.Tensor,
+        compute_kernel_config: ttnn.DeviceComputeKernelConfig,
+        *,
+        gather_output: bool = True,
+    ) -> ttnn.Tensor:
+        _, fractured = ttnn.experimental.matmul_reduce_scatter_async(
+            activation,
+            weight,
+            persistent_intermediate_buffer=self.intermediate,
+            persistent_output_buffer=self.output,
+            dim=3,
+            multi_device_global_semaphore=self.rs_semaphores,
+            reduce_scatter_core_grid_offset=(0, 6),
+            barrier_semaphore=self.barrier,
+            num_links=self.num_links,
+            memory_config_rs=ttnn.DRAM_MEMORY_CONFIG,
+            topology=ttnn.Topology.Ring,
+            subdevice_id=None,
+            memory_config_mm=ttnn.DRAM_MEMORY_CONFIG,
+            program_config=self.program,
+            compute_kernel_config=compute_kernel_config,
+        )
+        if not gather_output:
+            return fractured
+        return ttnn.all_gather(
+            fractured,
+            dim=3,
+            num_links=CCL_NUM_LINKS,
+            topology=ttnn.Topology.Ring,
+            cluster_axis=TP_AXIS,
+            memory_config=ttnn.DRAM_MEMORY_CONFIG,
+        )
+
+
+def _all_reduce_partial(
+    tensor: ttnn.Tensor,
+    persistent_decode: _PersistentDecodeAllReduce | None = None,
+) -> ttnn.Tensor:
     """Turn a row-parallel partial into the replicated layer-boundary value."""
 
-    return ttnn.all_reduce(
-        tensor,
+    ccl_dtype = os.environ.get("DSV4_MULTICHIP_CCL_DTYPE", "bf16")
+    if ccl_dtype not in {"bf16", "bfp8"}:
+        raise ValueError(f"unknown multichip CCL dtype experiment {ccl_dtype!r}")
+    if persistent_decode is not None and tensor.shape[2] == 1:
+        if ccl_dtype != "bf16":
+            raise ValueError("persistent decode CCL and reduced CCL dtype experiments must be isolated")
+        return persistent_decode(tensor)
+    partial = ttnn.typecast(tensor, ttnn.bfloat8_b) if ccl_dtype == "bfp8" else tensor
+    reduced = ttnn.all_reduce(
+        partial,
         num_links=CCL_NUM_LINKS,
         topology=ttnn.Topology.Ring,
         cluster_axis=TP_AXIS,
         memory_config=ttnn.DRAM_MEMORY_CONFIG,
     )
+    return ttnn.typecast(reduced, ttnn.bfloat16) if ccl_dtype == "bfp8" else reduced
 
 
 class MultichipDeepSeekSparseMoE:
@@ -275,6 +428,9 @@ class MultichipDeepSeekSparseMoE:
         self.num_experts = num_experts
         self.top_k = top_k
         self.limit = limit
+        self.projection_experiment = os.environ.get("DSV4_MULTICHIP_MOE_PROJECTION", "packed")
+        if self.projection_experiment not in {"packed", "separate"}:
+            raise ValueError(f"unknown multichip MoE projection experiment {self.projection_experiment!r}")
         self.compute_kernel_config = ttnn.init_device_compute_kernel_config(
             mesh_device.arch(),
             math_fidelity=ttnn.MathFidelity.LoFi,
@@ -298,48 +454,62 @@ class MultichipDeepSeekSparseMoE:
         # [gate_r, up_r], rather than assigning whole gate/up halves to ranks.
         routed_gate = expert_w1.transpose(-2, -1)
         routed_up = expert_w3.transpose(-2, -1)
-        routed_gate_up = torch.cat(
-            [
-                torch.cat((gate_chunk, up_chunk), dim=-1)
-                for gate_chunk, up_chunk in zip(
-                    routed_gate.chunk(TP_DEGREE, dim=-1),
-                    routed_up.chunk(TP_DEGREE, dim=-1),
-                    strict=True,
-                )
-            ],
-            dim=-1,
-        )
-        self.routed_gate_up = upload(routed_gate_up.unsqueeze(0), -1)
+        routed_gate_chunks = routed_gate.chunk(TP_DEGREE, dim=-1)
+        routed_up_chunks = routed_up.chunk(TP_DEGREE, dim=-1)
+        if self.projection_experiment == "packed":
+            routed_gate_up = torch.cat(
+                [
+                    torch.cat((gate_chunk, up_chunk), dim=-1)
+                    for gate_chunk, up_chunk in zip(routed_gate_chunks, routed_up_chunks, strict=True)
+                ],
+                dim=-1,
+            )
+            self.routed_gate_up = upload(routed_gate_up.unsqueeze(0), -1)
+            self.routed_gate = None
+            self.routed_up = None
+        else:
+            self.routed_gate_up = None
+            self.routed_gate = upload(routed_gate.unsqueeze(0), -1)
+            self.routed_up = upload(routed_up.unsqueeze(0), -1)
         self.routed_down = upload(expert_w2.transpose(-2, -1).unsqueeze(0), -2)
         shared_gate = shared_w1.transpose(-2, -1)
         shared_up = shared_w3.transpose(-2, -1)
-        shared_gate_up = torch.cat(
-            [
-                torch.cat((gate_chunk, up_chunk), dim=-1)
-                for gate_chunk, up_chunk in zip(
-                    shared_gate.chunk(TP_DEGREE, dim=-1),
-                    shared_up.chunk(TP_DEGREE, dim=-1),
-                    strict=True,
-                )
-            ],
-            dim=-1,
-        )
-        self.shared_gate_up = upload(shared_gate_up, -1)
+        shared_gate_chunks = shared_gate.chunk(TP_DEGREE, dim=-1)
+        shared_up_chunks = shared_up.chunk(TP_DEGREE, dim=-1)
+        if self.projection_experiment == "packed":
+            shared_gate_up = torch.cat(
+                [
+                    torch.cat((gate_chunk, up_chunk), dim=-1)
+                    for gate_chunk, up_chunk in zip(shared_gate_chunks, shared_up_chunks, strict=True)
+                ],
+                dim=-1,
+            )
+            self.shared_gate_up = upload(shared_gate_up, -1)
+            self.shared_gate = None
+            self.shared_up = None
+        else:
+            self.shared_gate_up = None
+            self.shared_gate = upload(shared_gate, -1)
+            self.shared_up = upload(shared_up, -1)
         self.shared_down = upload(shared_w2.transpose(-2, -1), -2)
 
+        gate_grid = (8, int(os.environ.get("DSV4_ROUTED_GATE_GRID_Y", "2")))
+        gate_block = int(os.environ.get("DSV4_ROUTED_GATE_BLOCK", "16"))
+        gate_subblock_default = "2" if self.projection_experiment == "packed" else "1"
         self.gate_up_program = _optimized_sparse_program(
             k=hidden_size,
-            n=2 * self.local_intermediate_size,
-            grid=(8, 2),
-            in0_block_w=16,
-            out_subblock_w=2,
+            n=(2 if self.projection_experiment == "packed" else 1) * self.local_intermediate_size,
+            grid=gate_grid,
+            in0_block_w=gate_block,
+            out_subblock_w=int(os.environ.get("DSV4_ROUTED_GATE_SUBBLOCK", gate_subblock_default)),
         )
+        down_grid = (8, int(os.environ.get("DSV4_ROUTED_DOWN_GRID_Y", "4")))
         self.down_program = _optimized_sparse_program(
             k=self.local_intermediate_size,
             n=hidden_size,
-            grid=(8, 4),
-            in0_block_w=16,
-            out_subblock_w=4,
+            grid=down_grid,
+            in0_block_w=int(os.environ.get("DSV4_ROUTED_DOWN_BLOCK", "16")),
+            out_subblock_w=int(os.environ.get("DSV4_ROUTED_DOWN_SUBBLOCK", "4")),
         )
         self.sparsity = ttnn.ones(
             [1, 1, 1, num_experts],
@@ -375,19 +545,28 @@ class MultichipDeepSeekSparseMoE:
                 )
             }
         )
-        worker_grid = ttnn.num_cores_to_corerangeset(
-            dram_cores,
-            self.mesh_device.compute_with_storage_grid_size(),
-            row_wise=True,
+        # The optimized multichip pass selected four wider K shards.  It keeps
+        # the exact eight-bank weight distribution but halves worker fanout
+        # and wins decode without changing the prefill path.
+        shared_down_input_cores = int(os.environ.get("DSV4_SHARED_DOWN_INPUT_CORES", "4"))
+        shared_down_block = int(os.environ.get("DSV4_SHARED_DOWN_BLOCK", "4"))
+        gate_attributes = (
+            [("shared_gate_up", dram_cores, 16, 1)]
+            if self.projection_experiment == "packed"
+            else [("shared_gate", dram_cores, 16, 1), ("shared_up", dram_cores, 16, 1)]
         )
-        for attribute, in0_block_w, per_core_n in (
-            ("shared_gate_up", 16, 1),
-            ("shared_down", 2, 2),
+        for attribute, input_cores, in0_block_w, per_core_n in (
+            *gate_attributes,
+            ("shared_down", shared_down_input_cores, shared_down_block, 2),
         ):
             weight = getattr(self, attribute)
             k, n = tuple(weight.shape)[-2:]
             if k % dram_cores or n % (32 * dram_cores):
                 raise ValueError(f"{attribute} shape {(k, n)} cannot shard exactly over eight DRAM banks")
+            if k % (32 * input_cores) or (k // (32 * input_cores)) % in0_block_w:
+                raise ValueError(
+                    f"{attribute} K tiles {k // 32} cannot use {input_cores} input cores and block {in0_block_w}"
+                )
             weight_memory = ttnn.MemoryConfig(
                 ttnn.TensorMemoryLayout.WIDTH_SHARDED,
                 ttnn.BufferType.DRAM,
@@ -405,8 +584,13 @@ class MultichipDeepSeekSparseMoE:
                 per_core_N=per_core_n,
                 fused_activation=None,
             )
+            worker_grid = ttnn.num_cores_to_corerangeset(
+                input_cores,
+                self.mesh_device.compute_with_storage_grid_size(),
+                row_wise=True,
+            )
             self._shared_input_memories[attribute] = ttnn.create_sharded_memory_config_(
-                shape=(32, k // dram_cores),
+                shape=(32, k // input_cores),
                 core_grid=worker_grid,
                 strategy=ttnn.ShardStrategy.WIDTH,
                 orientation=ttnn.ShardOrientation.ROW_MAJOR,
@@ -497,14 +681,24 @@ class MultichipDeepSeekSparseMoE:
                 ttnn.reshape(indices, [1, 1, 1, self.top_k]),
                 ttnn.ROW_MAJOR_LAYOUT,
             )
-            gate_up = self._sparse_projection(token, self.routed_gate_up, indices, self.gate_up_program)
-            gate_up = ttnn.reshape(gate_up, (self.top_k, 1, 2 * self.local_intermediate_size))
-            gate = ttnn.slice(gate_up, [0, 0, 0], [self.top_k, 1, self.local_intermediate_size])
-            up = ttnn.slice(
-                gate_up,
-                [0, 0, self.local_intermediate_size],
-                [self.top_k, 1, 2 * self.local_intermediate_size],
-            )
+            if self.projection_experiment == "packed":
+                gate_up = self._sparse_projection(token, self.routed_gate_up, indices, self.gate_up_program)
+                gate_up = ttnn.reshape(gate_up, (self.top_k, 1, 2 * self.local_intermediate_size))
+                gate = ttnn.slice(gate_up, [0, 0, 0], [self.top_k, 1, self.local_intermediate_size])
+                up = ttnn.slice(
+                    gate_up,
+                    [0, 0, self.local_intermediate_size],
+                    [self.top_k, 1, 2 * self.local_intermediate_size],
+                )
+            else:
+                gate = ttnn.reshape(
+                    self._sparse_projection(token, self.routed_gate, indices, self.gate_up_program),
+                    (self.top_k, 1, self.local_intermediate_size),
+                )
+                up = ttnn.reshape(
+                    self._sparse_projection(token, self.routed_up, indices, self.gate_up_program),
+                    (self.top_k, 1, self.local_intermediate_size),
+                )
             activated = ttnn.reshape(
                 self._swiglu(gate, up),
                 (1, self.top_k, 1, self.local_intermediate_size),
@@ -533,17 +727,21 @@ class MultichipDeepSeekSparseMoE:
             )
         routed = routed_tokens[0] if len(routed_tokens) == 1 else ttnn.concat(routed_tokens, dim=2)
 
-        shared_gate_up = self._shared_linear(hidden_l1, "shared_gate_up")
-        shared_gate = ttnn.slice(
-            shared_gate_up,
-            [0, 0, 0, 0],
-            [1, 1, seq, self.local_intermediate_size],
-        )
-        shared_up = ttnn.slice(
-            shared_gate_up,
-            [0, 0, 0, self.local_intermediate_size],
-            [1, 1, seq, 2 * self.local_intermediate_size],
-        )
+        if self.projection_experiment == "packed":
+            shared_gate_up = self._shared_linear(hidden_l1, "shared_gate_up")
+            shared_gate = ttnn.slice(
+                shared_gate_up,
+                [0, 0, 0, 0],
+                [1, 1, seq, self.local_intermediate_size],
+            )
+            shared_up = ttnn.slice(
+                shared_gate_up,
+                [0, 0, 0, self.local_intermediate_size],
+                [1, 1, seq, 2 * self.local_intermediate_size],
+            )
+        else:
+            shared_gate = self._shared_linear(hidden_l1, "shared_gate")
+            shared_up = self._shared_linear(hidden_l1, "shared_up")
         shared = self._swiglu(shared_gate, shared_up)
         shared = self._shared_linear(shared, "shared_down")
         # The decoder concatenates all 32-token chunk partials before issuing
@@ -623,6 +821,29 @@ class MultichipDecoder(OptimizedDecoder):
             "grouped_o_a_split_shared_dram",
         }:
             raise ValueError(f"unknown multichip topology experiment {self.topology_experiment!r}")
+        self.qr_projection_experiment = os.environ.get("DSV4_MULTICHIP_QR_PROJECTION", "separate")
+        if self.qr_projection_experiment not in {"separate", "packed"}:
+            raise ValueError(f"unknown multichip QR projection experiment {self.qr_projection_experiment!r}")
+        self._tp_packed_qr_projection: ttnn.Tensor | None = None
+        self._tp_packed_q_width = 0
+        self._attention_decode_all_reduce: _PersistentDecodeAllReduce | None = None
+        self._moe_decode_all_reduce: _PersistentDecodeAllReduce | None = None
+        self.residual_layout = os.environ.get("DSV4_RESIDUAL_LAYOUT", "replicated")
+        if self.residual_layout not in {"replicated", "fractured"}:
+            raise ValueError(f"unknown residual layout experiment {self.residual_layout!r}")
+        self.attention_ccl_placement = os.environ.get("DSV4_ATTENTION_CCL_PLACEMENT", "post_matmul_allreduce")
+        if self.attention_ccl_placement not in {
+            "post_matmul_allreduce",
+            "fused_mmrs_replicated",
+            "fused_mmrs_fractured",
+        }:
+            raise ValueError(f"unknown attention CCL placement experiment {self.attention_ccl_placement!r}")
+        if (self.residual_layout == "fractured") != (self.attention_ccl_placement == "fused_mmrs_fractured"):
+            raise ValueError("fractured residual and fused_mmrs_fractured placement must be selected together")
+        self._attention_fused_mmrs: _FusedDecodeMatmulAllReduce | None = None
+        self._o_b_input_cores_override = (
+            int(os.environ["DSV4_O_B_INPUT_CORES"]) if "DSV4_O_B_INPUT_CORES" in os.environ else None
+        )
         self._grouped_o_a_split_weights: tuple[ttnn.Tensor, ...] = ()
         self._grouped_o_a_split_input_memory: ttnn.MemoryConfig | None = None
         self._grouped_o_a_split_program: ttnn.MatmulMultiCoreReuseMultiCastDRAMShardedProgramConfig | None = None
@@ -654,6 +875,12 @@ class MultichipDecoder(OptimizedDecoder):
             fp32_dest_acc_en=False,
             packer_l1_acc=True,
         )
+        if self.attention_ccl_placement in {"fused_mmrs_replicated", "fused_mmrs_fractured"}:
+            self._attention_fused_mmrs = _FusedDecodeMatmulAllReduce(
+                mesh_device,
+                k=self._dram_interleaved_weights[id(self.o_b)].shape[-2],
+                n=self._dram_interleaved_weights[id(self.o_b)].shape[-1],
+            )
         compact_guards: dict[int, ttnn.Tensor] = {}
         for decoder in (self, *self._batch_lanes):
             decoder.dense_compute_kernel_config = self.dense_compute_kernel_config
@@ -670,6 +897,16 @@ class MultichipDecoder(OptimizedDecoder):
                 compact_guards[id(old_guard)] = compact_guard
                 ttnn.deallocate(old_guard)
             decoder.decode_index_guard = compact_guard
+
+        ccl_mode = os.environ.get("DSV4_MULTICHIP_CCL_MODE", "default")
+        if ccl_mode not in {"default", "persistent"}:
+            raise ValueError(f"unknown multichip CCL mode experiment {ccl_mode!r}")
+        if ccl_mode == "persistent":
+            attention_ccl = _PersistentDecodeAllReduce(mesh_device)
+            moe_ccl = _PersistentDecodeAllReduce(mesh_device)
+            for decoder in (self, *self._batch_lanes):
+                decoder._attention_decode_all_reduce = attention_ccl
+                decoder._moe_decode_all_reduce = moe_ccl
 
     def _tp_tensor(
         self,
@@ -738,13 +975,31 @@ class MultichipDecoder(OptimizedDecoder):
             self._packed_qr_projection_ranges = {}
         else:
             self._forget_optimized_weight(self.q_b)
-        self.q_b = self._tp_tensor(
-            state[f"{p}.attn.wq_b.weight"].transpose(0, 1),
-            shard_dim=-1,
-            dtype=dense_dtype,
-        )
-        self._optimized_dense_weight_ids.add(id(self.q_b))
-        if self.kind.attention is AttentionKind.CSA:
+        q_b_host = state[f"{p}.attn.wq_b.weight"].transpose(0, 1)
+        if self.kind.attention is AttentionKind.CSA and self.qr_projection_experiment == "packed":
+            # Every rank owns a different Q-B head slice but consumes the same
+            # index-Q row.  Arrange four [local Q-B | replicated index-Q]
+            # segments on host, then shard the segment axis so one matmul reads
+            # QR once per rank and produces both projections.
+            index_q_host = state[f"{p}.attn.indexer.wq_b.weight"].transpose(0, 1)
+            q_b_chunks = torch.chunk(q_b_host, TP_DEGREE, dim=-1)
+            self._tp_packed_q_width = q_b_chunks[0].shape[-1]
+            packed_host = torch.cat(
+                [torch.cat((q_b_chunk, index_q_host), dim=-1) for q_b_chunk in q_b_chunks],
+                dim=-1,
+            )
+            self.q_b = None
+            self.index_q = None
+            self._tp_packed_qr_projection = self._tp_tensor(
+                packed_host,
+                shard_dim=-1,
+                dtype=dense_dtype,
+            )
+            self._optimized_dense_weight_ids.add(id(self._tp_packed_qr_projection))
+        else:
+            self.q_b = self._tp_tensor(q_b_host, shard_dim=-1, dtype=dense_dtype)
+            self._optimized_dense_weight_ids.add(id(self.q_b))
+        if self.kind.attention is AttentionKind.CSA and self._tp_packed_qr_projection is None:
             # The old index_q object was deallocated when the packed QR weight
             # was formed.  Upload the folded single-chip value independently.
             self.index_q = self._weight(state[f"{p}.attn.indexer.wq_b.weight"], dtype=dense_dtype)
@@ -776,7 +1031,10 @@ class MultichipDecoder(OptimizedDecoder):
             dtype=dense_dtype,
         )
         self._optimized_dense_weight_ids.add(id(self.o_b))
-        self._configure_tp_dram_linear("q_b", "q_b")
+        if self._tp_packed_qr_projection is None:
+            self._configure_tp_dram_linear("q_b", "q_b")
+        else:
+            self._configure_tp_dram_linear("_tp_packed_qr_projection", "q_b")
         self._configure_tp_dram_linear("o_b", "o_b")
 
         ttnn.deallocate(self.attention_sink)
@@ -785,6 +1043,19 @@ class MultichipDecoder(OptimizedDecoder):
             shard_dim=1,
             dtype=ttnn.bfloat16,
         )
+
+        router_dtype = os.environ.get("DSV4_MULTICHIP_ROUTER_DTYPE", "bf16")
+        router_tt_dtype = {
+            "fp32": None,
+            "bf16": ttnn.bfloat16,
+            "bfp8": ttnn.bfloat8_b,
+        }.get(router_dtype)
+        if router_dtype not in {"fp32", "bf16", "bfp8"}:
+            raise ValueError(f"unknown multichip router dtype experiment {router_dtype!r}")
+        if router_tt_dtype is not None:
+            old_gate_weight = self.gate_weight
+            self.gate_weight = ttnn.typecast(old_gate_weight, router_tt_dtype)
+            ttnn.deallocate(old_gate_weight)
 
     def _configure_grouped_o_a_split(self, wo_a: torch.Tensor, dtype: ttnn.DataType) -> None:
         """Create two exact B=1 DRAM-sharded O-A rows per TP rank for A/B."""
@@ -830,7 +1101,7 @@ class MultichipDecoder(OptimizedDecoder):
             use_height_and_width_as_shard_shape=True,
         )
         self._grouped_o_a_split_program = ttnn.MatmulMultiCoreReuseMultiCastDRAMShardedProgramConfig(
-            in0_block_w=16,
+            in0_block_w=int(os.environ.get("DSV4_GROUPED_O_A_BLOCK", "16")),
             per_core_M=1,
             per_core_N=1,
             fused_activation=None,
@@ -940,9 +1211,90 @@ class MultichipDecoder(OptimizedDecoder):
 
         self.moe.use_shared_dram_sharding = bool(self.moe._shared_dram_programs) and x.shape[2] == 1
         try:
-            return _all_reduce_partial(super()._moe_forward(x, input_ids))
+            partial = super()._moe_forward(x, input_ids)
+            if getattr(self, "residual_layout", "replicated") == "fractured" and x.shape[2] == 1:
+                return ttnn.reduce_scatter(
+                    partial,
+                    dim=3,
+                    num_links=CCL_NUM_LINKS,
+                    topology=ttnn.Topology.Ring,
+                    cluster_axis=TP_AXIS,
+                    memory_config=ttnn.DRAM_MEMORY_CONFIG,
+                )
+            persistent = getattr(self, "_moe_decode_all_reduce", None)
+            return _all_reduce_partial(partial, persistent)
         finally:
             self.moe.use_shared_dram_sharding = False
+
+    def decode_forward(
+        self,
+        hidden_streams: ttnn.Tensor,
+        input_ids: ttnn.Tensor,
+        current_pos: ttnn.Tensor,
+    ) -> ttnn.Tensor:
+        """Carry the residual-width shard through both mHC residual updates for A/B."""
+
+        if self.residual_layout == "replicated":
+            return super().decode_forward(hidden_streams, input_ids, current_pos)
+        if self._batch_lanes:
+            raise ValueError("fractured residual A/B is defined only for the measured single-lane decode")
+        expected = (1, 1, self.config.hc_mult, self.config.hidden_size // TP_DEGREE)
+        if tuple(hidden_streams.shape) != expected:
+            raise ValueError(f"fractured hidden_streams shape {tuple(hidden_streams.shape)} != {expected}")
+
+        def gather_residual(value: ttnn.Tensor) -> ttnn.Tensor:
+            return ttnn.all_gather(
+                value,
+                dim=3,
+                num_links=CCL_NUM_LINKS,
+                topology=ttnn.Topology.Ring,
+                cluster_axis=TP_AXIS,
+                memory_config=ttnn.DRAM_MEMORY_CONFIG,
+            )
+
+        def fractured_hc_post(
+            output: ttnn.Tensor,
+            residual: ttnn.Tensor,
+            post: ttnn.Tensor,
+            comb: ttnn.Tensor,
+        ) -> ttnn.Tensor:
+            seq = residual.shape[1]
+            mixed = ttnn.matmul(
+                comb,
+                residual,
+                transpose_a=True,
+                dtype=ttnn.bfloat16,
+                compute_kernel_config=self.compute_kernel_config,
+            )
+            return ttnn.addcmul(
+                mixed,
+                ttnn.reshape(output, [1, seq, 1, self.config.hidden_size // TP_DEGREE]),
+                ttnn.reshape(post, [1, seq, self.config.hc_mult, 1]),
+            )
+
+        residual = hidden_streams
+        gathered = gather_residual(residual)
+        post, comb, collapsed = self._hc_pre(gathered, self.hc_attn_fn, self.hc_attn_base, self.hc_attn_scale)
+        attention = self._attention_decode(
+            self._optimized_rms_norm(collapsed, weight=self.attn_norm, epsilon=self.config.rms_norm_eps),
+            current_pos,
+        )
+        residual = fractured_hc_post(attention, residual, post, comb)
+
+        gathered = gather_residual(residual)
+        post, comb, collapsed = self._hc_pre(gathered, self.hc_ffn_fn, self.hc_ffn_base, self.hc_ffn_scale)
+        moe = self._moe_forward(
+            self._optimized_rms_norm(
+                collapsed,
+                weight=self.ffn_norm,
+                epsilon=self.config.rms_norm_eps,
+                interleaved_memory=(
+                    ttnn.L1_MEMORY_CONFIG if self.optimization_policy.ffn_norm_l1 else ttnn.DRAM_MEMORY_CONFIG
+                ),
+            ),
+            input_ids,
+        )
+        return fractured_hc_post(moe, residual, post, comb)
 
     def _paged_update(self, cache: PagedTensor, value: ttnn.Tensor, position: ttnn.Tensor) -> None:
         """Update full caches normally and bounded histories through TTNN's ring mode."""
@@ -1039,10 +1391,23 @@ class MultichipDecoder(OptimizedDecoder):
             core_cap=(self.optimization_policy.dram_attention_input_cores if carry_q_norm else None),
             return_sharded=carry_q_norm,
         )
-        q_projected = self._optimized_linear(qr, self.q_b)
-        self._fused_index_q_projection = (
-            self._optimized_linear(qr, self.index_q) if self.kind.attention is AttentionKind.CSA else None
-        )
+        if self._tp_packed_qr_projection is None:
+            q_projected = self._optimized_linear(qr, self.q_b)
+            self._fused_index_q_projection = (
+                self._optimized_linear(qr, self.index_q) if self.kind.attention is AttentionKind.CSA else None
+            )
+        else:
+            packed_qr = self._optimized_linear(qr, self._tp_packed_qr_projection)
+            q_projected = ttnn.slice(
+                packed_qr,
+                [0, 0, 0, 0],
+                [packed_qr.shape[0], packed_qr.shape[1], packed_qr.shape[2], self._tp_packed_q_width],
+            )
+            self._fused_index_q_projection = ttnn.slice(
+                packed_qr,
+                [0, 0, 0, self._tp_packed_q_width],
+                [packed_qr.shape[0], packed_qr.shape[1], packed_qr.shape[2], packed_qr.shape[-1]],
+            )
         local_heads = c.num_attention_heads // TP_DEGREE
         q = ttnn.reshape(q_projected, [1, x.shape[2], local_heads, c.head_dim])
         q = ttnn.permute(q, (0, 2, 1, 3))
@@ -1319,8 +1684,15 @@ class MultichipDecoder(OptimizedDecoder):
             )
         projected = ttnn.permute(projected, (0, 2, 1, 3))
         projected = ttnn.reshape(projected, [1, 1, seq_len, local_groups * c.o_lora_rank])
+        if self._attention_fused_mmrs is not None and seq_len == 1:
+            return self._attention_fused_mmrs(
+                projected,
+                self._dram_interleaved_weights[id(self.o_b)],
+                self.dense_compute_kernel_config,
+                gather_output=self.residual_layout == "replicated",
+            )
         partial = self._optimized_linear(projected, self.o_b)
-        return _all_reduce_partial(partial)
+        return _all_reduce_partial(partial, self._attention_decode_all_reduce)
 
 
 __all__ = [

@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "timestamp_utc": "2026-08-23T07:34:36Z",
+  "stage": "optimized-multichip-decoder",
+  "model": "deepseek-ai/DeepSeek-V4-Flash-0731",
+  "input_git_commit": "fcf0e3764011e5cf5f39d5fdd408849a1ff885d9",
+  "workspace": "/home/ttuser/deepseekv4flash/tt-metal",
+  "checkpoint": {
+    "path": "/home/ttuser/deepseekv4flash/model_assets/DeepSeek-V4-Flash-0731",
+    "config_sha256": "6c8f3d2d3b48707541b88f32f22ef3f0f8a6b57d8523281e2b8d3cdb0ae9a023",
+    "index_sha256": "98efab455cf08dfbbbaaba6f570e1bf10bf927d2b4c3c453a59c2f6f0e3be92b"
+  },
+  "software": {
+    "python": "3.12.13",
+    "torch": "2.11.0+cpu",
+    "ttnn": "checkout build_Release at input_git_commit",
+    "tt_perf_report": "repo-local CLI; CSV format v2.1",
+    "umd_submodule": "2bfa0563c13ad066c1bd7f76e20a92d4b2b9f251"
+  },
+  "hardware": {
+    "arch": "Blackhole",
+    "device_model": "p300c",
+    "device_count": 4,
+    "mesh_shape": [4, 1],
+    "tp_axis": 0,
+    "fabric_topology": "Ring",
+    "fabric_runtime": "single ERISC, 8192-byte router payload",
+    "firmware_version": "19.11.0"
+  },
+  "final_default": {
+    "router_dtype": "BF16",
+    "shared_down_input_cores": 4,
+    "shared_down_in0_block_w": 4,
+    "residual_layout": "replicated BF16 [B,S,4,4096]",
+    "ccl_dtype": "BF16",
+    "ccl_placement": "post-matmul async composite all-reduce",
+    "moe": "gate-selected top-6 packed sparse execution",
+    "weight_dtype_fidelity": "BFP4_B/LoFi",
+    "kv_cache_dtype": "BFP8_B",
+    "max_context": 1048576
+  },
+  "source_sha256": {
+    "tt/multichip_decoder.py": "5455856f412adb92e1c53e1ad6ab33a24a8a78ba99a94f7bb7ba71fefff51a37",
+    "tt/optimized_decoder.py": "876441f06428e0257ca3e4aea56f041cf2f3f5f421a7f5ed0d71cb156ffe9f0d",
+    "tests/run_multichip_decoder_gate.py": "b1be8d4be94007da9908a890d5e1381554f61d2a6ce062120b6dac2be57f8a5f",
+    "tests/test_multichip_decoder.py": "79841fbab29904db6fc9bf79b187596687771a0721a213323f9324da11f20c11"
+  },
+  "final_artifact_sha256": {
+    "final/layer0_seq33_gate.json": "8c5a212e72af351839738b3eabc12afa30f5fa66c13b9efde92b1219fd82985f",
+    "final/layer2_seq5_gate.json": "c83fe8c009f53b1ad10544526224261b2597845bd216e0312090872c302b646f",
+    "final/layer3_seq129_gate.json": "605cbbfe8c15a971aff1fb06c0cf6fb3f9d1742056e9245acd8b09f28959751a",
+    "final/layer4_seq33_gate.json": "2e39bbf8665e07c9d0e57f833e3717f231a8982740705d224f25f38fdd86e04c",
+    "final/paired_control/baseline_fp32_c8b2.json": "44ae1c052ac8869e868d261c41af5d7cd0e49434123c33aa6cc77324f286f7ab",
+    "final/paired_control/final_default.json": "49857d7c175637db2be8fb1391662d92357ce2972e63110d5e8abe84e86eee78",
+    "stress/layer4_seq8192_context1m.json": "08ef7e528550a439789dd63da5bb196bead57aed02aeed1fd81f8e74ce77223a",
+    "stress/full_context_layer4_1m.json": "a85e2b803ef7f9ad801a2f0f70711963ad8426a0423af04a5b43020ea5134e98",
+    "watcher/final_layer4_seq33/runner_metrics.json": "269d8404eed95700a4f1c355262bc268918c26f719641fcb881edb9e8a2711cd",
+    "tracy/final_layer4_seq33/runner_metrics.json": "8fc44ecf7b6807bd92e7bb16ded2e220545894d48d931d1892982746536e842c",
+    "tracy/final_layer4_seq33/ops.csv.xz.reconstructed": "d53081350716043ff6d17f264a843961c6fece593fdc1e0add8cc09000743421",
+    "tracy/final_layer4_seq33/ops.csv.xz.part-00": "4007fe4f13fe02efff2af9f6ed8c4daaf6bfef76a8550a0f10b13e721978e36a",
+    "tracy/final_layer4_seq33/ops.csv.xz.part-01": "71ea20cbba279ae16c623185ef182a8b60dc88e6cb2eb5660ad4dfb0ed95122a",
+    "tracy/final_layer4_seq33/ops.csv.xz.part-02": "cbc522a44a48c9becaada159c9d23ed5a552c9ab75efaa513295fc5ba0aef6de",
+    "tracy/final_layer4_seq33/prefill_perf_report_per_device.csv.xz": "72268ca2715ba5f55ce7c253960cbfb1aea7b6a59ba7cb93df772b429092aa3c",
+    "tracy/final_layer4_seq33/prefill_perf_report_per_device.txt.xz": "a7c8f548b86800b306391f9bb9f7bb4b8c37bf1417911b8b78dfb03b7b97414f",
+    "tracy/final_layer4_seq33/prefill_perf_report.csv": "05a283de49307a846f26fa0734b22844f63b2a3aabab77ca29873c0f45b18a1e",
+    "tracy/final_layer4_seq33/decode_perf_report.csv": "1979d61dea57094d00d4379a7c2a949358d9924dee001e126cbacffe10b32db4"
+  },
+  "profiler_completeness": {
+    "prefill_rows": 5112,
+    "prefill_rows_per_device": 1278,
+    "decode_rows": 2016,
+    "decode_rows_per_device": 504,
+    "detected_devices": 4,
+    "dropped_device_data_markers": 0
+  },
+  "lifecycle_constraint": "After any MeshDevice close, warm reset and inventory only; the measured gate must be the first subsequent MeshDevice opener."
+}

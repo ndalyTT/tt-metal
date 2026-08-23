@@ -13,9 +13,11 @@ import os
 from dataclasses import dataclass, replace
 
 import torch
+
 import ttnn
 
 from ..config import AttentionKind
+from .functional_decoder import FunctionalDecoder
 from .fused_decoder import (
     BatchedPrefillPlan,
     DecoderCache,
@@ -27,7 +29,6 @@ from .fused_decoder import (
     PrefillChunk,
     PrefillPlan,
 )
-from .functional_decoder import FunctionalDecoder
 from .sparse_moe import DeepSeekSparseMoE
 
 
@@ -1303,9 +1304,7 @@ class OptimizedDecoder(FusedDecoder):
         self._grouped_output_interleaved_weight: ttnn.Tensor | None = None
         self._grouped_output_input_memory: ttnn.MemoryConfig | None = None
         self._grouped_output_output_memory: ttnn.MemoryConfig | None = None
-        self._grouped_output_program: ttnn.MatmulMultiCoreReuseMultiCastBatchedDRAMShardedProgramConfig | None = (
-            None
-        )
+        self._grouped_output_program: ttnn.MatmulMultiCoreReuseMultiCastBatchedDRAMShardedProgramConfig | None = None
         dense_attributes: list[str] = []
         if self._packed_attention_projection is not None:
             dense_attributes.append("_packed_attention_projection")
@@ -1373,12 +1372,13 @@ class OptimizedDecoder(FusedDecoder):
             worker_cores = self.mesh_device.get_optimal_dram_bank_to_logical_worker_assignment(ttnn.NOC.NOC_0)
             num_banks = len(worker_cores)
             if grouped_batch % num_banks:
-                raise ValueError(
-                    f"grouped O-A batch {grouped_batch} must divide evenly over {num_banks} DRAM banks"
-                )
+                raise ValueError(f"grouped O-A batch {grouped_batch} must divide evenly over {num_banks} DRAM banks")
             batches_per_core = grouped_batch // num_banks
             worker_grid = ttnn.CoreRangeSet(
-                [ttnn.CoreRange(ttnn.CoreCoord(core.x, core.y), ttnn.CoreCoord(core.x, core.y)) for core in worker_cores]
+                [
+                    ttnn.CoreRange(ttnn.CoreCoord(core.x, core.y), ttnn.CoreCoord(core.x, core.y))
+                    for core in worker_cores
+                ]
             )
             dram_grid_size = self.mesh_device.dram_grid_size()
             dram_grid = ttnn.CoreRangeSet(
@@ -1422,9 +1422,7 @@ class OptimizedDecoder(FusedDecoder):
             )
             grouped_block = policy.grouped_output_in0_block_w
             if grouped_block is None or (grouped_k // 32) % grouped_block:
-                raise ValueError(
-                    f"grouped O-A K tiles {grouped_k // 32} must be divisible by block {grouped_block}"
-                )
+                raise ValueError(f"grouped O-A K tiles {grouped_k // 32} must be divisible by block {grouped_block}")
             self._grouped_output_program = ttnn.MatmulMultiCoreReuseMultiCastBatchedDRAMShardedProgramConfig(
                 in0_block_w=grouped_block,
                 per_core_M=1,
@@ -1464,14 +1462,19 @@ class OptimizedDecoder(FusedDecoder):
         k, n = weight.shape[-2], weight.shape[-1]
         k_tiles = k // 32
         padded_n_tiles = math.ceil(n / (32 * self.mesh_device.dram_grid_size().x)) * self.mesh_device.dram_grid_size().x
-        max_cores = self.mesh_device.compute_with_storage_grid_size().x * self.mesh_device.compute_with_storage_grid_size().y
+        max_cores = (
+            self.mesh_device.compute_with_storage_grid_size().x * self.mesh_device.compute_with_storage_grid_size().y
+        )
         role = self._dram_linear_roles[id(weight)]
         requested_input_cores = (
             self.optimization_policy.dram_output_input_cores
             if role == "o_b"
             else self.optimization_policy.dram_attention_input_cores
         )
-        if self.kind.attention is AttentionKind.CSA:
+        o_b_input_cores_override = getattr(self, "_o_b_input_cores_override", None) if role == "o_b" else None
+        if o_b_input_cores_override is not None:
+            requested_input_cores = o_b_input_cores_override
+        elif self.kind.attention is AttentionKind.CSA:
             requested_input_cores = max(requested_input_cores or 0, 16)
         input_core_cap = min(64, max_cores, requested_input_cores or max_cores)
         input_cores = max(count for count in range(1, input_core_cap + 1) if k_tiles % count == 0)
@@ -1942,7 +1945,9 @@ class OptimizedDecoder(FusedDecoder):
         normed = self._optimized_rms_norm(
             ttnn.typecast(flat, ttnn.float32),
             epsilon=c.rms_norm_eps,
-            interleaved_memory=(ttnn.L1_MEMORY_CONFIG if self.optimization_policy.hc_norm_l1 else ttnn.DRAM_MEMORY_CONFIG),
+            interleaved_memory=(
+                ttnn.L1_MEMORY_CONFIG if self.optimization_policy.hc_norm_l1 else ttnn.DRAM_MEMORY_CONFIG
+            ),
         )
         raw = ttnn.linear(
             normed,

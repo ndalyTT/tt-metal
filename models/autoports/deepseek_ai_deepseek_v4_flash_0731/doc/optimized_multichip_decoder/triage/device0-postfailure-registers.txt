@@ -1,0 +1,26 @@
+Post-failure TTExaLens register capture, 2026-08-23 UTC
+
+No mesh was opened and no board reset was performed for this capture. The prior
+model process had already aborted during Metal firmware initialization.
+
+Commands (repeated for logical Ethernet channels 2, 4, 8, and 9 on device 0):
+
+  read 0xffb121b0 1 --format hex32 -d 0 -l e0,<channel>
+  read 0x7d000 4 --format hex32 -d 0 -l e0,<channel>
+
+Results:
+
+  channel 2, physical 2-1:  soft_reset=00047000 mailbox=cede0002 00003330 00000000 00000000
+  channel 4, physical 3-1:  soft_reset=00047000 mailbox=cede0002 00003330 00000000 00000000
+  channel 8, physical 6-1:  soft_reset=00047000 mailbox=cede0002 00003330 00000000 00000000
+  channel 9, physical 11-1: soft_reset=00047000 mailbox=cede0002 00003330 00000000 00000000
+
+Interpretation guardrails:
+
+- 0x47000 is NCRISC/ERISC1 reset (0x40000) plus the unused TRISC reset bits
+  (0x07000); ERISC0/BRISC reset (0x00800) is not asserted.
+- 0x3330 is MEM_AERISC_FIRMWARE_BASE in the current Blackhole memory map and is
+  the launch argument sent with ETH_MSG_RELEASE_CORE.
+- The mailbox is no longer in CALL state (0xCA11....), so this capture refutes a
+  release command that remained pending. It does not by itself prove which
+  instruction ERISC0 reached after release.

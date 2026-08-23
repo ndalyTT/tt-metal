@@ -64,7 +64,7 @@ def _configure_quietbox_fabric() -> None:
     router = ttnn.FabricRouterConfig()
     # The layer reductions use 2 KiB CCL pages; the runtime selects its
     # highest-throughput packetization at an 8 KiB payload for this page size.
-    router.max_packet_payload_size_bytes = 8 * 1024
+    router.max_packet_payload_size_bytes = int(os.environ.get("DSV4_FABRIC_PAYLOAD_BYTES", str(8 * 1024)))
     ttnn.set_fabric_config(
         ttnn.FabricConfig.FABRIC_1D_RING,
         ttnn.FabricReliabilityMode.RELAXED_INIT,
@@ -131,6 +131,7 @@ def main() -> None:
     last_decoder: list[MultichipDecoder] = []
     rank_evidence: list[dict[str, object]] = []
     audited_mesh_tensors: set[int] = set()
+    residual_layout = os.environ.get("DSV4_RESIDUAL_LAYOUT", "replicated")
 
     class EvidenceMultichipDecoder(MultichipDecoder):
         """Retain host-only cache geometry after the shared gate closes TTNN."""
@@ -163,7 +164,15 @@ def main() -> None:
 
     def from_torch_replicated(*args, **kwargs):
         if kwargs.get("device") is full_mesh and "mesh_mapper" not in kwargs:
-            kwargs["mesh_mapper"] = ttnn.ReplicateTensorToMesh(full_mesh)
+            source = args[0] if args else kwargs.get("input_tensor")
+            fractured_decode = (
+                residual_layout == "fractured"
+                and isinstance(source, torch.Tensor)
+                and tuple(source.shape[-3:]) == (1, 4, 4096)
+            )
+            kwargs["mesh_mapper"] = (
+                ttnn.ShardTensorToMesh(full_mesh, dim=-1) if fractured_decode else ttnn.ReplicateTensorToMesh(full_mesh)
+            )
         return original_from_torch(*args, **kwargs)
 
     def to_torch_first_rank(tensor, *args, **kwargs):
@@ -172,6 +181,8 @@ def main() -> None:
         except Exception:
             locals_ = ()
         if len(locals_) == MULTICHIP_STRATEGY.tp_degree:
+            local_shape = tuple(locals_[0].shape)
+            fractured = residual_layout == "fractured" and local_shape[-1] == 4096 // 4
             # The public decoder boundary and every cache bank are replicated.
             # Audit the first observation of each mesh tensor on all ranks,
             # while retaining the historical rank-zero composition expected by
@@ -187,11 +198,15 @@ def main() -> None:
                         "shape": list(hosts[0].shape),
                         "dtype": str(hosts[0].dtype),
                         "rank_sha256": hashes,
+                        "contract": "fractured_hidden" if fractured else "replicated",
                         "all_ranks_equal": all(torch.equal(hosts[0], host) for host in hosts[1:]),
                         "all_ranks_finite": all(bool(torch.isfinite(host.float()).all()) for host in hosts),
                     }
                 )
-                return hosts[0]
+                return torch.cat(hosts, dim=-1) if fractured else hosts[0]
+            if fractured:
+                hosts = [original_to_torch(local, *args, **kwargs).contiguous() for local in locals_]
+                return torch.cat(hosts, dim=-1)
             tensor = locals_[0]
         return original_to_torch(tensor, *args, **kwargs)
 
@@ -254,13 +269,44 @@ def main() -> None:
             "disable_fabric_two_erisc": os.environ.get("TT_METAL_DISABLE_FABRIC_TWO_ERISC"),
             "fabric_links_retained": True,
             "validation": "exact four-rank BF16 all-reduce",
+            "max_packet_payload_size_bytes": int(os.environ.get("DSV4_FABRIC_PAYLOAD_BYTES", str(8 * 1024))),
         }
         metrics["topology_experiment"] = last_decoder[0].topology_experiment
+        metrics["qr_projection_experiment"] = last_decoder[0].qr_projection_experiment
+        metrics["ccl_dtype_experiment"] = os.environ.get("DSV4_MULTICHIP_CCL_DTYPE", "bf16")
+        metrics["ccl_mode_experiment"] = os.environ.get("DSV4_MULTICHIP_CCL_MODE", "default")
+        metrics["attention_ccl_placement_experiment"] = last_decoder[0].attention_ccl_placement
+        metrics["residual_layout_experiment"] = last_decoder[0].residual_layout
+        metrics["mmrs_links_experiment"] = int(os.environ.get("DSV4_MMRS_LINKS", "1"))
+        metrics["router_dtype_experiment"] = os.environ.get("DSV4_MULTICHIP_ROUTER_DTYPE", "bf16")
+        metrics["moe_projection_experiment"] = last_decoder[0].moe.projection_experiment
+        metrics["routed_moe_geometry_experiment"] = {
+            "gate_grid": [8, int(os.environ.get("DSV4_ROUTED_GATE_GRID_Y", "2"))],
+            "gate_in0_block_w": int(os.environ.get("DSV4_ROUTED_GATE_BLOCK", "16")),
+            "gate_out_subblock_w": int(
+                os.environ.get(
+                    "DSV4_ROUTED_GATE_SUBBLOCK",
+                    "2" if last_decoder[0].moe.projection_experiment == "packed" else "1",
+                )
+            ),
+            "down_grid": [8, int(os.environ.get("DSV4_ROUTED_DOWN_GRID_Y", "4"))],
+            "down_in0_block_w": int(os.environ.get("DSV4_ROUTED_DOWN_BLOCK", "16")),
+            "down_out_subblock_w": int(os.environ.get("DSV4_ROUTED_DOWN_SUBBLOCK", "4")),
+        }
+        metrics["shared_down_geometry_experiment"] = {
+            "input_cores": int(os.environ.get("DSV4_SHARED_DOWN_INPUT_CORES", "4")),
+            "in0_block_w": int(os.environ.get("DSV4_SHARED_DOWN_BLOCK", "4")),
+        }
+        metrics["attention_output_geometry_experiment"] = {
+            "grouped_o_a_in0_block_w": int(os.environ.get("DSV4_GROUPED_O_A_BLOCK", "16")),
+            "o_b_input_cores": int(os.environ.get("DSV4_O_B_INPUT_CORES", "16")),
+        }
         metrics["effective_multichip_cache"] = _effective_cache_record(last_decoder[0])
         metrics["rank_replication_evidence"] = {
             "observations": rank_evidence,
             "observation_count": len(rank_evidence),
-            "all_equal": bool(rank_evidence) and all(item["all_ranks_equal"] for item in rank_evidence),
+            "all_equal": bool(rank_evidence)
+            and all(item["all_ranks_equal"] for item in rank_evidence if item["contract"] == "replicated"),
             "all_finite": bool(rank_evidence) and all(item["all_ranks_finite"] for item in rank_evidence),
         }
         validation_errors = []

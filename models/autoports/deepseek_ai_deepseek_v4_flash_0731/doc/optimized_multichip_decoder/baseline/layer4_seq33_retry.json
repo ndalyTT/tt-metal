@@ -1,0 +1,96 @@
+{
+  "advancing_decode_steps": 2,
+  "batch_size": 1,
+  "checkpoint": "/home/ttuser/deepseekv4flash/model_assets/DeepSeek-V4-Flash-0731",
+  "command": [
+    "/home/ttuser/deepseekv4flash/tt-metal/python_env/bin/python",
+    "models/autoports/deepseek_ai_deepseek_v4_flash_0731/tests/run_multichip_decoder_gate.py",
+    "--checkpoint",
+    "/home/ttuser/deepseekv4flash/model_assets/DeepSeek-V4-Flash-0731",
+    "--layer",
+    "4",
+    "--seq-len",
+    "33",
+    "--max-context",
+    "256",
+    "--permute-pages",
+    "--trace-region-size",
+    "268435456",
+    "--prefill-warmup-replays",
+    "2",
+    "--decode-trace-replays",
+    "100",
+    "--advancing-decode-steps",
+    "2",
+    "--minimum-pcc",
+    "0.995",
+    "--artifact-json",
+    "models/autoports/deepseek_ai_deepseek_v4_flash_0731/doc/optimized_multichip_decoder/baseline/layer4_seq33_retry.json"
+  ],
+  "decode_position": 33,
+  "decode_trace_replays": 100,
+  "device_zero_input": false,
+  "error": "TT_THROW @ /home/ttuser/deepseekv4flash/tt-metal/tt_metal/impl/device/firmware/risc_firmware_initializer.cpp:1530: tt::exception\ninfo:\nDevice 0 init: failed to initialize FW! Try resetting the board.\nbacktrace:\n --- void tt::assert::detail::tt_throw<tt::tt_metal::TensorMemoryLayout>(char const*, int, char const*, char const*, fmt::v11::fstring<tt::tt_metal::TensorMemoryLayout const&>::t, tt::tt_metal::TensorMemoryLayout const&)\n --- tt::tt_metal::RiscFirmwareInitializer::initialize_and_launch_firmware(int)\n --- tt::tt_metal::RiscFirmwareInitializer::run_launch_phase(std::set<int, std::less<int>, std::allocator<int> > const&)\n --- tt::tt_metal::MetalContext::initialize(tt::tt_metal::DispatchCoreConfig const&, unsigned char, std::vector<unsigned int, std::allocator<unsigned int> > const&, unsigned long, bool)\n --- tt::tt_metal::MetalContext::initialize_device_manager(std::vector<int, std::allocator<int> > const&, unsigned char, unsigned long, unsigned long, tt::tt_metal::DispatchCoreConfig const&, std::span<unsigned int const, 18446744073709551615ul>, unsigned long, bool, bool)\n --- tt::tt_metal::experimental::CreateDevices(ttsl::StrongType<int, tt::tt_metal::ContextIdTag>, std::vector<int, std::allocator<int> > const&, unsigned char, unsigned long, unsigned long, tt::tt_metal::DispatchCoreConfig const&, std::vector<unsigned int, std::allocator<unsigned int> > const&, unsigned long, bool, bool)\n --- tt::tt_metal::distributed::MeshDeviceImpl::ScopedDevices::ScopedDevices(std::vector<tt::tt_metal::distributed::MaybeRemote<int>, std::allocator<tt::tt_metal::distributed::MaybeRemote<int> > > const&, std::vector<tt::tt_metal::distributed::MaybeRemote<int>, std::allocator<tt::tt_metal::distributed::MaybeRemote<int> > > const&, unsigned long, unsigned long, unsigned long, unsigned long, tt::tt_metal::DispatchCoreConfig const&, ttsl::StrongType<int, tt::tt_metal::ContextIdTag>)\n --- tt::tt_metal::distributed::MeshDeviceImpl::create(ttsl::StrongType<int, tt::tt_metal::ContextIdTag>, tt::tt_metal::distributed::MeshDeviceConfig const&, unsigned long, unsigned long, unsigned long, tt::tt_metal::DispatchCoreConfig const&, std::span<unsigned int const, 18446744073709551615ul>, unsigned long)\n --- tt::tt_metal::distributed::MeshDevice::create(tt::tt_metal::distributed::MeshDeviceConfig const&, unsigned long, unsigned long, unsigned long, tt::tt_metal::DispatchCoreConfig const&, std::span<unsigned int const, 18446744073709551615ul>, unsigned long)\n --- ttnn::distributed::open_mesh_device(unsigned long, unsigned long, unsigned long, tt::tt_metal::DispatchCoreConfig const&, std::optional<tt::tt_metal::distributed::MeshShape> const&, std::optional<tt::tt_metal::distributed::MeshCoordinate> const&, std::vector<int, std::allocator<int> > const&, unsigned long)\n --- /home/ttuser/deepseekv4flash/tt-metal/ttnn/ttnn/_ttnn.so(+0x88cfab) [0x7af1cdc8cfab]\n --- /home/ttuser/deepseekv4flash/tt-metal/ttnn/ttnn/_ttnn.so(+0x366f24) [0x7af1cd766f24]\n --- python_env/bin/python(_PyEval_EvalFrameDefault+0x1c17) [0x18152d7]\n --- python_env/bin/python(PyEval_EvalCode+0xde) [0x189efa0]\n --- python_env/bin/python() [0x18af2c9]\n --- python_env/bin/python() [0x19f7ec5]\n --- python_env/bin/python(_PyRun_SimpleFileObject+0x106) [0x19f7906]\n --- python_env/bin/python(_PyRun_AnyFileObject+0x4a) [0x19f768a]\n --- python_env/bin/python() [0x19f7610]\n --- python_env/bin/python() [0x19f751d]\n --- python_env/bin/python() [0x1ad74a3]\n --- python_env/bin/python() [0x198135f]\n --- python_env/bin/python() [0x198116c]\n --- /lib/x86_64-linux-gnu/libc.so.6(+0x2a1ca) [0x7af211c2a1ca]\n --- /lib/x86_64-linux-gnu/libc.so.6(__libc_start_main+0x8b) [0x7af211c2a28b]\n --- python_env/bin/python(_start+0x29) [0x19aaa29]\n",
+  "error_type": "RuntimeError",
+  "layer": 4,
+  "layer_kind": {
+    "attention": "compressed_sparse_attention",
+    "router": "learned_moe"
+  },
+  "materialize_seconds": 17.503707157098688,
+  "max_context": 256,
+  "mesh_graph_descriptor": null,
+  "minimum_pcc": 0.995,
+  "page_tables": {
+    "compressed": {
+      "algorithm": "reverse",
+      "first_pages": [
+        1,
+        0
+      ],
+      "last_pages": [
+        1,
+        0
+      ],
+      "non_identity": true,
+      "page_count": 2,
+      "sha256": "b0e4f9bb7b55e4b181760ae93c958c14b451a7556206dfa952d81f0f2165a9da"
+    },
+    "compressor_history": "identity (internal exact logical-row history)",
+    "indexer_history": "identity (internal exact logical-row history)",
+    "local": {
+      "algorithm": "reverse",
+      "first_pages": [
+        7,
+        6,
+        5,
+        4,
+        3,
+        2,
+        1,
+        0
+      ],
+      "last_pages": [
+        7,
+        6,
+        5,
+        4,
+        3,
+        2,
+        1,
+        0
+      ],
+      "non_identity": true,
+      "page_count": 8,
+      "sha256": "85c0fcfb0481e76bcef48d408dff594c73f2da3c6ccce722d38433626374848b"
+    }
+  },
+  "prefill_warmup_replays": 2,
+  "schema_version": 1,
+  "seed": 29,
+  "seq_len": 33,
+  "status": "failed",
+  "timestamp_utc": "2026-08-23T05:07:59.847050+00:00",
+  "trace_region_size": 268435456,
+  "ttnn_config": "Config{cache_path=/home/ttuser/.cache/ttnn,model_cache_path=/home/ttuser/.cache/ttnn/models,tmp_dir=/tmp/ttnn,enable_model_cache=false,enable_fast_runtime_mode=true,validate_program_args=false,throw_exception_on_fallback=true,enable_logging=false,enable_graph_report=false,enable_graph_python_stack_traces=false,enable_detailed_buffer_report=false,enable_detailed_tensor_report=false,enable_comparison_mode=false,comparison_mode_should_raise_exception=false,comparison_mode_pcc=0.9999,root_report_path=generated/ttnn/reports,report_name=std::nullopt,std::nullopt}"
+}

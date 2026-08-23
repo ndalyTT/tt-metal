@@ -1,0 +1,7 @@
+measurement,layer,seq_len,before_prefill_ms,after_prefill_ms,before_decode_ms,after_decode_ms,before_prefill_pcc,after_prefill_pcc,before_decode_pcc,after_decode_pcc,evidence
+paired_same_source,4,33,23.014008,23.107133,3.227866,3.221315,0.998510129,0.998510129,0.999299612,0.999299822,final/paired_control
+final_gate,0,33,19.206102,20.151434,2.150063,2.140435,0.995942434,0.995942434,0.996004679,0.996004698,final/layer0_seq33_gate.json
+final_gate,2,5,11.442068,11.287305,3.174081,3.172628,0.999171039,0.999171039,0.998348498,0.998348568,final/layer2_seq5_gate.json
+final_gate,3,129,58.240283,56.954643,2.475292,2.472393,0.997736818,0.997736818,0.998691779,0.998691777,final/layer3_seq129_gate.json
+final_gate,4,33,23.312243,23.815743,3.225572,3.221923,0.998510129,0.998510129,0.999299612,0.999299822,final/layer4_seq33_gate.json
+tt_perf_report_per_rank_average,4,33,13.045013,12.915829,3.142602,3.111184,,,,,tracy/final_layer4_seq33
