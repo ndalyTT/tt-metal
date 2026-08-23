@@ -515,7 +515,8 @@ and scope.  Its only new finding was an evidence-serialization defect:
 comma-containing shapes made `capacity_weights.csv` non-rectangular.  The
 fields are now quoted and all 23 compact CSV artifacts parse with one stable
 column count.  `STAGE_REVIEW.md` contains the full finding ledger and residual
-risk assessment.  Local commit/handoff is the only remaining lifecycle step.
+risk assessment.  The implementation and compact evidence were committed
+locally as `706afc6b2b8f9ac0260656702f5d970bcd6f8776`; nothing was pushed.
 
 The original dual-ERISC fabric path remains
 broken: canonical `FABRIC_1D_RING` and `FABRIC_2D_TORUS_XY` initialize fabric

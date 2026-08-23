@@ -846,3 +846,18 @@ pass with matching/missing/extra checks, 16 final profiler artifact hashes
 match provenance, both accepted XZ artifacts pass integrity checks, watcher
 signature audit is clean, `git diff --check` is clean, and the two stage-owned
 host test files pass 22/22.
+
+## 2026-08-23: local checkpoint
+
+The stage-owned implementation, tests, docs, and compact evidence were
+committed locally as:
+
+```text
+706afc6b2b8f9ac0260656702f5d970bcd6f8776
+```
+
+The commit contains 280 allowlisted paths and excludes raw Tracy `capture/`
+scratch, `.agents/`, and unrelated model-local `tools/` work.  All applicable
+source-format and repository validation hooks passed; only the hooks that
+rewrite byte-exact generated logs/text and reject intentionally retained
+profiler artifacts over 500 KiB were skipped.  Nothing was pushed.

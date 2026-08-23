@@ -231,7 +231,7 @@
   },
   "profiled_layer_kinds": [0, 2, 3, 4],
   "multichip_decoder_plan": {
-    "status": "clean_pass_pending_local_commit",
+    "status": "complete",
     "implementation": "tt/multichip_decoder.py",
     "single_chip_baseline": {
       "class": "OptimizedDecoder",
@@ -320,7 +320,7 @@
       "supported_prefill_unchanged": 8192,
       "supported_decode_unchanged": 1048576,
       "production_mesh_validation": true,
-      "production_mesh_validation_scope": "final-selected representative layers 0/2/3/4 passed short HF-oracle and direct OptimizedDecoder real-fabric gates; layer 4 passed S=8192 with a 1048576-row cache and traced advancing decode; layers 0/4/3 passed populated-cache current-position=1048575 independent attention-oracle, reverse-table, wrap/overwrite, distinct-slot, all-rank write, and traced-replay checks; final-selected profiler and watcher evidence landed; fresh independent stage review returned clean-pass. Local commit remains pending",
+      "production_mesh_validation_scope": "final-selected representative layers 0/2/3/4 passed short HF-oracle and direct OptimizedDecoder real-fabric gates; layer 4 passed S=8192 with a 1048576-row cache and traced advancing decode; layers 0/4/3 passed populated-cache current-position=1048575 independent attention-oracle, reverse-table, wrap/overwrite, distinct-slot, all-rank write, and traced-replay checks; final-selected profiler and watcher evidence landed; fresh independent stage review returned clean-pass; implementation and compact evidence are locally committed",
       "diagnostic_reverse_page_table_validation": true,
       "cyclic_cache_diagnostics": [
         "multichip_decoder/triage/host_reduced_decode_layer0_seq129_cyclic_cache_20260823.json",
@@ -711,7 +711,8 @@
     "lifecycle_limitations_and_remaining_work": {
       "stage_review_verdict": "clean-pass",
       "stage_review_report": "multichip_decoder/STAGE_REVIEW.md",
-      "summary": "fresh independent stage review returned clean-pass after source, correctness, long-context, trace, profiler, watcher, capacity, and artifact audits. The only new finding was malformed comma-containing fields in capacity_weights.csv; it was fixed and all 23 compact CSVs were revalidated as rectangular. The selected single-ERISC/8KiB path is complete; the dual-ERISC/14KiB router and active-ETH watcher teardown limitations remain explicitly controlled",
+      "stage_owned_commit": "706afc6b2b8f9ac0260656702f5d970bcd6f8776",
+      "summary": "fresh independent stage review returned clean-pass after source, correctness, long-context, trace, profiler, watcher, capacity, and artifact audits. The only new finding was malformed comma-containing fields in capacity_weights.csv; it was fixed and all 23 compact CSVs were revalidated as rectangular. The selected single-ERISC/8KiB path is complete and locally committed; the dual-ERISC/14KiB router and active-ETH watcher teardown limitations remain explicitly controlled",
       "observed_routers": "master channel 2; subordinate channels 4,8,9; all REMOTE_HANDSHAKE_COMPLETE in failing dual-ERISC path",
       "sync_word_capture": {
         "smoke_log": "multichip_decoder/triage/live_sync_capture_fabric_smoke_20260823.log",
@@ -735,9 +736,7 @@
       "next_discriminator": "for dual-ERISC firmware repair, sync word zero leaves subordinate stuck-before-notify versus issued-but-lost/misdirected NoC atomic; call stacks and NoC issued/acked counters remain uncaptured",
       "watcher_limitation": "clean watcher evidence is scoped to multichip_decoder/watcher/20260823/final_selected_layer4_seq33 with TT_METAL_WATCHER_DISABLE_ETH=1; active Ethernet lifecycle repair and an all-layer watcher sweep are not established",
       "profiler_decode_timestamp_caveat": "the final-selected decode report has one 268080.865-us host op-to-op gap that corrupts Total-percent attribution; complete per-device row counts and summed device durations remain valid operation-attribution evidence and do not replace final-selected JSON latency fields",
-      "remaining_stage_work": [
-        "final commit/handoff"
-      ]
+      "remaining_stage_work": []
     }
   },
   "remaining_risk": "Prefill above the measured 8192-token target is not advertised: a 16384-token probe spent the 900-second bound in host graph preparation with healthy idle devices, so it was neither accepted nor mislabeled as a physical-capacity failure. The final-selected multichip full-context cache path uses a row-LUT gather below TTNN's single-core L1 sizing limit and exact inline device page-table arithmetic above it; no host mapping fallback is used. The selected all-resident 43-layer decoder requires 57466171584 B/device, 23555876032 B over the production usable budget, so preserving the 1048576 logical decode contract requires explicit weight streaming, more devices, or another qualified residency scheme. No full model was built or validated in this stage, and independent batch cache lanes remain serialized by the inherited public cache contract."
