@@ -1,0 +1,79 @@
+{
+  "schema_version": 2,
+  "status": "complete",
+  "freshness_date": "2026-08-23",
+  "model_id": "deepseek-ai/DeepSeek-V4-Flash-0731",
+  "model_revision": "7872f01b1d1fe23eabc4c98b48bffcef5a386062",
+  "tokenizer": "/home/ttuser/deepseekv4flash/model_assets/DeepSeek-V4-Flash-0731",
+  "tokenizer_local_files_only": true,
+  "tokenizer_class": "TokenizersBackend",
+  "prompt_source": "models/demos/deepseek_v3/demo/aime_under_8k_prompts.json",
+  "prompt_record": 0,
+  "prompt_source_field": "doc.problem",
+  "competition": "AIME 2024",
+  "expected_answer": "204",
+  "chat_format": {
+    "jinja_chat_template_available": false,
+    "official_encoder": "encoding/encoding_dsv4.py::encode_messages",
+    "thinking_mode": "thinking",
+    "reasoning_effort": "low",
+    "classification": "official checkpoint chat-equivalent encoder"
+  },
+  "rendered_prompt": {
+    "characters": 569,
+    "tokens": 135,
+    "text_sha256": "52438b2f97e283d9268ceda6497821ca6eaa175a9ee7ac656cf63f1a866a2d32",
+    "token_ids_sha256": "e6d9282afa3edd84b399c3d83250bc95bb016628b71b2f6bac055ec33d76185d",
+    "prefix": "<｜begin▁of▁sentence｜><｜User｜>Every morning Aya goes for a $9$-kilometer-long walk",
+    "suffix": "including the $t$ minutes spent in the coffee shop.<｜Assistant｜><think>"
+  },
+  "generation": {
+    "tokens": 100,
+    "top_k_reference": 100,
+    "greedy": true,
+    "completed_tokens": 100,
+    "top100_rows": 100,
+    "top100_width": 100,
+    "prefill_seconds": 56.4274810369825,
+    "decode_seconds_for_99_tokens": 558.0765505756717,
+    "decode_tokens_per_second": 0.17739501847529465
+  },
+  "runtime": {
+    "kind": "official-model-cpu-kernel-translation",
+    "torch": "2.11.0+cpu",
+    "threads": 8,
+    "layers": 43,
+    "expected_parameters": 67569,
+    "loaded_parameters": 67569,
+    "packed_weights_memory_mapped": true,
+    "runner": "/home/ttuser/deepseekv4flash/tt-metal/models/autoports/deepseek_ai_deepseek_v4_flash_0731/tests/run_hf_reference_cpu.py",
+    "runner_sha256": "c5de87023f0368907d1b12bf5d39d058b755e971be3813279c3db35b7bb35b29",
+    "source_model": "/home/ttuser/deepseekv4flash/model_assets/DeepSeek-V4-Flash-0731/inference/model.py",
+    "source_kernel": "/home/ttuser/deepseekv4flash/model_assets/DeepSeek-V4-Flash-0731/inference/kernel.py",
+    "generation_command": "python_env/bin/python models/autoports/deepseek_ai_deepseek_v4_flash_0731/tests/run_hf_reference_cpu.py --layers 43 --prompt-limit 0 --max-new-tokens 100 --max-seq-len 256 --output models/autoports/deepseek_ai_deepseek_v4_flash_0731/doc/full_model/aime24_hf_reference_100_cpu.json",
+    "note": "The official model source was imported unchanged with CPU translations of its custom CUDA/TileLang kernels. Quantization levels, E2M1 RNE, block scales, the source-literal sparse-attention online-64 recurrence and per-block BF16 probability boundary, FP32 state, routing, and cache semantics are preserved. GEMM and Sinkhorn reduction order is not claimed bit-identical or tolerance-qualified against TileLang because this host has no NVIDIA runtime; this is classified as a CPU-translated checkpoint control, not an official CUDA numerical control. Checkpoint revision is derived from metadata beneath the supplied checkpoint and source plus runner hashes are embedded in the artifact. This utility is not imported by the TT model or generator and is not a TT runtime fallback."
+  },
+  "artifact": {
+    "valid": true,
+    "path": "models/autoports/deepseek_ai_deepseek_v4_flash_0731/doc/full_model/aime24_hf_reference_100_cpu.json",
+    "sha256": "259757fa8eb3f7409b7653609ac2847a36c5b08252fb7c497f805fc65dd7e5b8",
+    "contains": [
+      "rendered prompt",
+      "prompt token ids",
+      "100 greedy completion token ids",
+      "100 ordered top-100 token-id rows",
+      "completion text",
+      "per-step timings",
+      "checkpoint/runtime provenance"
+    ]
+  },
+  "qualitative_verdict": {
+    "coherent": true,
+    "mechanical_repetition": false,
+    "wrong_language_drift": false,
+    "control_token_leakage": false,
+    "early_divergence": null,
+    "answer_reached_within_100_tokens": false,
+    "summary": "The fixed 100-token CPU-translated checkpoint control is coherent English and position-consistent, but spends the window restating the problem and ends after 's+1/2 km/h.' before solving it. No TT full-stack completion exists for an HF-vs-TT divergence judgment, and no NVIDIA runtime exists locally for the still-required official CUDA/TileLang all-kernel differential."
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "status": "failed",
+  "checkpoint": "/home/ttuser/deepseekv4flash/model_assets/DeepSeek-V4-Flash-0731",
+  "layers": [
+    0
+  ],
+  "max_context": 129,
+  "prompt_token_count": 5,
+  "prompt_rendered_prefix": "<\uff5cbegin\u2581of\u2581sentence\uff5c><\uff5cUser\uff5c>Every morning Aya goes for a $9$-kilometer-long walk and stops at a coffee shop afterwards. When she walks at a constant speed of $",
+  "trace_replays_requested": 2,
+  "runtime_fallback_audit": {
+    "throw_exception_on_fallback": true
+  },
+  "build_seconds": 43.71265393705107,
+  "prefill_seconds": 1.269999293028377,
+  "prefill_host_greedy_token": 126264,
+  "prefill_split_greedy_token": 126264,
+  "prefill_split_greedy_exact": true,
+  "token_feedback_buffer_identity": 126335596546160,
+  "token_feedback_buffer_address": 6222656,
+  "current_position_buffer_address": 5867136,
+  "page_table_buffer_address": 5848704,
+  "initial_page_table_tail": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "error": "RuntimeError: TT_FATAL @ /home/ttuser/deepseekv4flash/tt-metal/tt_metal/impl/tensor/tensor_apis.cpp:157: host_tensor.logical_shape() == device_tensor.logical_shape()\ninfo:\nHost tensor has different shape\nbacktrace:\n --- /home/ttuser/deepseekv4flash/tt-metal/ttnn/ttnn/_ttnn.so(+0x7392d7) [0x72e725d392d7]\n --- tt::tt_metal::distributed::MeshCommandQueue::enqueue_write_tensor(tt::tt_metal::HostTensor const&, tt::tt_metal::MeshTensor&)\n --- ttnn::copy_to_device(ttnn::Tensor const&, ttnn::Tensor&, std::optional<ttsl::StrongType<unsigned char, ttnn::QueueIdTag> >)\n --- /home/ttuser/deepseekv4flash/tt-metal/ttnn/ttnn/_ttnn.so(+0x7e7f4c) [0x72e725de7f4c]\n --- /home/ttuser/deepseekv4flash/tt-metal/ttnn/ttnn/_ttnn.so(+0x36a59d) [0x72e72596a59d]\n --- ./python_env/bin/python(_PyEval_EvalFrameDefault+0xa8ae) [0x181df6e]\n --- ./python_env/bin/python(_PyObject_Call_Prepend+0xa0) [0x18a1fb4]\n --- ./python_env/bin/python() [0x18a1ef2]\n --- ./python_env/bin/python(_PyEval_EvalFrameDefault+0x1a8c) [0x181514c]\n --- ./python_env/bin/python() [0x1812c28]\n --- ./python_env/bin/python(_PyEval_EvalFrameDefault+0xf916) [0x1822fd6]\n --- ./python_env/bin/python(PyEval_EvalCode+0xde) [0x189efa0]\n --- ./python_env/bin/python() [0x18af2c9]\n --- ./python_env/bin/python() [0x19f7ec5]\n --- ./python_env/bin/python(_PyRun_SimpleFileObject+0x106) [0x19f7906]\n --- ./python_env/bin/python(_PyRun_AnyFileObject+0x4a) [0x19f768a]\n --- ./python_env/bin/python() [0x19f7610]\n --- ./python_env/bin/python() [0x19f751d]\n --- ./python_env/bin/python() [0x1ad74a3]\n --- ./python_env/bin/python() [0x198135f]\n --- ./python_env/bin/python() [0x198116c]\n --- /lib/x86_64-linux-gnu/libc.so.6(+0x2a1ca) [0x72e769e2a1ca]\n --- /lib/x86_64-linux-gnu/libc.so.6(__libc_start_main+0x8b) [0x72e769e2a28b]\n --- ./python_env/bin/python(_start+0x29) [0x19aaa29]\n"
+}

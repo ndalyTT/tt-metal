@@ -1,0 +1,29 @@
+{
+  "status": "passed",
+  "checkpoint": "/home/ttuser/deepseekv4flash/model_assets/DeepSeek-V4-Flash-0731",
+  "prompt": "Hello",
+  "max_tokens": 2,
+  "deployment": {
+    "max_model_len": 131072,
+    "max_num_seqs": 1,
+    "block_size": 128,
+    "sample_on_device_mode": "all",
+    "trace_mode": "all",
+    "mesh": [
+      4,
+      1
+    ]
+  },
+  "startup_seconds": 1433.702767373994,
+  "request_wall_seconds": 3.9808048569830135,
+  "prompt_token_ids": [
+    19923
+  ],
+  "output_token_ids": [
+    21133,
+    438
+  ],
+  "output_text": "World =",
+  "finish_reason": "length",
+  "metrics": null
+}

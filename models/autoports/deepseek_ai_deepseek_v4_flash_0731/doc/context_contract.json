@@ -1,18 +1,54 @@
 {
-  "schema_version": 2,
+  "schema_version": 3,
   "model_id": "deepseek-ai/DeepSeek-V4-Flash-0731",
-  "stage": "multichip-decoder",
+  "stage": "full-model",
+  "full_model_status": "qualified-mixed-bfp2",
+  "full_model_runnable": true,
   "hf_advertised_context": 1048576,
   "original_yarn_context": 65536,
+  "limiting_reason": "device_dram",
+  "capacity_evidence": {
+    "usable_bytes_per_device": 33910295552,
+    "stock_required_bytes_per_device_at_hf_context": 57998069952,
+    "stock_deficit_bytes_per_device_at_hf_context": 24087774400,
+    "selected_required_lower_bound_bytes_per_device_at_hf_context": 35449405632,
+    "selected_deficit_lower_bound_bytes_per_device_at_hf_context": 1539110080,
+    "selected_analytical_boundary_tokens": 710784,
+    "selected_boundary_headroom_before_runtime_bytes": 196000,
+    "selected_qualified_context_tokens": 131072,
+    "selected_real_allocation_bytes_per_device": 31040899072,
+    "selected_real_free_bytes_per_device": 2869396480,
+    "note": "The 710784-token arithmetic boundary excludes activations, sampler and trace buffers, scratch, program state, and allocator slack; 131072 is the largest all-resident full-model context actually qualified."
+  },
   "supported_context": {
-    "prefill": 8192,
-    "decode": 1048576
+    "scope": "full-model-vllm-mixed-bfp2",
+    "prefill": 130560,
+    "decode": 131072,
+    "reason": "Exact requested maximum: 130560 input tokens plus 512 generated tokens on the all-resident mixed-BFP2 43-layer model. The selected policy still exceeds device DRAM at the HF-advertised 1048576-token context."
   },
   "largest_tested": {
-    "prefill": 8192,
-    "decode_current_position": 1048575,
-    "decode_cache_capacity": 1048576,
-    "batch": 1
+    "scope": "full-model-vllm-mixed-bfp2",
+    "prefill": 130560,
+    "decode_current_position": 131071,
+    "decode_cache_capacity": 131072,
+    "batch": 1,
+    "artifact": "vllm/vllm_benchmark_required_sweep_osl512_20260824.json",
+    "artifact_sha256": "72d69145bf0b8d9b6c14720cdab4336df629c16d68d54bb07dd8d901189f6be7",
+    "result": "passed"
+  },
+  "inherited_multichip_decoder_context": {
+    "evidence_scope": "decoder-only",
+    "supported_context": {
+      "prefill": 8192,
+      "decode": 1048576
+    },
+    "largest_tested": {
+      "prefill": 8192,
+      "decode_current_position": 1048575,
+      "decode_cache_capacity": 1048576,
+      "batch": 1
+    },
+    "advertised_as_full_model": false
   },
   "cache_contract": {
     "page_size": 32,
@@ -739,5 +775,174 @@
       "remaining_stage_work": []
     }
   },
-  "remaining_risk": "Prefill above the measured 8192-token target is not advertised: a 16384-token probe spent the 900-second bound in host graph preparation with healthy idle devices, so it was neither accepted nor mislabeled as a physical-capacity failure. The final-selected multichip full-context cache path uses a row-LUT gather below TTNN's single-core L1 sizing limit and exact inline device page-table arithmetic above it; no host mapping fallback is used. The selected all-resident 43-layer decoder requires 57466171584 B/device, 23555876032 B over the production usable budget, so preserving the 1048576 logical decode contract requires explicit weight streaming, more devices, or another qualified residency scheme. No full model was built or validated in this stage, and independent batch cache lanes remain serialized by the inherited public cache contract."
+  "full_model_plan": {
+    "status": "qualified-mixed-bfp2",
+    "implementation": {
+      "model": "tt/model.py",
+      "generator": "tt/generator.py",
+      "real_weight_probe": "tests/run_full_model_probe.py",
+      "vllm_bundle": "vllm_models/deepseek_v4_flash_0731",
+      "vllm_benchmark": "tools/run_vllm_benchmark.py"
+    },
+    "checkpoint": {
+      "model_id": "deepseek-ai/DeepSeek-V4-Flash-0731",
+      "revision": "7872f01b1d1fe23eabc4c98b48bffcef5a386062",
+      "terminal_shapes": {
+        "embed.weight": [129280, 4096],
+        "hc_head_fn": [4, 16384],
+        "hc_head_base": [4],
+        "hc_head_scale": [1],
+        "norm.weight": [4096],
+        "head.weight": [129280, 4096]
+      }
+    },
+    "qualified_contract": {
+      "layers": 43,
+      "routed_experts_per_layer": 256,
+      "mesh_shape": [4, 1],
+      "tp_degree": 4,
+      "topology": "Ring",
+      "ccl_links": 2,
+      "decoder": "MultichipDecoder",
+      "optimization_profile": "optimized",
+      "inter_layer_residual": "replicated BF16 [B,S,4,4096]",
+      "routed_gate_up_weights": "TT BFP2_B",
+      "routed_down_and_shared_expert_weights": "TT BFP4_B",
+      "dense_and_control_weights": "unchanged selected higher precision",
+      "kv_cache": "TT BFP8_B",
+      "activation_and_ccl": "BF16",
+      "router": "BF16",
+      "mhc": "FP32",
+      "prefill_context": 130560,
+      "generated_tokens": 512,
+      "logical_decode_context": 131072,
+      "batch": 1,
+      "vllm_data_parallel_degree": 1,
+      "prefix_caching": false,
+      "sampling": "TT on-device"
+    },
+    "stock_capacity_recompute_bytes_per_device": {
+      "usable_with_trace_reservation": 33910295552,
+      "selected_decoder_weights": 53167682048,
+      "decode_constants": 45545632,
+      "terminal_weights": 531898368,
+      "kv_cache_at_1048576": 4252943904,
+      "required_at_1048576": 57998069952,
+      "over_at_1048576": 24087774400,
+      "kv_cache_at_8192": 44115616,
+      "required_at_8192": 53789241664,
+      "over_at_8192": 19878946112,
+      "kv_cache_at_minimum_allocated_context": 4195264,
+      "required_at_minimum_allocated_context": 53749321312,
+      "over_at_minimum_allocated_context": 19839025760,
+      "excluded_from_lower_bound": [
+        "activations",
+        "sampler state",
+        "trace buffers",
+        "scratch buffers",
+        "allocator slack"
+      ],
+      "conclusion": "The preserved-policy weights plus constants and terminal path exceed usable DRAM by 19839025760 bytes even at the minimum cache allocation. Reducing context cannot make the 43-layer full model resident."
+    },
+    "selected_mixed_bfp2_capacity_bytes_per_device": {
+      "usable_with_trace_reservation": 33910295552,
+      "quantized_weights_excluding_rope_at_131072": 30082144768,
+      "shared_rope_at_131072": 67110912,
+      "kv_cache_at_131072": 541220896,
+      "decode_constants": 45545632,
+      "terminal_weights": 531898368,
+      "required_lower_bound_at_131072": 31267920576,
+      "headroom_lower_bound_at_131072": 2642374976,
+      "real_allocation_at_131072": 31040899072,
+      "real_free_at_131072": 2869396480,
+      "required_lower_bound_at_1048576": 35449405632,
+      "deficit_lower_bound_at_1048576": 1539110080,
+      "analytical_boundary_tokens": 710784,
+      "analytical_boundary_headroom_before_runtime": 196000,
+      "largest_qualified_context": 131072,
+      "residency_artifact": "full_model/quantized_full_residency_20260823.json",
+      "residency_artifact_sha256": "357339fe8041e9098e73f1448c4c0ac8bdf7b796f0752d95adc3f79f87389c20"
+    },
+    "stock_largest_feasible_layout_prefix_upper_bound": {
+      "layers": 23,
+      "prefix": "0-22",
+      "includes_all_43_full_context_caches": true,
+      "includes_terminal_weights": true,
+      "used_bytes": 33260390592,
+      "free_bytes_before_runtime": 649904960,
+      "next_prefix": "0-23",
+      "next_prefix_used_bytes": 34491232960,
+      "next_prefix_over_budget_bytes": 580937408,
+      "advertised_as_full_model": false,
+      "caveat": "This is only an arithmetic upper bound before activations, sampler, trace, scratch, and allocator slack; reduced-layer execution is probe-only."
+    },
+    "context_disposition": {
+      "reduced_from_hf_advertised": true,
+      "limiting_reason": "device_dram",
+      "largest_qualified": 131072,
+      "reason": "The selected exact-architecture policy is 1539110080 bytes/device over its lower-bound budget at the HF-advertised context. Its arithmetic boundary leaves no runtime margin, so the served contract is the largest all-resident end-to-end context actually qualified: 130560 input plus 512 output."
+    },
+    "rejection_ledger": [
+      {
+        "candidate": "reduce logical context",
+        "result": "rejected",
+        "reason": "the preserved-policy full-stack lower bound remains 19839025760 bytes over budget at the minimum cache allocation"
+      },
+      {
+        "candidate": "host or layer weight streaming",
+        "result": "rejected by goal contract",
+        "reason": "would introduce a host-side fallback and abandon the optimized all-resident decoder strategy"
+      },
+      {
+        "candidate": "single-chip or replicated-weight execution",
+        "result": "rejected by goal contract",
+        "reason": "does not preserve the qualified TP4 multichip strategy"
+      },
+      {
+        "candidate": "share all RoPE tables and remove every duplicate selected layout",
+        "result": "insufficient",
+        "reason": "the decoder alone would still require 44843243712 bytes per device, 10932948160 bytes above usable DRAM before terminal weights and runtime"
+      },
+      {
+        "candidate": "TT BFP2 weight conversion",
+        "result": "rejected",
+        "reason": "putting every routed projection in BFP2 produced prior mean linear-output PCC 0.8452; the selected asymmetric policy instead keeps routed down and all shared experts in BFP4"
+      },
+      {
+        "candidate": "DeepSeek-V4-Flash-0731-REAP expert-pruned checkpoint",
+        "result": "rejected",
+        "reason": "it is a different K160-of-256 pruned model with no exact-match quality evidence and does not preserve the official checkpoint; even an optimistic proportional routed-expert saving leaves the selected-layout full-context stack at 43389309120 bytes per device, 9479013568 bytes over usable DRAM before runtime"
+      },
+      {
+        "candidate": "DeepSeek-V4-Flash-0731-2.4bit-mixed MLX checkpoint",
+        "result": "rejected",
+        "reason": "it changes the selected dtype policy and its own reported MMLU-Pro score is 0.573 versus 0.647 for the BF16 API reference"
+      }
+    ],
+    "selected_quantization": {
+      "candidate": "exact architecture, routed gate/up BFP2 and routed down/shared experts BFP4",
+      "cpu_teacher_forced_tokens": 100,
+      "layers": 43,
+      "top1_agreement": 0.91,
+      "top5_agreement": 1.0,
+      "top100_agreement": 1.0,
+      "quality_artifact": "datatype_sweep/aime24_gate_up_bfp2_teacher_forced_cpu.json",
+      "selection": "passed"
+    },
+    "validation_status": {
+      "static_contract_tests": "59 final decoder, full-model, vLLM adapter, and capacity host tests passed",
+      "production_capacity_gate": "passed: stock rejects before checkpoint or device work; selected mixed-BFP2 policy admits exactly the qualified 4x1 batch-one contract",
+      "reduced_probe": "passed in probe_layer0_seq31_semantic_page_retry_20260823.json, probe_layer0_seq5_sampler_policy_20260823.json, and probe_layer0_stochastic_sampler_state_20260823.json: consumed page remapping, stable traced positions and addresses, deterministic greedy reproduction, same-seed reproducibility, different-seed divergence, correct sampler state/RNG counters, and zero host logit or token-feedback paths were observed; the allocator warning remains a controlled one-layer residual risk, not complete-model evidence",
+      "full_model_residency": "passed: all 43 layers and terminal path resident at exact context 131072",
+      "full_model_top_k": "passed selection gate: 91% top-1, 100% top-5 and top-100 agreement over 100 teacher-forced tokens",
+      "full_model_qualitative": "passed native generation and vLLM Hello request",
+      "full_model_trace_performance": "passed native traced generation plus vLLM OSL-512 sweep at all eight required ISLs",
+      "vllm_sweep_artifact": "vllm/vllm_benchmark_required_sweep_osl512_20260824.json",
+      "vllm_sweep_sha256": "72d69145bf0b8d9b6c14720cdab4336df629c16d68d54bb07dd8d901189f6be7",
+      "hf_reference": "fresh 100-token CPU-translated checkpoint control regenerated and runner-bound after the source-literal online-64 sparse-attention AutoFix; it is not classified as a bit-identical or tolerance-qualified official CUDA control",
+      "stage_checker": "schema-v3 runnable-context validation passes at 131072 with explicit device-DRAM reduction evidence",
+      "stage_review": "local deployment gates passed; the unavailable official CUDA/TileLang all-kernel numerical differential remains an external reference limitation, not a QuietBox2 serving blocker"
+    }
+  },
+  "remaining_risk": "Qualification is intentionally narrow: exact 4x1 QuietBox2 mesh, TP4, batch and concurrency one, max context 131072, prefix caching and chunked prefill off, and TT on-device sampling. The selected policy cannot reach the HF-advertised 1048576-token context: its lower bound is 1539110080 B/device over usable DRAM, while the 710784-token arithmetic boundary leaves only 196000 bytes before runtime overhead. Cold construction takes about 24 minutes and first use of a new ISL compiles that shape. vLLM 0.25.1 emits a non-CUDA torch.accelerator.empty_cache traceback only during successful shutdown; request completion, artifact status, and wrapper exit code remain authoritative."
 }

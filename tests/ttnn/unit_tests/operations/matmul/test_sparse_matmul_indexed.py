@@ -4,7 +4,7 @@
 
 The new optional `indices` operand is exercised with a hard-coded, NON-MONOTONIC id list, proving
 (1) it compiles + runs without hanging (kernel lockstep), (2) it matches a torch reference, (3) the
-`is_input_a_sparse=True` compact-A path, (4) bf4 weight addressing by arbitrary group id, (5) that a
+`is_input_a_sparse=True` compact-A path, (4) bf2/bf4 weight addressing by arbitrary group id, (5) that a
 program-cache hit re-dispatches a *different* indices buffer correctly, (6) that the dense
 sparsity-scan path is value-identical when `indices` is absent, and (7) that the operand's host-side
 contract is enforced.
@@ -100,6 +100,135 @@ def test_gather_gate_up(device, num_experts, in1_dtype):
         ref = torch.matmul(in0[0, 0].float(), in1_f[0, e])
         assert_numeric_metrics(
             ref, out[i].float(), atol=0.05 * k, rtol=10.0 * k, frobenius_threshold=0.01 * k, pcc_threshold=0.99
+        )
+
+
+@pytest.mark.parametrize("num_experts", [16, 256])
+def test_gather_gate_up_bfloat2_quantized_golden(device, num_experts):
+    """The deployment's gate/up policy uses BFLOAT2_B expert weights. Compare device output against
+    the canonical host-quantized weights so this checks hardware decode/addressing independently of
+    the expected loss from quantizing the original BF16 weights."""
+    torch.manual_seed(11)
+    tile_h, tile_w = 32, 32
+    m, k, n = 32, 128, 256
+    active_ids = [num_experts - 1, 5, num_experts - 2, 12, 1, num_experts // 2, 7, 0][: min(8, num_experts)]
+    num_active = len(active_ids)
+
+    in0 = torch.randn((1, 1, m, k), dtype=torch.bfloat16)
+    in1 = torch.randn((1, num_experts, k, n), dtype=torch.float32)
+    in1_host = ttnn.from_torch(in1, dtype=ttnn.bfloat2_b, layout=ttnn.TILE_LAYOUT)
+    in1_quantized = ttnn.to_torch(in1_host)
+
+    in0_t = ttnn.from_torch(in0, dtype=ttnn.bfloat16, layout=ttnn.TILE_LAYOUT, device=device)
+    in1_t = ttnn.to_device(in1_host, device)
+    sparsity_t = _make_sparsity(active_ids, num_experts, device)
+    indices_t = _make_indices(active_ids, device)
+
+    out_t = ttnn.sparse_matmul(
+        in0_t,
+        in1_t,
+        sparsity=sparsity_t,
+        indices=indices_t,
+        is_input_a_sparse=False,
+        is_input_b_sparse=True,
+        memory_config=ttnn.DRAM_MEMORY_CONFIG,
+        program_config=_sparse_pc(m, n, tile_h, tile_w),
+    )
+    out = ttnn.to_torch(out_t).reshape(num_active, m, n)
+
+    for i, expert_id in enumerate(active_ids):
+        ref = torch.matmul(in0[0, 0].float(), in1_quantized[0, expert_id].float())
+        assert_numeric_metrics(
+            ref,
+            out[i].float(),
+            atol=0.05 * k,
+            rtol=10.0 * k,
+            frobenius_threshold=0.01 * k,
+            pcc_threshold=0.99,
+        )
+
+
+@pytest.mark.parametrize("mesh_device", [(4, 1)], indirect=True)
+def test_gather_gate_up_bfloat2_tensor_parallel_mesh(mesh_device):
+    """Exercise the deployment layout: replicate activations and routing over a 4x1 mesh, shard the
+    packed 256-expert BFLOAT2_B gate/up output width four ways, and compare the concatenated result
+    against the canonical quantized weights."""
+    torch.manual_seed(12)
+    tile_h, tile_w = 32, 32
+    num_experts, m, k, global_n = 256, 32, 128, 1024
+    local_n = global_n // 4
+    active_ids = [255, 5, 254, 12, 1, 128, 7, 0]
+    num_active = len(active_ids)
+    replicate = ttnn.ReplicateTensorToMesh(mesh_device)
+    shard_n = ttnn.create_mesh_mapper(
+        mesh_device,
+        ttnn.MeshMapperConfig(
+            placements=[ttnn.PlacementShard(-1)],
+            mesh_shape_override=ttnn.MeshShape([4]),
+        ),
+    )
+
+    in0 = torch.randn((1, 1, m, k), dtype=torch.bfloat16)
+    in1 = torch.randn((1, num_experts, k, global_n), dtype=torch.float32)
+    in0_t = ttnn.from_torch(
+        in0,
+        dtype=ttnn.bfloat16,
+        layout=ttnn.TILE_LAYOUT,
+        device=mesh_device,
+        mesh_mapper=replicate,
+    )
+    in1_t = ttnn.from_torch(
+        in1,
+        dtype=ttnn.bfloat2_b,
+        layout=ttnn.TILE_LAYOUT,
+        device=mesh_device,
+        mesh_mapper=shard_n,
+    )
+    in1_quantized = ttnn.to_torch(
+        in1_t,
+        mesh_composer=ttnn.ConcatMeshToTensor(mesh_device, dim=-1),
+    )
+    sparsity = torch.zeros((1, 1, 1, num_experts), dtype=torch.bfloat16)
+    sparsity[..., active_ids] = 1
+    sparsity_t = ttnn.from_torch(
+        sparsity,
+        dtype=ttnn.bfloat16,
+        layout=ttnn.ROW_MAJOR_LAYOUT,
+        device=mesh_device,
+        mesh_mapper=replicate,
+    )
+    indices_t = ttnn.from_torch(
+        torch.tensor(active_ids, dtype=torch.int32).reshape(1, 1, 1, num_active),
+        dtype=ttnn.uint16,
+        layout=ttnn.ROW_MAJOR_LAYOUT,
+        device=mesh_device,
+        mesh_mapper=replicate,
+    )
+
+    out_t = ttnn.sparse_matmul(
+        in0_t,
+        in1_t,
+        sparsity=sparsity_t,
+        indices=indices_t,
+        is_input_a_sparse=False,
+        is_input_b_sparse=True,
+        memory_config=ttnn.DRAM_MEMORY_CONFIG,
+        program_config=_sparse_pc(m, local_n, tile_h, tile_w),
+    )
+    out = ttnn.to_torch(
+        out_t,
+        mesh_composer=ttnn.ConcatMeshToTensor(mesh_device, dim=-1),
+    ).reshape(num_active, m, global_n)
+
+    for i, expert_id in enumerate(active_ids):
+        ref = torch.matmul(in0[0, 0].float(), in1_quantized[0, expert_id].float())
+        assert_numeric_metrics(
+            ref,
+            out[i].float(),
+            atol=0.05 * k,
+            rtol=10.0 * k,
+            frobenius_threshold=0.01 * k,
+            pcc_threshold=0.99,
         )
 
 

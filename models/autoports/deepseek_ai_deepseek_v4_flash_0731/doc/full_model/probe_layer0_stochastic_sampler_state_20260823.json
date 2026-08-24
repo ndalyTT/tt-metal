@@ -1,0 +1,81 @@
+{
+  "status": "passed",
+  "checkpoint": "/home/ttuser/deepseekv4flash/model_assets/DeepSeek-V4-Flash-0731",
+  "layer_indices": [
+    0
+  ],
+  "max_context": 129,
+  "prompt_token_count": 5,
+  "tokens_per_request": 8,
+  "request_seeds": [
+    1234,
+    1234,
+    5678
+  ],
+  "sampling_params": {
+    "temperature": 0.8,
+    "top_k": 8,
+    "top_p": 0.95,
+    "presence_penalty": 0.1,
+    "frequency_penalty": 0.1,
+    "repetition_penalty": 1.05
+  },
+  "runtime_fallback_audit": {
+    "throw_exception_on_fallback": true
+  },
+  "build_seconds": 42.27137233293615,
+  "sequences": [
+    [
+      126264,
+      126629,
+      89682,
+      65492,
+      57085,
+      123795,
+      69146,
+      1219
+    ],
+    [
+      126264,
+      126629,
+      89682,
+      65492,
+      57085,
+      123795,
+      69146,
+      1219
+    ],
+    [
+      117465,
+      71648,
+      124208,
+      26675,
+      5054,
+      85,
+      83484,
+      58545
+    ]
+  ],
+  "request_seconds": [
+    4.558475766913034,
+    0.09158641705289483,
+    0.09096885600592941
+  ],
+  "same_seed_reproducible": true,
+  "different_seed_diverges": true,
+  "sampler_trace_bypassed_for_explicit_seed": true,
+  "runtime_audit": {
+    "model_trace_replays": 21,
+    "sampler_trace_replays": 0,
+    "sampler_eager_steps": 24,
+    "sampler_state_initializations": 3,
+    "sampler_rng_advance_calls": 21,
+    "page_table_copy_events": 0,
+    "page_table_unchanged_replays": 21,
+    "host_logit_reads": 0,
+    "host_token_reads": 24,
+    "host_token_feedback_writes": 0,
+    "cache_resets": 2
+  },
+  "final_seed_counter_slot0": 8
+}

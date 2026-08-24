@@ -1,0 +1,16 @@
+{
+  "status": "failed",
+  "checkpoint": "/home/ttuser/deepseekv4flash/model_assets/DeepSeek-V4-Flash-0731",
+  "layers": [
+    0
+  ],
+  "max_context": 129,
+  "prompt_token_count": 5,
+  "prompt_rendered_prefix": "<\uff5cbegin\u2581of\u2581sentence\uff5c><\uff5cUser\uff5c>Every morning Aya goes for a $9$-kilometer-long walk and stops at a coffee shop afterwards. When she walks at a constant speed of $",
+  "trace_replays_requested": 2,
+  "runtime_fallback_audit": {
+    "throw_exception_on_fallback": true
+  },
+  "build_seconds": 43.57275724003557,
+  "error": "RuntimeError: TT_FATAL @ /home/ttuser/deepseekv4flash/tt-metal/ttnn/cpp/ttnn/operations/ccl/all_gather/all_gather.cpp:140: dim >= -input_rank && dim < input_rank\ninfo:\nInvalid gather dim 3 for 3D input tensor\nbacktrace:\n --- /home/ttuser/deepseekv4flash/tt-metal/ttnn/ttnn/../../build/lib/_ttnncpp.so(+0xa09ac8) [0x73379fa09ac8]\n --- ttnn::all_gather(ttnn::Tensor const&, int, std::optional<unsigned int>, std::optional<tt::tt_metal::MemoryConfig> const&, std::optional<ttnn::Tensor> const&, std::optional<ttsl::StrongType<unsigned char, tt::tt_metal::SubDeviceIdTag> > const&, std::optional<tt::tt_metal::CoreRangeSet> const&, std::optional<unsigned int>, std::optional<tt::tt_fabric::Topology>, std::optional<unsigned int>, std::optional<unsigned int>, std::optional<unsigned int>, bool)\n --- /home/ttuser/deepseekv4flash/tt-metal/ttnn/ttnn/_ttnn.so(+0x7c4be5) [0x7337a1fc4be5]\n --- /home/ttuser/deepseekv4flash/tt-metal/ttnn/ttnn/_ttnn.so(+0x366f24) [0x7337a1b66f24]\n --- ./python_env/bin/python() [0x1ab4762]\n --- ./python_env/bin/python() [0x18a1ef2]\n --- ./python_env/bin/python(_PyEval_EvalFrameDefault+0xa992) [0x181e052]\n --- ./python_env/bin/python() [0x1ab4762]\n --- ./python_env/bin/python() [0x18a1ef2]\n --- ./python_env/bin/python(_PyEval_EvalFrameDefault+0x1a8c) [0x181514c]\n --- ./python_env/bin/python(PyEval_EvalCode+0xde) [0x189efa0]\n --- ./python_env/bin/python() [0x18af2c9]\n --- ./python_env/bin/python() [0x19f7ec5]\n --- ./python_env/bin/python(_PyRun_SimpleFileObject+0x106) [0x19f7906]\n --- ./python_env/bin/python(_PyRun_AnyFileObject+0x4a) [0x19f768a]\n --- ./python_env/bin/python() [0x19f7610]\n --- ./python_env/bin/python() [0x19f751d]\n --- ./python_env/bin/python() [0x1ad74a3]\n --- ./python_env/bin/python() [0x198135f]\n --- ./python_env/bin/python() [0x198116c]\n --- /lib/x86_64-linux-gnu/libc.so.6(+0x2a1ca) [0x7337e602a1ca]\n --- /lib/x86_64-linux-gnu/libc.so.6(__libc_start_main+0x8b) [0x7337e602a28b]\n --- ./python_env/bin/python(_start+0x29) [0x19aaa29]\n"
+}

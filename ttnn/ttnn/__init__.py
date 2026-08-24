@@ -295,6 +295,7 @@ from ttnn.types import (
     uint16,
     int32,
     uint32,
+    bfloat2_b,
     bfloat8_b,
     bfloat4_b,
     bfloat16,

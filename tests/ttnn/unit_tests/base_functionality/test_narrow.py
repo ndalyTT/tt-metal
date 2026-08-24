@@ -18,6 +18,7 @@ def assert_quality(
     expected_result,
     actual_result,
     ttnn_dtype,
+    bf2_pcc=0.80,
     bf4_pcc=0.95,
     bf8_rtol=0.05,
     bf8_atol=0.025,
@@ -26,6 +27,7 @@ def assert_quality(
      Performs dtype-aware assertions
 
     For bfloat8_b, performs assert_allclose with rtol + atol.
+    For bfloat2_b, PCC assertion is done.
     For bfloat4_b, PCC assertion is done.
     All other dtypes are checked with assert_equal.
 
@@ -33,6 +35,7 @@ def assert_quality(
         expected_result: reference tensor (ttnn or torch).
         actual_result:   tensor to compare against the reference (ttnn or torch).
         ttnn_dtype:      the ttnn dtype that determines comparison strategy.
+        bf2_pcc:         PCC threshold for bfloat2_b (default 0.80).
         bf4_pcc:         PCC threshold for bfloat4_b (default 0.95).
         bf8_rtol:        relative tolerance for bfloat8_b (default 0.05).
         bf8_atol:        absolute tolerance floor for bfloat8_b (default 0.025).
@@ -46,6 +49,8 @@ def assert_quality(
     """
     if ttnn_dtype == ttnn.bfloat8_b:
         return assert_allclose(expected_result, actual_result, rtol=bf8_rtol, atol=bf8_atol)
+    elif ttnn_dtype == ttnn.bfloat2_b:
+        return assert_with_pcc(expected_result, actual_result, bf2_pcc)
     elif ttnn_dtype == ttnn.bfloat4_b:
         return assert_with_pcc(expected_result, actual_result, bf4_pcc)
     else:

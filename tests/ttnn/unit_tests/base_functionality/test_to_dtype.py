@@ -13,12 +13,13 @@ from tests.ttnn.utils_for_testing import assert_with_pcc, assert_equal, assert_w
 from tests.ttnn.unit_tests.base_functionality.test_narrow import assert_quality
 
 bfloat4_pcc = 0.960
+bfloat2_pcc = 0.800
 torch.manual_seed(0)
 
 
 def is_ttnn_float_type(tt_dtype) -> bool:
     match tt_dtype:
-        case ttnn.bfloat16 | ttnn.float32 | ttnn.bfloat8_b | ttnn.bfloat4_b:
+        case ttnn.bfloat16 | ttnn.float32 | ttnn.bfloat8_b | ttnn.bfloat4_b | ttnn.bfloat2_b:
             return True
         case _:
             return False
@@ -57,14 +58,16 @@ def test_to_dtype(height, width, from_dtype, to_dtype):
 
     assert output_tensor.dtype == to_dtype
     assert tuple(output_tensor.shape) == (height, width)
-    if to_dtype == ttnn.bfloat8_b or to_dtype == ttnn.bfloat4_b:
+    if to_dtype in (ttnn.bfloat8_b, ttnn.bfloat4_b, ttnn.bfloat2_b):
         assert output_tensor.layout == ttnn.TILE_LAYOUT
     else:
         assert output_tensor.layout == ttnn.ROW_MAJOR_LAYOUT
 
     # integers 0-9 are exactly representable in BFP8 (shared exponent), so exact equality holds for bf8
     output_tensor = ttnn.to_torch(output_tensor, dtype=torch_input_tensor.dtype)
-    if to_dtype == ttnn.bfloat4_b:
+    if to_dtype == ttnn.bfloat2_b:
+        assert_with_pcc(torch_input_tensor, output_tensor, bfloat2_pcc)
+    elif to_dtype == ttnn.bfloat4_b:
         assert_with_pcc(torch_input_tensor, output_tensor, bfloat4_pcc)
     else:
         assert_equal(torch_input_tensor, output_tensor)
@@ -84,7 +87,7 @@ def test_to_float_dtype(height, width, from_dtype, to_dtype):
 
     assert output_tensor.dtype == to_dtype
     assert tuple(output_tensor.shape) == (height, width)
-    if to_dtype == ttnn.bfloat8_b or to_dtype == ttnn.bfloat4_b:
+    if to_dtype in (ttnn.bfloat8_b, ttnn.bfloat4_b, ttnn.bfloat2_b):
         assert output_tensor.layout == ttnn.TILE_LAYOUT
     else:
         assert output_tensor.layout == ttnn.ROW_MAJOR_LAYOUT
@@ -99,7 +102,14 @@ def test_to_float_dtype(height, width, from_dtype, to_dtype):
         )
     else:
         # bf8 atol=0.008: rand([0,1)) input; bf8 ULP in this range is ~2^-7 ≈ 0.0078
-        assert_quality(torch_input_tensor, output_tensor, to_dtype, bf4_pcc=bfloat4_pcc, bf8_atol=0.008)
+        assert_quality(
+            torch_input_tensor,
+            output_tensor,
+            to_dtype,
+            bf2_pcc=bfloat2_pcc,
+            bf4_pcc=bfloat4_pcc,
+            bf8_atol=0.008,
+        )
 
 
 @pytest.mark.parametrize("height", [36])
@@ -108,12 +118,14 @@ def test_to_float_dtype(height, width, from_dtype, to_dtype):
 @pytest.mark.parametrize("from_dtype", ALL_TYPES)
 def test_to_dtype_unaligned_shape(height, width, from_dtype, to_dtype):
     if (
-        from_dtype == ttnn.bfloat4_b
+        from_dtype == ttnn.bfloat2_b
+        or from_dtype == ttnn.bfloat4_b
         or from_dtype == ttnn.bfloat8_b
+        or to_dtype == ttnn.bfloat2_b
         or to_dtype == ttnn.bfloat4_b
         or to_dtype == ttnn.bfloat8_b
     ):
-        pytest.skip("bfloat4_b and bfloat8_b require align shape divisible by tile")
+        pytest.skip("block-float dtypes require aligned shapes divisible by tile")
 
     torch_input_tensor = torch.randint(0, 10, (height, width), dtype=tt_dtype_to_torch_dtype[from_dtype])
 
@@ -128,7 +140,9 @@ def test_to_dtype_unaligned_shape(height, width, from_dtype, to_dtype):
 
     # integers 0-9 are exactly representable in BFP8 (shared exponent), so exact equality holds for bf8
     output_tensor = ttnn.to_torch(output_tensor, dtype=torch_input_tensor.dtype)
-    if to_dtype == ttnn.bfloat4_b:
+    if to_dtype == ttnn.bfloat2_b:
+        assert_with_pcc(torch_input_tensor, output_tensor, bfloat2_pcc)
+    elif to_dtype == ttnn.bfloat4_b:
         assert_with_pcc(torch_input_tensor, output_tensor, bfloat4_pcc)
     else:
         assert_equal(torch_input_tensor, output_tensor)
@@ -152,7 +166,9 @@ def test_to_dtype_with_tile_layout(height, width, from_dtype, to_dtype):
 
     # integers 0-9 are exactly representable in BFP8 (shared exponent), so exact equality holds for bf8
     output_tensor = ttnn.to_torch(output_tensor, dtype=torch_input_tensor.dtype)
-    if to_dtype == ttnn.bfloat4_b:
+    if to_dtype == ttnn.bfloat2_b:
+        assert_with_pcc(torch_input_tensor, output_tensor, bfloat2_pcc)
+    elif to_dtype == ttnn.bfloat4_b:
         assert_with_pcc(torch_input_tensor, output_tensor, bfloat4_pcc)
     else:
         assert_equal(torch_input_tensor, output_tensor)

@@ -82,6 +82,11 @@ def parse_args() -> argparse.Namespace:
         help="number of identical prefill passes before the measured/signposted pass",
     )
     parser.add_argument(
+        "--streaming-block-start",
+        type=int,
+        help="exercise the exact 128-token cache-backed block path at this aligned logical position",
+    )
+    parser.add_argument(
         "--decode-position",
         type=int,
         help="device current position; defaults to seq-len (non-default requires --skip-reference)",
@@ -114,10 +119,11 @@ def parse_args() -> argparse.Namespace:
 def main() -> None:
     args = parse_args()
     config = DeepSeekV4FlashConfig.from_json(args.checkpoint / "config.json")
-    decode_position = args.seq_len if args.decode_position is None else args.decode_position
+    streaming_end = args.seq_len if args.streaming_block_start is None else args.streaming_block_start + args.seq_len
+    decode_position = streaming_end if args.decode_position is None else args.decode_position
     if not 0 <= decode_position < args.max_context:
         raise ValueError(f"decode position {decode_position} outside max context {args.max_context}")
-    if decode_position != args.seq_len and not args.skip_reference:
+    if decode_position != streaming_end and not args.skip_reference:
         raise ValueError("a non-contiguous --decode-position requires --skip-reference")
     if args.batch_size <= 0:
         raise ValueError(f"batch size must be positive, got {args.batch_size}")
@@ -125,6 +131,13 @@ def main() -> None:
         raise ValueError("--debug-router currently requires --batch-size 1")
     if args.device_zero_input and not args.skip_reference:
         raise ValueError("--device-zero-input requires --skip-reference")
+    if args.streaming_block_start is not None:
+        if args.batch_size != 1 or args.seq_len != 128:
+            raise ValueError("--streaming-block-start requires --batch-size 1 and --seq-len 128")
+        if args.streaming_block_start < 0 or args.streaming_block_start % 128:
+            raise ValueError("--streaming-block-start must be a non-negative multiple of 128")
+        if args.streaming_block_start + args.seq_len > args.max_context:
+            raise ValueError("streaming block exceeds max context")
     if args.advancing_decode_steps < 0:
         raise ValueError("--advancing-decode-steps must be nonnegative")
     if args.advancing_decode_steps:
@@ -164,6 +177,7 @@ def main() -> None:
         "seed": args.seed,
         "minimum_pcc": args.minimum_pcc,
         "prefill_warmup_replays": args.prefill_warmup_replays,
+        "streaming_block_start": args.streaming_block_start,
         "decode_trace_replays": args.decode_trace_replays,
         "device_zero_input": args.device_zero_input,
         "advancing_decode_steps": args.advancing_decode_steps,
@@ -350,15 +364,47 @@ def main() -> None:
             decoder._compress_prefill = capture_compress_prefill
             decoder._gathered_attention = capture_gathered_attention
             decoder._hc_post = capture_hc_post
+
+        def execute_prefill():
+            if args.streaming_block_start is None:
+                return decoder.prefill_forward(hidden_tt, plan)
+            for prefix_start in range(0, args.streaming_block_start, args.seq_len):
+                prefix_positions = decoder._to_tt(
+                    torch.arange(prefix_start, prefix_start + args.seq_len, dtype=torch.int32).reshape(1, -1),
+                    dtype=ttnn.int32,
+                    layout=ttnn.ROW_MAJOR_LAYOUT,
+                )
+                decoder.prefill_forward_block(
+                    hidden_tt,
+                    plan.input_ids,
+                    prefix_positions,
+                    block_start=prefix_start,
+                )
+            positions = decoder._to_tt(
+                torch.arange(
+                    args.streaming_block_start,
+                    args.streaming_block_start + args.seq_len,
+                    dtype=torch.int32,
+                ).reshape(1, -1),
+                dtype=ttnn.int32,
+                layout=ttnn.ROW_MAJOR_LAYOUT,
+            )
+            return decoder.prefill_forward_block(
+                hidden_tt,
+                plan.input_ids,
+                positions,
+                block_start=args.streaming_block_start,
+            )
+
         for _ in range(args.prefill_warmup_replays):
-            decoder.prefill_forward(hidden_tt, plan)
+            execute_prefill()
             ttnn.synchronize_device(device)
         if args.flush_device_profiler:
             flush_device_profiler()
         ttnn.synchronize_device(device)
         signpost("PERF_PREFILL")
         forward_start = time.perf_counter()
-        actual_tt = decoder.prefill_forward(hidden_tt, plan)
+        actual_tt = execute_prefill()
         ttnn.synchronize_device(device)
         signpost("PERF_PREFILL_END")
         forward_seconds = time.perf_counter() - forward_start
@@ -495,7 +541,15 @@ def main() -> None:
                     lambda _module, inputs: reference_ffn_input_capture.append(inputs[0])
                 )
             reference_start = time.perf_counter()
-            expected, _ = reference.prefill_forward(hidden, input_ids, cache=reference_cache)
+            reference_hidden = hidden
+            reference_input_ids = input_ids
+            if args.streaming_block_start:
+                block_count = args.streaming_block_start // args.seq_len + 1
+                reference_hidden = torch.cat([hidden] * block_count, dim=1)
+                reference_input_ids = torch.cat([input_ids] * block_count, dim=1)
+            expected, _ = reference.prefill_forward(reference_hidden, reference_input_ids, cache=reference_cache)
+            if args.streaming_block_start:
+                expected = expected[:, -args.seq_len :]
             if hook is not None:
                 hook.remove()
                 attention_hook.remove()
@@ -537,7 +591,7 @@ def main() -> None:
                 decode_expected = reference.decode_forward(
                     decode_hidden,
                     decode_input_ids,
-                    args.seq_len,
+                    decode_position,
                     reference_cache,
                 )
                 if decode_attention_hook is not None:

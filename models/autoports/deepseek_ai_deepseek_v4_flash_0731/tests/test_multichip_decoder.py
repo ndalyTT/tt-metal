@@ -9,11 +9,14 @@ from types import SimpleNamespace
 
 import torch
 
+import ttnn
 from models.autoports.deepseek_ai_deepseek_v4_flash_0731.config import DeepSeekV4FlashConfig
 from models.autoports.deepseek_ai_deepseek_v4_flash_0731.tt.multichip_decoder import (
     CCL_NUM_LINKS,
     INDEXER_SEQUENCE_AXIS,
     MULTICHIP_STRATEGY,
+    QUIETBOX2_MIXED_BFP2_POLICY,
+    STOCK_PRECISION_POLICY,
     TARGET_MESH_SHAPE,
     TP_AXIS,
     TP_DEGREE,
@@ -56,6 +59,61 @@ def test_only_complete_quietbox_mesh_strategy_is_exposed() -> None:
     assert MULTICHIP_STRATEGY.experts == "top6_intermediate_tensor_parallel"
 
 
+def test_quantized_precision_policy_changes_only_routed_gate_up(monkeypatch) -> None:
+    module = __import__(
+        "models.autoports.deepseek_ai_deepseek_v4_flash_0731.tt.multichip_decoder",
+        fromlist=["MultichipDeepSeekSparseMoE"],
+    )
+    captured = []
+
+    def fake_moe(*args, **kwargs):
+        captured.append(kwargs)
+        return SimpleNamespace()
+
+    monkeypatch.setattr(module, "MultichipDeepSeekSparseMoE", fake_moe)
+    decoder = object.__new__(MultichipDecoder)
+    decoder.mesh_device = object()
+    decoder._prefix = "layers.0"
+    decoder.config = SimpleNamespace(
+        hidden_size=4096,
+        moe_intermediate_size=2048,
+        num_experts=256,
+        num_experts_per_tok=6,
+        swiglu_limit=7.0,
+    )
+    sentinel = object()
+    host = SimpleNamespace(
+        expert_w1=sentinel,
+        expert_w2=sentinel,
+        expert_w3=sentinel,
+        tensors={
+            "layers.0.ffn.shared_experts.w1.weight": sentinel,
+            "layers.0.ffn.shared_experts.w2.weight": sentinel,
+            "layers.0.ffn.shared_experts.w3.weight": sentinel,
+        },
+    )
+
+    decoder.deployment_precision = QUIETBOX2_MIXED_BFP2_POLICY
+    decoder._build_moe(host)
+    decoder.deployment_precision = STOCK_PRECISION_POLICY
+    decoder._build_moe(host)
+
+    assert captured[0]["routed_gate_up_dtype"] == ttnn.bfloat2_b
+    assert captured[0]["weights_dtype"] == ttnn.bfloat4_b
+    assert captured[1]["routed_gate_up_dtype"] == ttnn.bfloat4_b
+    assert captured[1]["weights_dtype"] == ttnn.bfloat4_b
+
+
+def test_shared_rope_and_precision_are_explicit_constructor_inputs() -> None:
+    constructor = inspect.getsource(MultichipDecoder.__init__)
+    build_moe = inspect.getsource(MultichipDecoder._build_moe)
+    assert "shared_rope is None" in constructor
+    assert "self.rope_cos, self.rope_sin, self.rope_trans = shared_rope" in constructor
+    assert "deployment_precision not in SUPPORTED_PRECISION_POLICIES" in constructor
+    assert "ttnn.bfloat2_b" in build_moe
+    assert "routed_gate_up_dtype=routed_gate_up_dtype" in build_moe
+
+
 def test_calculated_global_and_local_tensor_shapes() -> None:
     c = DeepSeekV4FlashConfig()
     assert tensor_parallel_shapes(c) == {
@@ -79,12 +137,15 @@ def test_attention_and_moe_each_have_one_explicit_ring_reduction() -> None:
     assert attention_source.count("_all_reduce_partial") == 1
     assert moe_source.count("_all_reduce_partial") == 1
     assert local_moe_source.count("_all_reduce_partial") == 0
-    assert "ttnn.Topology.Ring" in inspect.getsource(
+    helper_source = inspect.getsource(
         __import__(
             "models.autoports.deepseek_ai_deepseek_v4_flash_0731.tt.multichip_decoder",
             fromlist=["_all_reduce_partial"],
         )._all_reduce_partial
     )
+    assert "ttnn.Topology.Ring" in helper_source
+    assert "os.environ" not in helper_source
+    assert 'ccl_dtype: str = "bf16"' in helper_source
 
 
 def test_moe_collective_occurs_once_after_all_chunks(monkeypatch) -> None:
@@ -94,12 +155,17 @@ def test_moe_collective_occurs_once_after_all_chunks(monkeypatch) -> None:
     )
     decoder = object.__new__(MultichipDecoder)
     decoder.moe = SimpleNamespace(_shared_dram_programs={}, use_shared_dram_sharding=False)
+    decoder.ccl_dtype = "bf16"
     partial = object()
     calls = []
     monkeypatch.setattr(OptimizedDecoder, "_moe_forward", lambda self, x, ids: partial, raising=False)
-    monkeypatch.setattr(module, "_all_reduce_partial", lambda value, persistent=None: calls.append(value) or "reduced")
+    monkeypatch.setattr(
+        module,
+        "_all_reduce_partial",
+        lambda value, persistent=None, *, ccl_dtype: calls.append((value, ccl_dtype)) or "reduced",
+    )
     assert decoder._moe_forward("hidden", "ids") == "reduced"
-    assert calls == [partial]
+    assert calls == [(partial, "bf16")]
 
 
 def test_runtime_reshapes_use_rank_local_tensor_dimensions() -> None:
@@ -129,6 +195,25 @@ def test_replicated_indexer_does_not_treat_tp_as_sequence_parallel() -> None:
     source = inspect.getsource(MultichipDecoder._indexer_topk)
     assert "seq_shard_axes=[INDEXER_SEQUENCE_AXIS]" in source
     assert "chunk_start_idx=index_bank.shape[2] - 32" in source
+
+
+def test_streaming_prefill_batches_attention_and_preserves_ring_boundaries() -> None:
+    forward = inspect.getsource(MultichipDecoder.prefill_forward_block)
+    attention = inspect.getsource(MultichipDecoder._attention_streaming_block)
+    boundary = inspect.getsource(MultichipDecoder._streaming_csa_boundary_entries)
+
+    assert "_attention_streaming_block(" in forward
+    assert "_attention_decode(" not in forward
+    assert "for chunk_start in range(0, seq_len, 32)" in attention
+    assert "previous_count = min(block_start, c.sliding_window)" in attention
+    assert "current_local = ttnn.typecast(current_local, previous_local.dtype)" in attention
+    assert "ttnn.concat([previous_local, current_local], dim=2)" in attention
+    assert "_streaming_fill_page_aligned(self.cache.local, cached_kv, block_start)" in attention
+    assert "self._streaming_fill_page_aligned(self.cache.compressed, compressed, entry_start)" in attention
+    assert "self._streaming_fill_page_aligned(self.cache.indexer, index_entries, entry_start)" in attention
+    assert "torch.arange(block_start - 4, block_start" in boundary
+    assert "current = ttnn.typecast(current, previous.dtype)" in boundary
+    assert "block_start // self.kind.compress_ratio" in boundary
 
 
 def test_moe_preserves_indexed_top6_active_expert_execution() -> None:
@@ -193,10 +278,11 @@ def test_optimized_multichip_defaults_preserve_replicated_sparse_contract() -> N
     assert 'os.environ.get("DSV4_SHARED_DOWN_BLOCK", "4")' in shared
     assert 'os.environ.get("DSV4_RESIDUAL_LAYOUT", "replicated")' in constructor
     assert 'os.environ.get("DSV4_ATTENTION_CCL_PLACEMENT", "post_matmul_allreduce")' in constructor
+    assert "self.experimental_policy_overrides" in constructor
     assert 'os.environ.get("DSV4_MULTICHIP_MOE_PROJECTION", "packed")' in inspect.getsource(
         MultichipDeepSeekSparseMoE.__init__
     )
-    assert "return _all_reduce_partial(partial, persistent)" in moe_forward
+    assert "return _all_reduce_partial(partial, persistent, ccl_dtype=self.ccl_dtype)" in moe_forward
     assert "reduce_scatter" in moe_forward
 
 

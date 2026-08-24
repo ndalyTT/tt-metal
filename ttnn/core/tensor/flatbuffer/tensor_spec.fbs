@@ -83,7 +83,8 @@ enum DataType : ubyte {
     UInt16 = 6,
     Int32 = 7,
     Int8 = 8,
-    Invalid = 9
+    BFloat2B = 9,
+    Invalid = 10
 }
 
 table RowMajorPageConfig {}

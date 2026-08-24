@@ -15,7 +15,6 @@ import ttnn
 import torch
 import numpy as np
 
-
 # Dictionaries for converting dtypes
 tt_dtype_to_torch_dtype = {
     ttnn.uint8: torch.uint8,
@@ -25,6 +24,7 @@ tt_dtype_to_torch_dtype = {
     ttnn.int32: torch.int32,
     ttnn.float32: torch.float,
     ttnn.bfloat16: torch.bfloat16,
+    ttnn.bfloat2_b: torch.float,
     ttnn.bfloat8_b: torch.float,
     ttnn.bfloat4_b: torch.float,
     # FP8_E4M3 maps to torch.float because the ttnn dlpack importer does not yet
@@ -41,6 +41,7 @@ tt_dtype_to_np_dtype = {
     ttnn.int8: np.byte,
     ttnn.int32: np.int32,
     ttnn.float32: np.float32,
+    ttnn.bfloat2_b: np.float32,
     ttnn.bfloat8_b: np.float32,
     ttnn.bfloat4_b: np.float32,
 }

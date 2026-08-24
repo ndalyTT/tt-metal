@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "checkpoint": "/home/ttuser/deepseekv4flash/model_assets/DeepSeek-V4-Flash-0731",
+  "isls": [
+    1024
+  ],
+  "osl": 2,
+  "warmup_output_tokens": 2,
+  "methodology": {
+    "batch_size": 1,
+    "concurrency": 1,
+    "prefix_caching": false,
+    "exact_token_prompts": true,
+    "model_loads": 1,
+    "warmup": "one excluded request at each ISL",
+    "ttft": "vLLM RequestStateStats.first_token_latency",
+    "tpot": "(last_token_ts-first_token_ts)/(OSL-1)",
+    "e2el": "wall time around synchronous LLM.generate",
+    "tokens_per_second_per_user": "1000/tpot_ms",
+    "ttft_percent_of_e2el": "100*ttft_ms/e2el_ms"
+  },
+  "deployment": {
+    "max_model_len": 131072,
+    "max_num_seqs": 1,
+    "max_num_batched_tokens": 131072,
+    "block_size": 128,
+    "sample_on_device_mode": "all",
+    "trace_mode": "all",
+    "mesh": [
+      4,
+      1
+    ]
+  },
+  "results": [
+    {
+      "isl": 1024,
+      "osl": 2,
+      "ttft_ms": 22482.330322265625,
+      "tpot_ms": 1584.5990299712867,
+      "e2el_ms": 24067.14441103395,
+      "tokens_per_second_per_user": 0.6310744744164839,
+      "ttft_percent_of_e2el": 93.41503062556211,
+      "output_token_ids_sha256": "c2626f52acb581ea4cccfe7be66edffce5b514d48779cfb043d322d6e1d87685",
+      "first_output_token_id": 305,
+      "last_output_token_id": 103764,
+      "finish_reason": "length",
+      "raw_vllm_metrics": {
+        "arrival_time": 1787582948.4693975,
+        "queued_ts": 634332.858205736,
+        "scheduled_ts": 634332.858215465,
+        "first_token_ts": 634355.339631923,
+        "last_token_ts": 634356.924230953,
+        "first_token_latency": 22.482330322265625,
+        "num_generation_tokens": 2,
+        "is_corrupted": false
+      },
+      "warmup_wall_seconds": 38.6534767979756
+    }
+  ],
+  "startup_seconds": 1469.9941596949939,
+  "completed_isls": [
+    1024
+  ]
+}

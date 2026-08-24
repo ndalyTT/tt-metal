@@ -24,7 +24,13 @@ import ttnn
 from models.common.lightweightmodule import LightweightModule
 
 from ..config import AttentionKind, DeepSeekV4FlashConfig
-from .functional_decoder import ATTENTION_MASK_VALUE, HostLayerWeights, PrefillPlan, _round_up
+from .functional_decoder import (
+    ATTENTION_MASK_VALUE,
+    HCA_CACHE_GATHER_CHUNK_ROWS,
+    HostLayerWeights,
+    PrefillPlan,
+    _round_up,
+)
 from .optimized_decoder import (
     DecoderCache,
     DecodeTrace,
@@ -40,6 +46,9 @@ TP_AXIS = 0
 CCL_NUM_LINKS = 2
 INDEXER_SEQUENCE_AXIS = 1
 CACHE_BFP8_TILE_BYTES = 1088
+STOCK_PRECISION_POLICY = "stock"
+QUIETBOX2_MIXED_BFP2_POLICY = "quietbox2_mixed_bfp2"
+SUPPORTED_PRECISION_POLICIES = (STOCK_PRECISION_POLICY, QUIETBOX2_MIXED_BFP2_POLICY)
 
 
 @dataclass(frozen=True)
@@ -371,10 +380,11 @@ class _FusedDecodeMatmulAllReduce:
 def _all_reduce_partial(
     tensor: ttnn.Tensor,
     persistent_decode: _PersistentDecodeAllReduce | None = None,
+    *,
+    ccl_dtype: str = "bf16",
 ) -> ttnn.Tensor:
     """Turn a row-parallel partial into the replicated layer-boundary value."""
 
-    ccl_dtype = os.environ.get("DSV4_MULTICHIP_CCL_DTYPE", "bf16")
     if ccl_dtype not in {"bf16", "bfp8"}:
         raise ValueError(f"unknown multichip CCL dtype experiment {ccl_dtype!r}")
     if persistent_decode is not None and tensor.shape[2] == 1:
@@ -411,6 +421,7 @@ class MultichipDeepSeekSparseMoE:
         top_k: int,
         limit: float,
         weights_dtype: ttnn.DataType = ttnn.bfloat4_b,
+        routed_gate_up_dtype: ttnn.DataType | None = None,
     ) -> None:
         if intermediate_size % TP_DEGREE:
             raise ValueError(f"expert width {intermediate_size} must be divisible by TP={TP_DEGREE}")
@@ -428,6 +439,14 @@ class MultichipDeepSeekSparseMoE:
         self.num_experts = num_experts
         self.top_k = top_k
         self.limit = limit
+        self.weights_dtype = weights_dtype
+        self.routed_gate_up_dtype = weights_dtype if routed_gate_up_dtype is None else routed_gate_up_dtype
+        if self.weights_dtype != ttnn.bfloat4_b:
+            raise ValueError(f"routed down and shared experts require BFLOAT4_B, got {self.weights_dtype}")
+        if self.routed_gate_up_dtype not in {ttnn.bfloat2_b, ttnn.bfloat4_b}:
+            raise ValueError(
+                "routed gate/up experts require BFLOAT2_B or BFLOAT4_B, " f"got {self.routed_gate_up_dtype}"
+            )
         self.projection_experiment = os.environ.get("DSV4_MULTICHIP_MOE_PROJECTION", "packed")
         if self.projection_experiment not in {"packed", "separate"}:
             raise ValueError(f"unknown multichip MoE projection experiment {self.projection_experiment!r}")
@@ -439,12 +458,12 @@ class MultichipDeepSeekSparseMoE:
             packer_l1_acc=True,
         )
 
-        def upload(weight: torch.Tensor, shard_dim: int) -> ttnn.Tensor:
+        def upload(weight: torch.Tensor, shard_dim: int, dtype: ttnn.DataType) -> ttnn.Tensor:
             return ttnn.from_torch(
                 weight.contiguous(),
                 device=mesh_device,
                 mesh_mapper=_flat_shard_mapper(mesh_device, shard_dim),
-                dtype=weights_dtype,
+                dtype=dtype,
                 layout=ttnn.TILE_LAYOUT,
                 memory_config=ttnn.DRAM_MEMORY_CONFIG,
             )
@@ -464,14 +483,14 @@ class MultichipDeepSeekSparseMoE:
                 ],
                 dim=-1,
             )
-            self.routed_gate_up = upload(routed_gate_up.unsqueeze(0), -1)
+            self.routed_gate_up = upload(routed_gate_up.unsqueeze(0), -1, self.routed_gate_up_dtype)
             self.routed_gate = None
             self.routed_up = None
         else:
             self.routed_gate_up = None
-            self.routed_gate = upload(routed_gate.unsqueeze(0), -1)
-            self.routed_up = upload(routed_up.unsqueeze(0), -1)
-        self.routed_down = upload(expert_w2.transpose(-2, -1).unsqueeze(0), -2)
+            self.routed_gate = upload(routed_gate.unsqueeze(0), -1, self.routed_gate_up_dtype)
+            self.routed_up = upload(routed_up.unsqueeze(0), -1, self.routed_gate_up_dtype)
+        self.routed_down = upload(expert_w2.transpose(-2, -1).unsqueeze(0), -2, self.weights_dtype)
         shared_gate = shared_w1.transpose(-2, -1)
         shared_up = shared_w3.transpose(-2, -1)
         shared_gate_chunks = shared_gate.chunk(TP_DEGREE, dim=-1)
@@ -484,14 +503,14 @@ class MultichipDeepSeekSparseMoE:
                 ],
                 dim=-1,
             )
-            self.shared_gate_up = upload(shared_gate_up, -1)
+            self.shared_gate_up = upload(shared_gate_up, -1, self.weights_dtype)
             self.shared_gate = None
             self.shared_up = None
         else:
             self.shared_gate_up = None
-            self.shared_gate = upload(shared_gate, -1)
-            self.shared_up = upload(shared_up, -1)
-        self.shared_down = upload(shared_w2.transpose(-2, -1), -2)
+            self.shared_gate = upload(shared_gate, -1, self.weights_dtype)
+            self.shared_up = upload(shared_up, -1, self.weights_dtype)
+        self.shared_down = upload(shared_w2.transpose(-2, -1), -2, self.weights_dtype)
 
         gate_grid = (8, int(os.environ.get("DSV4_ROUTED_GATE_GRID_Y", "2")))
         gate_block = int(os.environ.get("DSV4_ROUTED_GATE_BLOCK", "16"))
@@ -766,7 +785,10 @@ class MultichipDecoder(OptimizedDecoder):
         weights_dtype: ttnn.DataType = ttnn.bfloat16,
         max_batch_size: int = 1,
         optimization_profile: str | None = None,
+        deployment_precision: str = STOCK_PRECISION_POLICY,
+        shared_rope: tuple[ttnn.Tensor, ttnn.Tensor, ttnn.Tensor] | None = None,
     ) -> None:
+        self.experimental_policy_overrides = tuple(sorted(name for name in os.environ if name.startswith("DSV4_")))
         profile = optimization_profile or os.environ.get("DSV4_OPT_PROFILE", "optimized")
         if profile != "optimized":
             raise ValueError(
@@ -774,6 +796,12 @@ class MultichipDecoder(OptimizedDecoder):
             )
         if weights_dtype != ttnn.bfloat16:
             raise ValueError("multichip decoder requires the optimized baseline's BF16 stable-weight upload")
+        if deployment_precision not in SUPPORTED_PRECISION_POLICIES:
+            raise ValueError(
+                f"unknown multichip precision policy {deployment_precision!r}; "
+                f"expected one of {SUPPORTED_PRECISION_POLICIES}"
+            )
+        self.deployment_precision = deployment_precision
         self.optimization_policy = optimization_policy(profile)
         self._sinkhorn_iters = self.optimization_policy.sinkhorn_iters
 
@@ -797,6 +825,9 @@ class MultichipDecoder(OptimizedDecoder):
         self.max_context = self.config.max_position_embeddings if max_context is None else max_context
         self.geometry = self.config.cache_geometry(layer_idx, self.max_context)
         self.weights_dtype = weights_dtype
+        self.ccl_dtype = os.environ.get("DSV4_MULTICHIP_CCL_DTYPE", "bf16")
+        if self.ccl_dtype not in {"bf16", "bfp8"}:
+            raise ValueError(f"unknown multichip CCL dtype experiment {self.ccl_dtype!r}")
         self._mapper = ttnn.ReplicateTensorToMesh(mesh_device)
         self._prefix = f"layers.{layer_idx}"
         self.compute_kernel_config = ttnn.init_device_compute_kernel_config(
@@ -849,7 +880,10 @@ class MultichipDecoder(OptimizedDecoder):
         self._grouped_o_a_split_program: ttnn.MatmulMultiCoreReuseMultiCastDRAMShardedProgramConfig | None = None
 
         self._upload_dense_weights(host_weights.tensors)
-        self._upload_rope()
+        if shared_rope is None:
+            self._upload_rope()
+        else:
+            self.rope_cos, self.rope_sin, self.rope_trans = shared_rope
         self.cache = self._allocate_cache(local_page_permutation, compressed_page_permutation)
         self.moe = self._build_moe(host_weights)
         if self.topology_experiment in {"shared_dram_sharded", "grouped_o_a_split_shared_dram"}:
@@ -1109,6 +1143,9 @@ class MultichipDecoder(OptimizedDecoder):
 
     def _build_moe(self, host: HostLayerWeights) -> MultichipDeepSeekSparseMoE:
         p = self._prefix
+        routed_gate_up_dtype = (
+            ttnn.bfloat2_b if self.deployment_precision == QUIETBOX2_MIXED_BFP2_POLICY else ttnn.bfloat4_b
+        )
         return MultichipDeepSeekSparseMoE(
             self.mesh_device,
             host.expert_w1,
@@ -1123,6 +1160,7 @@ class MultichipDecoder(OptimizedDecoder):
             top_k=self.config.num_experts_per_tok,
             limit=self.config.swiglu_limit,
             weights_dtype=ttnn.bfloat4_b,
+            routed_gate_up_dtype=routed_gate_up_dtype,
         )
 
     def _allocate_cache(
@@ -1222,7 +1260,7 @@ class MultichipDecoder(OptimizedDecoder):
                     memory_config=ttnn.DRAM_MEMORY_CONFIG,
                 )
             persistent = getattr(self, "_moe_decode_all_reduce", None)
-            return _all_reduce_partial(partial, persistent)
+            return _all_reduce_partial(partial, persistent, ccl_dtype=self.ccl_dtype)
         finally:
             self.moe.use_shared_dram_sharding = False
 
@@ -1646,6 +1684,537 @@ class MultichipDecoder(OptimizedDecoder):
         attention = self._rope(attention, *rope, inverse=True)
         return self._grouped_output_projection(attention, plan.seq_len)
 
+    def _streaming_fill_page_aligned(
+        self,
+        cache: PagedTensor,
+        value: ttnn.Tensor,
+        logical_start: int,
+    ) -> None:
+        """Fill a page-aligned logical cache interval through its page table."""
+
+        page_size = self.config.page_size
+        row_count = int(value.shape[2])
+        if logical_start % page_size or row_count % page_size:
+            raise ValueError(f"streaming cache fill must be page aligned, got start={logical_start}, rows={row_count}")
+        first_page = logical_start // page_size
+        page_count = row_count // page_size
+        page_table = ttnn.slice(
+            cache.page_table,
+            [0, first_page],
+            [1, first_page + page_count],
+        )
+        self._paged_fill_cache(cache, value, page_table)
+
+    def _streaming_raw_plan(
+        self,
+        input_ids: ttnn.Tensor,
+        position_ids: ttnn.Tensor,
+        block_start: int,
+    ) -> PrefillPlan:
+        """Describe only the bounded raw-compressor tail of one 128-token block."""
+
+        seq_len = int(input_ids.shape[-1])
+        page_size = self.config.page_size
+        raw_rows = (
+            2 * self.kind.compress_ratio if self.kind.attention is AttentionKind.CSA else self.kind.compress_ratio
+        )
+        fill_length = min(seq_len, _round_up(raw_rows, page_size))
+        fill_start = seq_len - fill_length
+        logical_start = block_start + fill_start
+        if logical_start % page_size:
+            raise ValueError(f"raw compressor fill start {logical_start} is not page aligned")
+        first_page = logical_start // page_size
+        page_count = fill_length // page_size
+        compressor_page_table = ttnn.slice(
+            self.cache.compressor_kv.page_table,
+            [0, first_page],
+            [1, first_page + page_count],
+        )
+        local_page_table = ttnn.slice(
+            self.cache.local.page_table,
+            [0, block_start // page_size],
+            [1, (block_start + seq_len) // page_size],
+        )
+        return PrefillPlan(
+            seq_len,
+            position_ids,
+            input_ids,
+            (),
+            local_page_table,
+            0,
+            seq_len,
+            None,
+            compressor_page_table,
+            fill_start,
+            fill_length,
+        )
+
+    def _streaming_csa_boundary_entries(
+        self,
+        block_start: int,
+    ) -> tuple[ttnn.Tensor, ttnn.Tensor, ttnn.Tensor] | None:
+        """Rebuild CSA's first entry from the previous and current four-token halves."""
+
+        if self.kind.attention is not AttentionKind.CSA or block_start == 0:
+            return None
+        projections = getattr(self, "_fused_prefill_projections", {})
+        try:
+            attention_kv, attention_score = projections[(id(self.comp_kv), id(self.comp_gate))]
+            index_kv, index_score = projections[(id(self.index_comp_kv), id(self.index_comp_gate))]
+        except KeyError as exc:
+            raise RuntimeError("CSA boundary repair escaped the fused prefill projections") from exc
+
+        previous_positions = self._to_tt(
+            torch.arange(block_start - 4, block_start, dtype=torch.int32).reshape(1, -1),
+            dtype=ttnn.int32,
+            layout=ttnn.ROW_MAJOR_LAYOUT,
+        )
+        previous = self._cache_rows(self.cache.compressor_kv, previous_positions)
+        current = ttnn.concat(
+            [
+                ttnn.slice(attention_kv, [0, 0, 0, 0], [1, 1, 4, attention_kv.shape[-1]]),
+                ttnn.slice(attention_score, [0, 0, 0, 0], [1, 1, 4, attention_score.shape[-1]]),
+                ttnn.slice(index_kv, [0, 0, 0, 0], [1, 1, 4, index_kv.shape[-1]]),
+                ttnn.slice(index_score, [0, 0, 0, 0], [1, 1, 4, index_score.shape[-1]]),
+            ],
+            dim=-1,
+        )
+        current = ttnn.reshape(current, [1, 4, current.shape[-1]])
+        if current.dtype != previous.dtype:
+            current = ttnn.typecast(current, previous.dtype)
+        raw = ttnn.concat([previous, current], dim=1)
+        entry_position = self._to_tt(
+            torch.tensor([block_start], dtype=torch.int32),
+            dtype=ttnn.int32,
+            layout=ttnn.ROW_MAJOR_LAYOUT,
+        )
+        cos, sin = self._rope_values(entry_position)
+
+        def pool(
+            offset: int,
+            kv_width: int,
+            score_width: int,
+            width: int,
+            norm: ttnn.Tensor,
+            *,
+            rotate_hadamard: bool,
+        ) -> tuple[ttnn.Tensor, int]:
+            history_kv = ttnn.slice(raw, [0, 0, offset], [1, 8, offset + kv_width])
+            offset += kv_width
+            history_score = ttnn.slice(raw, [0, 0, offset], [1, 8, offset + score_width])
+            offset += score_width
+            previous_kv = ttnn.slice(history_kv, [0, 0, 0], [1, 4, width])
+            current_kv = ttnn.slice(history_kv, [0, 4, width], [1, 8, 2 * width])
+            previous_score = ttnn.slice(history_score, [0, 0, 0], [1, 4, width])
+            current_score = ttnn.slice(history_score, [0, 4, width], [1, 8, 2 * width])
+            history_kv = ttnn.concat([previous_kv, current_kv], dim=1)
+            history_score = ttnn.concat([previous_score, current_score], dim=1)
+            pooled = ttnn.sum(
+                ttnn.mul(history_kv, ttnn.softmax(history_score, dim=1)),
+                dim=1,
+                keepdim=True,
+            )
+            pooled = ttnn.rms_norm(
+                ttnn.reshape(pooled, [1, 1, 1, width]),
+                weight=norm,
+                epsilon=self.config.rms_norm_eps,
+            )
+            pooled = self._rope(pooled, cos, sin)
+            if rotate_hadamard:
+                pooled = ttnn.matmul(pooled, self.index_hadamard)
+            return pooled, offset
+
+        attention_entry, offset = pool(
+            0,
+            self.comp_kv.shape[-1],
+            self.comp_gate.shape[-1],
+            self.config.head_dim,
+            self.comp_norm,
+            rotate_hadamard=False,
+        )
+        index_entry, offset = pool(
+            offset,
+            self.index_comp_kv.shape[-1],
+            self.index_comp_gate.shape[-1],
+            self.config.index_head_dim,
+            self.index_comp_norm,
+            rotate_hadamard=True,
+        )
+        if offset != raw.shape[-1]:
+            raise RuntimeError(f"CSA boundary repair consumed {offset} of {raw.shape[-1]} packed columns")
+        entry = self._to_tt(
+            torch.tensor([block_start // self.kind.compress_ratio], dtype=torch.int32),
+            dtype=ttnn.int32,
+            layout=ttnn.ROW_MAJOR_LAYOUT,
+        )
+        return attention_entry, index_entry, entry
+
+    def _attention_from_streaming_rows(
+        self,
+        q: ttnn.Tensor,
+        gathered: ttnn.Tensor,
+        mask: ttnn.Tensor,
+    ) -> ttnn.Tensor:
+        """Apply sink-aware attention to a query-specific gathered KV tensor."""
+
+        q_len = int(q.shape[2])
+        padded_k = _round_up(int(gathered.shape[2]), 128)
+        if padded_k != gathered.shape[2]:
+            padding = padded_k - gathered.shape[2]
+            gathered = ttnn.pad(gathered, [(0, 0), (0, 0), (0, padding), (0, 0)], 0.0)
+            mask = ttnn.pad(mask, [(0, 0), (0, 0), (0, 0), (0, padding)], ATTENTION_MASK_VALUE)
+        mask = ttnn.to_layout(mask, ttnn.TILE_LAYOUT)
+        q_batched = ttnn.permute(q, (0, 2, 1, 3))
+        logits = ttnn.matmul(
+            q_batched,
+            ttnn.permute(gathered, (1, 0, 3, 2)),
+            dtype=ttnn.bfloat16,
+            compute_kernel_config=self.compute_kernel_config,
+        )
+        logits = ttnn.add(
+            ttnn.mul(logits, self.config.head_dim**-0.5),
+            ttnn.permute(mask, (1, 0, 2, 3)),
+        )
+        sink = ttnn.repeat(ttnn.permute(self.attention_sink, (0, 2, 1, 3)), [1, q_len, 1, 1])
+        probabilities = ttnn.softmax(
+            ttnn.concat([logits, sink], dim=-1),
+            dim=-1,
+            compute_kernel_config=self.compute_kernel_config,
+            numeric_stable=True,
+        )
+        probabilities = ttnn.slice(
+            probabilities,
+            [0, 0, 0, 0],
+            [1, q_len, self.config.num_attention_heads // TP_DEGREE, padded_k],
+        )
+        output = ttnn.matmul(
+            probabilities,
+            ttnn.permute(gathered, (1, 0, 2, 3)),
+            dtype=ttnn.bfloat16,
+            compute_kernel_config=self.compute_kernel_config,
+        )
+        return ttnn.permute(output, (0, 2, 1, 3))
+
+    def _attention_streaming_block(
+        self,
+        x: ttnn.Tensor,
+        input_ids: ttnn.Tensor,
+        position_ids: ttnn.Tensor,
+        block_start: int,
+    ) -> ttnn.Tensor:
+        """Run an exact 128-token block with bounded, cache-backed KV banks."""
+
+        c = self.config
+        seq_len = int(input_ids.shape[-1])
+        _, q, kv, rope = self._project_q_kv(x, position_ids)
+        compressed = index_entries = None
+        if self.kind.compress_ratio:
+            compressed = self._compress_prefill(
+                x,
+                position_ids,
+                self.comp_kv,
+                self.comp_gate,
+                self.comp_ape,
+                self.comp_norm,
+                c.head_dim,
+                rotate_hadamard=False,
+            )
+        if self.kind.attention is AttentionKind.CSA:
+            index_entries = self._compress_prefill(
+                x,
+                position_ids,
+                self.index_comp_kv,
+                self.index_comp_gate,
+                self.index_comp_ape,
+                self.index_comp_norm,
+                c.index_head_dim,
+                rotate_hadamard=True,
+            )
+        boundary_entries = self._streaming_csa_boundary_entries(block_start)
+
+        # Save the previous 128-row tile-aligned window before the cyclic local
+        # cache write can reuse their physical pages.  Current-block KV is
+        # explicitly converted once to the same cache dtype used by the fill,
+        # so attention and later decode observe the identical quantized rows.
+        previous_count = min(block_start, c.sliding_window)
+        previous_local = None
+        if previous_count:
+            previous_positions = self._to_tt(
+                torch.arange(block_start - previous_count, block_start, dtype=torch.int32).reshape(1, -1),
+                dtype=ttnn.int32,
+                layout=ttnn.ROW_MAJOR_LAYOUT,
+            )
+            previous_local = self._cache_rows(self.cache.local, previous_positions)
+            previous_local = ttnn.reshape(previous_local, [1, 1, previous_count, c.head_dim])
+        cached_kv = (
+            kv if kv.dtype == self.cache.local.tensor.dtype else ttnn.typecast(kv, self.cache.local.tensor.dtype)
+        )
+        current_local = cached_kv
+        if previous_local is not None and current_local.dtype != previous_local.dtype:
+            current_local = ttnn.typecast(current_local, previous_local.dtype)
+        local_bank = current_local if previous_local is None else ttnn.concat([previous_local, current_local], dim=2)
+        local_bank = ttnn.reshape(local_bank, [previous_count + seq_len, c.head_dim])
+        local_bank_start = block_start - previous_count
+        self._streaming_fill_page_aligned(self.cache.local, cached_kv, block_start)
+        if self.kind.attention is AttentionKind.HCA:
+            entry = self._to_tt(
+                torch.tensor([block_start // self.kind.compress_ratio], dtype=torch.int32),
+                dtype=ttnn.int32,
+                layout=ttnn.ROW_MAJOR_LAYOUT,
+            )
+            self._paged_update(self.cache.compressed, compressed, entry)
+        elif self.kind.attention is AttentionKind.CSA:
+            entry_start = block_start // self.kind.compress_ratio
+            self._streaming_fill_page_aligned(self.cache.compressed, compressed, entry_start)
+            self._streaming_fill_page_aligned(self.cache.indexer, index_entries, entry_start)
+
+        if self.kind.compress_ratio:
+            raw_plan = self._streaming_raw_plan(input_ids, position_ids, block_start)
+            self._fill_raw_prefill_state(
+                x,
+                position_ids,
+                self.comp_kv,
+                self.comp_gate,
+                self.comp_ape,
+                self.cache.compressor_kv,
+                self.cache.compressor_score,
+                raw_plan,
+            )
+            if self.kind.attention is AttentionKind.CSA:
+                self._fill_raw_prefill_state(
+                    x,
+                    position_ids,
+                    self.index_comp_kv,
+                    self.index_comp_gate,
+                    self.index_comp_ape,
+                    self.cache.indexer_compressor_kv,
+                    self.cache.indexer_compressor_score,
+                    raw_plan,
+                )
+        if boundary_entries is not None:
+            attention_entry, index_entry, entry = boundary_entries
+            self._paged_update(self.cache.compressed, attention_entry, entry)
+            self._paged_update(self.cache.indexer, index_entry, entry)
+
+        hca_bank = index_bank = index_ordinals = None
+        total_entries = 0
+        if self.kind.attention is AttentionKind.HCA:
+            total_entries = (block_start + seq_len) // self.kind.compress_ratio
+            logical = self._to_tt(
+                torch.arange(total_entries, dtype=torch.int32).reshape(1, -1),
+                dtype=ttnn.int32,
+                layout=ttnn.ROW_MAJOR_LAYOUT,
+            )
+            hca_bank = self._cache_rows(self.cache.compressed, logical)
+        elif self.kind.attention is AttentionKind.CSA:
+            total_entries = (block_start + seq_len) // self.kind.compress_ratio
+            score_rows = _round_up(max(c.index_topk, total_entries), 32)
+            stored_rows = min(score_rows, self.cache.indexer.rows)
+            physical_index = ttnn.reshape(
+                self.cache.indexer.tensor,
+                [1, 1, self.cache.indexer.rows, c.index_head_dim],
+            )
+            physical_index = ttnn.slice(
+                physical_index,
+                [0, 0, 0, 0],
+                [1, 1, stored_rows, c.index_head_dim],
+            )
+            guard_rows = score_rows - stored_rows + 32
+            guard = ttnn.slice(
+                self.decode_index_guard,
+                [0, 0, 0, 0],
+                [1, 1, guard_rows, c.index_head_dim],
+            )
+            index_bank = ttnn.concat([physical_index, guard], dim=2)
+            index_ordinals = ttnn.slice(
+                self.decode_index_ordinals,
+                [0, 0],
+                [1, score_rows + 32],
+            )
+
+        outputs = []
+        local_heads = c.num_attention_heads // TP_DEGREE
+        offsets = torch.arange(1 - c.sliding_window, 1, dtype=torch.int32).reshape(1, -1)
+        for chunk_start in range(0, seq_len, 32):
+            chunk_end = chunk_start + 32
+            q_chunk = ttnn.slice(q, [0, 0, chunk_start, 0], [1, local_heads, chunk_end, c.head_dim])
+            q_positions = torch.arange(
+                block_start + chunk_start,
+                block_start + chunk_end,
+                dtype=torch.int32,
+            ).reshape(-1, 1)
+            local_indices = q_positions + offsets
+            local_valid = local_indices >= 0
+            local_indices = local_indices.clamp(min=0)
+            local_indices = local_indices - local_bank_start
+            local_indices_tt = self._to_tt(
+                local_indices,
+                dtype=ttnn.int32,
+                layout=ttnn.ROW_MAJOR_LAYOUT,
+            )
+            local_rows = ttnn.embedding(
+                ttnn.typecast(local_indices_tt, ttnn.uint32),
+                local_bank,
+                layout=ttnn.TILE_LAYOUT,
+            )
+            gathered = ttnn.reshape(local_rows, [32, 1, c.sliding_window, c.head_dim])
+            local_mask = torch.zeros_like(local_indices, dtype=torch.float32).masked_fill(
+                ~local_valid,
+                ATTENTION_MASK_VALUE,
+            )
+            mask = self._to_tt(
+                local_mask.reshape(32, 1, 1, c.sliding_window),
+                dtype=ttnn.bfloat16,
+            )
+
+            if self.kind.attention is AttentionKind.HCA:
+                repeated_hca = ttnn.repeat(
+                    ttnn.reshape(hca_bank, [1, 1, total_entries, c.head_dim]),
+                    [32, 1, 1, 1],
+                )
+                counts = torch.div(
+                    q_positions.squeeze(1) + 1,
+                    self.kind.compress_ratio,
+                    rounding_mode="floor",
+                )
+                ordinals = torch.arange(total_entries, dtype=torch.int32).reshape(1, -1)
+                compressed_valid = ordinals < counts.reshape(-1, 1)
+                compressed_mask = torch.zeros_like(compressed_valid, dtype=torch.float32).masked_fill(
+                    ~compressed_valid,
+                    ATTENTION_MASK_VALUE,
+                )
+                gathered = ttnn.concat([gathered, repeated_hca], dim=2)
+                mask = ttnn.concat(
+                    [
+                        mask,
+                        self._to_tt(
+                            compressed_mask.reshape(32, 1, 1, total_entries),
+                            dtype=ttnn.bfloat16,
+                        ),
+                    ],
+                    dim=-1,
+                )
+            elif self.kind.attention is AttentionKind.CSA:
+                idx_q = ttnn.slice(
+                    self._fused_index_q_projection,
+                    [0, 0, chunk_start, 0],
+                    [1, 1, chunk_end, c.index_n_heads * c.index_head_dim],
+                )
+                idx_q = ttnn.reshape(idx_q, [1, 32, c.index_n_heads, c.index_head_dim])
+                idx_q = ttnn.permute(idx_q, (0, 2, 1, 3))
+                cos = ttnn.slice(rope[0], [0, 0, chunk_start, 0], [1, 1, chunk_end, c.rope_head_dim])
+                sin = ttnn.slice(rope[1], [0, 0, chunk_start, 0], [1, 1, chunk_end, c.rope_head_dim])
+                idx_q = self._rope(idx_q, cos, sin)
+                idx_q = ttnn.matmul(idx_q, self.index_hadamard)
+                idx_w = ttnn.slice(
+                    self._fused_index_weight_projection,
+                    [0, 0, chunk_start, 0],
+                    [1, 1, chunk_end, c.index_n_heads],
+                )
+                idx_w = ttnn.permute(idx_w, (0, 3, 2, 1))
+                counts = torch.div(
+                    q_positions.squeeze(1) + 1,
+                    self.kind.compress_ratio,
+                    rounding_mode="floor",
+                )
+                counts_tt = self._to_tt(
+                    counts.reshape(-1, 1),
+                    dtype=ttnn.int32,
+                    layout=ttnn.ROW_MAJOR_LAYOUT,
+                )
+                topk, topk_mask = self._indexer_topk(
+                    idx_q,
+                    idx_w,
+                    index_bank,
+                    counts_tt,
+                    ordinals=index_ordinals,
+                )
+                topk = ttnn.reshape(topk, [32, c.index_topk])
+                flat_topk_mask = ttnn.reshape(topk_mask, [32, c.index_topk])
+                topk = ttnn.typecast(topk, ttnn.int32)
+                topk_valid = ttnn.typecast(ttnn.eq(flat_topk_mask, 0.0), ttnn.int32)
+                topk = ttnn.mul(topk, topk_valid)
+                flat_topk = ttnn.reshape(topk, [1, 32 * c.index_topk])
+                selected_parts = []
+                for gather_start in range(0, flat_topk.shape[-1], HCA_CACHE_GATHER_CHUNK_ROWS):
+                    gather_end = min(gather_start + HCA_CACHE_GATHER_CHUNK_ROWS, flat_topk.shape[-1])
+                    selected_parts.append(
+                        self._cache_rows(
+                            self.cache.compressed,
+                            ttnn.slice(flat_topk, [0, gather_start], [1, gather_end]),
+                        )
+                    )
+                selected = selected_parts[0] if len(selected_parts) == 1 else ttnn.concat(selected_parts, dim=1)
+                selected = ttnn.reshape(selected, [32, 1, c.index_topk, c.head_dim])
+                gathered = ttnn.concat([gathered, selected], dim=2)
+                mask = ttnn.concat([mask, topk_mask], dim=-1)
+            outputs.append(self._attention_from_streaming_rows(q_chunk, gathered, mask))
+
+        attention = outputs[0] if len(outputs) == 1 else ttnn.concat(outputs, dim=2)
+        attention = self._rope(attention, *rope, inverse=True)
+        return self._grouped_output_projection(attention, seq_len)
+
+    def prefill_forward_block(
+        self,
+        hidden_streams: ttnn.Tensor,
+        input_ids: ttnn.Tensor,
+        position_ids: ttnn.Tensor,
+        *,
+        block_start: int | None = None,
+    ) -> ttnn.Tensor:
+        """Batch exact cache-backed attention for aligned 128-token prompt blocks."""
+
+        seq_len = int(input_ids.shape[-1])
+        if (
+            block_start is None
+            or block_start < 0
+            or block_start % 128
+            or seq_len != 128
+            or tuple(position_ids.shape) != (1, seq_len)
+            or self.residual_layout != "replicated"
+        ):
+            return super().prefill_forward_block(
+                hidden_streams,
+                input_ids,
+                position_ids,
+                block_start=block_start,
+            )
+        if block_start + seq_len > self.max_context:
+            raise ValueError(
+                f"streaming block [{block_start}, {block_start + seq_len}) exceeds context {self.max_context}"
+            )
+        expected = (1, seq_len, self.config.hc_mult, self.config.hidden_size)
+        if tuple(hidden_streams.shape) != expected:
+            raise ValueError(f"hidden_streams shape {tuple(hidden_streams.shape)} != {expected}")
+
+        residual = hidden_streams
+        post, comb, collapsed = self._hc_pre(residual, self.hc_attn_fn, self.hc_attn_base, self.hc_attn_scale)
+        attention = self._attention_streaming_block(
+            self._optimized_rms_norm(
+                collapsed,
+                weight=self.attn_norm,
+                epsilon=self.config.rms_norm_eps,
+            ),
+            input_ids,
+            position_ids,
+            block_start,
+        )
+        streams = self._hc_post(attention, residual, post, comb)
+        residual = streams
+        post, comb, collapsed = self._hc_pre(residual, self.hc_ffn_fn, self.hc_ffn_base, self.hc_ffn_scale)
+        moe = self._moe_forward(
+            self._optimized_rms_norm(
+                collapsed,
+                weight=self.ffn_norm,
+                epsilon=self.config.rms_norm_eps,
+                interleaved_memory=(
+                    ttnn.L1_MEMORY_CONFIG if self.optimization_policy.ffn_norm_l1 else ttnn.DRAM_MEMORY_CONFIG
+                ),
+            ),
+            input_ids,
+        )
+        return self._hc_post(moe, residual, post, comb)
+
     def _grouped_output_projection(self, attention: ttnn.Tensor, seq_len: int) -> ttnn.Tensor:
         """Run local O groups and reduce the row-parallel O-B result."""
 
@@ -1692,7 +2261,11 @@ class MultichipDecoder(OptimizedDecoder):
                 gather_output=self.residual_layout == "replicated",
             )
         partial = self._optimized_linear(projected, self.o_b)
-        return _all_reduce_partial(partial, self._attention_decode_all_reduce)
+        return _all_reduce_partial(
+            partial,
+            self._attention_decode_all_reduce,
+            ccl_dtype=self.ccl_dtype,
+        )
 
 
 __all__ = [
@@ -1705,6 +2278,9 @@ __all__ = [
     "MultichipDeepSeekSparseMoE",
     "MultichipStrategy",
     "PagedTensor",
+    "QUIETBOX2_MIXED_BFP2_POLICY",
+    "STOCK_PRECISION_POLICY",
+    "SUPPORTED_PRECISION_POLICIES",
     "TARGET_MESH_SHAPE",
     "TP_AXIS",
     "TP_DEGREE",

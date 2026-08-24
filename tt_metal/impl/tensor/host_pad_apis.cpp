@@ -327,6 +327,12 @@ HostTensor pad_impl<tensor_impl::bfloat4_b>(
 }
 
 template <>
+HostTensor pad_impl<tensor_impl::bfloat2_b>(
+    const HostTensor&, const tt::tt_metal::Shape&, const tt::tt_metal::Shape&, float) {
+    TT_THROW("pad: BFLOAT2_B host tensors are not supported");
+}
+
+template <>
 HostTensor pad_impl<float8_e4m3>(const HostTensor&, const tt::tt_metal::Shape&, const tt::tt_metal::Shape&, float) {
     // FP8_E4M3 host-side pad is not wired up; no current op needs it. The generic body
     // would actually compile (float8_e4m3 is a 1-byte trivially-copyable type with a float
@@ -406,6 +412,12 @@ HostTensor unpad_impl<tensor_impl::bfloat4_b>(
     const tt::tt_metal::Shape& output_tensor_start,
     const tt::tt_metal::Shape& output_tensor_end) {
     return unpad_bfloat4_b(tensor, output_tensor_start, output_tensor_end);
+}
+
+template <>
+HostTensor unpad_impl<tensor_impl::bfloat2_b>(
+    const HostTensor&, const tt::tt_metal::Shape&, const tt::tt_metal::Shape&) {
+    TT_THROW("unpad: BFLOAT2_B host tensors are not supported");
 }
 
 template <>

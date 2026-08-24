@@ -36,7 +36,8 @@ enum class DataType {
     // by the DeepSeek V3 prefill combine and dispatch ops. Check op support before opting in.
     FP8_E4M3 = 8,
     INT8 = 9,
-    INVALID = 10,
+    BFLOAT2_B = 10,
+    INVALID = 11,
 };
 
 std::ostream& operator<<(std::ostream& os, const tt::tt_metal::DataType& data_type);

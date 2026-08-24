@@ -1,0 +1,97 @@
+{
+  "status": "passed",
+  "checkpoint": "/home/ttuser/deepseekv4flash/model_assets/DeepSeek-V4-Flash-0731",
+  "layers": [
+    0
+  ],
+  "max_context": 129,
+  "prompt_token_count": 5,
+  "prompt_rendered_prefix": "<\uff5cbegin\u2581of\u2581sentence\uff5c><\uff5cUser\uff5c>Every morning Aya goes for a $9$-kilometer-long walk and stops at a coffee shop afterwards. When she walks at a constant speed of $",
+  "trace_replays_requested": 2,
+  "runtime_fallback_audit": {
+    "throw_exception_on_fallback": true
+  },
+  "build_seconds": 43.92961374798324,
+  "prefill_seconds": 1.344429831020534,
+  "prefill_host_greedy_token": 126264,
+  "prefill_split_greedy_token": 126264,
+  "prefill_split_greedy_exact": true,
+  "token_feedback_buffer_identity": 136326290259568,
+  "token_feedback_buffer_address": 6222656,
+  "current_position_buffer_address": 5867136,
+  "page_table_buffer_address": 5848704,
+  "page_table_shape": [
+    1,
+    5
+  ],
+  "row_lut_shape": [
+    1,
+    160
+  ],
+  "host_page_table_entries": 5,
+  "expected_row_lut_rows": 160,
+  "initial_page_table_tail": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "partial_decode_tokens": [
+    126264,
+    126629,
+    8752
+  ],
+  "partial_decode_positions": [
+    5,
+    6,
+    7
+  ],
+  "partial_runtime_audit": {
+    "model_trace_replays": 2,
+    "sampler_trace_replays": 2,
+    "sampler_eager_steps": 1,
+    "sampler_state_initializations": 1,
+    "sampler_rng_advance_calls": 2,
+    "page_table_copy_events": 0,
+    "page_table_unchanged_replays": 2,
+    "host_logit_reads": 0,
+    "host_token_reads": 3,
+    "host_token_feedback_writes": 0,
+    "cache_resets": 0
+  },
+  "decode_tokens": [
+    126264,
+    126629,
+    8752
+  ],
+  "decode_positions": [
+    5,
+    6,
+    7
+  ],
+  "position_increments_exact": true,
+  "runtime_audit": {
+    "model_trace_replays": 2,
+    "sampler_trace_replays": 2,
+    "sampler_eager_steps": 1,
+    "sampler_state_initializations": 1,
+    "sampler_rng_advance_calls": 2,
+    "page_table_copy_events": 0,
+    "page_table_unchanged_replays": 2,
+    "host_logit_reads": 0,
+    "host_token_reads": 3,
+    "host_token_feedback_writes": 0,
+    "cache_resets": 0
+  },
+  "same_feedback_buffer_after_replay": true,
+  "same_feedback_address_after_replay": true,
+  "same_position_address_after_replay": true,
+  "same_page_table_address_after_update": true,
+  "final_page_table_tail": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "page_table_tail_changed": false
+}

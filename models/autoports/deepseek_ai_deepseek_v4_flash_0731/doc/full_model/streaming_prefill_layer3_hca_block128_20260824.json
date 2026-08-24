@@ -1,0 +1,318 @@
+{
+  "advancing_decode_steps": 0,
+  "batch_size": 1,
+  "build_seconds": 21.619241780019365,
+  "checkpoint": "/home/ttuser/deepseekv4flash/model_assets/DeepSeek-V4-Flash-0731",
+  "command": [
+    "/home/ttuser/deepseekv4flash/tt-metal/python_env/bin/python",
+    "models/autoports/deepseek_ai_deepseek_v4_flash_0731/tests/run_multichip_decoder_gate.py",
+    "--checkpoint",
+    "/home/ttuser/deepseekv4flash/model_assets/DeepSeek-V4-Flash-0731",
+    "--layer",
+    "3",
+    "--seq-len",
+    "128",
+    "--max-context",
+    "384",
+    "--streaming-block-start",
+    "128",
+    "--decode-trace-replays",
+    "1",
+    "--artifact-json",
+    "models/autoports/deepseek_ai_deepseek_v4_flash_0731/doc/full_model/streaming_prefill_layer3_hca_block128_20260824.json"
+  ],
+  "decode_max_abs": 0.2265625,
+  "decode_pcc": 0.9989685262624409,
+  "decode_pcc_pass": true,
+  "decode_position": 256,
+  "decode_trace_capture_seconds": 0.13874317205045372,
+  "decode_trace_replays": 1,
+  "device_zero_input": false,
+  "dram_after_build": {
+    "allocated_bytes": 961555968,
+    "free_bytes": 32948739584,
+    "largest_contiguous_free_bytes": 32948128768,
+    "num_banks": 8,
+    "total_bytes": 33910295552
+  },
+  "layer": 3,
+  "layer_kind": {
+    "attention": "heavily_compressed_attention",
+    "router": "learned_moe"
+  },
+  "materialize_seconds": 19.977391218068078,
+  "max_context": 384,
+  "mesh_graph_descriptor": null,
+  "minimum_pcc": 0.995,
+  "page_tables": {
+    "compressed": {
+      "algorithm": "identity",
+      "first_pages": [
+        0
+      ],
+      "last_pages": [
+        0
+      ],
+      "non_identity": false,
+      "page_count": 1,
+      "sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9"
+    },
+    "compressor_history": "identity (internal exact logical-row history)",
+    "indexer_history": "identity (internal exact logical-row history)",
+    "local": {
+      "algorithm": "identity",
+      "first_pages": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "last_pages": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "non_identity": false,
+      "page_count": 12,
+      "sha256": "ef558e7f6f010c2a49c23da9cd904158812c6d59728cbc927cf3599667a48e33"
+    }
+  },
+  "prefill_max_abs": 0.85546875,
+  "prefill_pcc": 0.9985547216431305,
+  "prefill_pcc_pass": true,
+  "prefill_warmup_replays": 0,
+  "schema_version": 1,
+  "seed": 29,
+  "seq_len": 128,
+  "status": "passed",
+  "streaming_block_start": 128,
+  "timestamp_utc": "2026-08-24T14:19:27.366384+00:00",
+  "trace_region_size": 268435456,
+  "traced_decode_average_seconds": 0.002502487041056156,
+  "traced_decode_deterministic": true,
+  "traced_decode_total_seconds": 0.002502487041056156,
+  "traced_decode_validation_replays": 2,
+  "ttnn_config": "Config{cache_path=/home/ttuser/.cache/ttnn,model_cache_path=/home/ttuser/.cache/ttnn/models,tmp_dir=/tmp/ttnn,enable_model_cache=false,enable_fast_runtime_mode=true,validate_program_args=false,throw_exception_on_fallback=true,enable_logging=false,enable_graph_report=false,enable_graph_python_stack_traces=false,enable_detailed_buffer_report=false,enable_detailed_tensor_report=false,enable_comparison_mode=false,comparison_mode_should_raise_exception=false,comparison_mode_pcc=0.9999,root_report_path=generated/ttnn/reports,report_name=std::nullopt,std::nullopt}",
+  "warmed_prefill_seconds": 1.8056967809097841,
+  "multichip_strategy": {
+    "mesh_shape": [
+      4,
+      1
+    ],
+    "tp_degree": 4,
+    "tp_axis": 0,
+    "ccl_num_links": 2,
+    "topology": "ring",
+    "residual": "replicated",
+    "kv_cache": "replicated_single_kv_head",
+    "experts": "top6_intermediate_tensor_parallel"
+  },
+  "runtime_fallback_audit": {
+    "throw_exception_on_fallback": true,
+    "complete_production_graph_completed": true
+  },
+  "fabric_runtime": {
+    "disable_fabric_two_erisc": "1",
+    "fabric_links_retained": true,
+    "validation": "exact four-rank BF16 all-reduce",
+    "max_packet_payload_size_bytes": 8192
+  },
+  "topology_experiment": "grouped_o_a_split_shared_dram",
+  "qr_projection_experiment": "separate",
+  "ccl_dtype_experiment": "bf16",
+  "ccl_mode_experiment": "default",
+  "attention_ccl_placement_experiment": "post_matmul_allreduce",
+  "residual_layout_experiment": "replicated",
+  "mmrs_links_experiment": 1,
+  "router_dtype_experiment": "bf16",
+  "moe_projection_experiment": "packed",
+  "routed_moe_geometry_experiment": {
+    "gate_grid": [
+      8,
+      2
+    ],
+    "gate_in0_block_w": 16,
+    "gate_out_subblock_w": 2,
+    "down_grid": [
+      8,
+      4
+    ],
+    "down_in0_block_w": 16,
+    "down_out_subblock_w": 4
+  },
+  "shared_down_geometry_experiment": {
+    "input_cores": 4,
+    "in0_block_w": 4
+  },
+  "attention_output_geometry_experiment": {
+    "grouped_o_a_in0_block_w": 16,
+    "o_b_input_cores": 16
+  },
+  "effective_multichip_cache": {
+    "banks": {
+      "local": {
+        "logical_pages": 12,
+        "physical_pages": 5,
+        "rows": 160,
+        "width": 512,
+        "cyclic": true,
+        "first_pages": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          0,
+          1,
+          2
+        ],
+        "last_pages": [
+          4,
+          0,
+          1,
+          2,
+          3,
+          4,
+          0,
+          1
+        ],
+        "sha256": "db55e7f334509e5a90bc2897cb55b74123769b157624ff05b9e621d49e44aa05"
+      },
+      "compressed": {
+        "logical_pages": 1,
+        "physical_pages": 1,
+        "rows": 32,
+        "width": 512,
+        "cyclic": false,
+        "first_pages": [
+          0
+        ],
+        "last_pages": [
+          0
+        ],
+        "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
+      },
+      "compressor_kv": {
+        "logical_pages": 12,
+        "physical_pages": 5,
+        "rows": 160,
+        "width": 1024,
+        "cyclic": true,
+        "first_pages": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          0,
+          1,
+          2
+        ],
+        "last_pages": [
+          4,
+          0,
+          1,
+          2,
+          3,
+          4,
+          0,
+          1
+        ],
+        "sha256": "db55e7f334509e5a90bc2897cb55b74123769b157624ff05b9e621d49e44aa05"
+      },
+      "compressor_score": {
+        "logical_pages": 12,
+        "physical_pages": 5,
+        "rows": 160,
+        "width": 1024,
+        "cyclic": true,
+        "first_pages": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          0,
+          1,
+          2
+        ],
+        "last_pages": [
+          4,
+          0,
+          1,
+          2,
+          3,
+          4,
+          0,
+          1
+        ],
+        "sha256": "db55e7f334509e5a90bc2897cb55b74123769b157624ff05b9e621d49e44aa05"
+      },
+      "indexer": null,
+      "indexer_compressor_kv": null,
+      "indexer_compressor_score": null
+    },
+    "aliases": [
+      [
+        "compressor_kv",
+        "compressor_score"
+      ]
+    ],
+    "page_size": 32,
+    "public_max_context": 384
+  },
+  "rank_replication_evidence": {
+    "observations": [
+      {
+        "conversion_index": 0,
+        "shape": [
+          1,
+          128,
+          4,
+          4096
+        ],
+        "dtype": "torch.bfloat16",
+        "rank_sha256": [
+          "f814b5caca315dc750b195af2edb4668c8821dd02314ea5161b7cf618fd43267",
+          "f814b5caca315dc750b195af2edb4668c8821dd02314ea5161b7cf618fd43267",
+          "f814b5caca315dc750b195af2edb4668c8821dd02314ea5161b7cf618fd43267",
+          "f814b5caca315dc750b195af2edb4668c8821dd02314ea5161b7cf618fd43267"
+        ],
+        "contract": "replicated",
+        "all_ranks_equal": true,
+        "all_ranks_finite": true
+      },
+      {
+        "conversion_index": 1,
+        "shape": [
+          1,
+          1,
+          4,
+          4096
+        ],
+        "dtype": "torch.bfloat16",
+        "rank_sha256": [
+          "3a65d32249fb979345643cc45e120819cf733e39d5b938a3752e5d518d102ea1",
+          "3a65d32249fb979345643cc45e120819cf733e39d5b938a3752e5d518d102ea1",
+          "3a65d32249fb979345643cc45e120819cf733e39d5b938a3752e5d518d102ea1",
+          "3a65d32249fb979345643cc45e120819cf733e39d5b938a3752e5d518d102ea1"
+        ],
+        "contract": "replicated",
+        "all_ranks_equal": true,
+        "all_ranks_finite": true
+      }
+    ],
+    "observation_count": 2,
+    "all_equal": true,
+    "all_finite": true
+  }
+}

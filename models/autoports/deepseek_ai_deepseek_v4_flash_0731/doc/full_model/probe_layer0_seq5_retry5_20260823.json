@@ -1,0 +1,21 @@
+{
+  "status": "failed",
+  "checkpoint": "/home/ttuser/deepseekv4flash/model_assets/DeepSeek-V4-Flash-0731",
+  "layers": [
+    0
+  ],
+  "max_context": 129,
+  "prompt_token_count": 5,
+  "prompt_rendered_prefix": "<\uff5cbegin\u2581of\u2581sentence\uff5c><\uff5cUser\uff5c>Every morning Aya goes for a $9$-kilometer-long walk and stops at a coffee shop afterwards. When she walks at a constant speed of $",
+  "trace_replays_requested": 2,
+  "runtime_fallback_audit": {
+    "throw_exception_on_fallback": true
+  },
+  "build_seconds": 44.60252352198586,
+  "prefill_seconds": 1.268477886915207,
+  "prefill_host_greedy_token": 126264,
+  "prefill_split_greedy_token": 126264,
+  "prefill_split_greedy_exact": true,
+  "token_feedback_buffer_identity": 134969361174944,
+  "error": "ValueError: a changed page_table_version requires explicit page_table_updates"
+}

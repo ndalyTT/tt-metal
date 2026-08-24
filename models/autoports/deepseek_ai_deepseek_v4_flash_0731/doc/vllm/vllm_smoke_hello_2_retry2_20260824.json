@@ -1,0 +1,19 @@
+{
+  "status": "failed",
+  "checkpoint": "/home/ttuser/deepseekv4flash/model_assets/DeepSeek-V4-Flash-0731",
+  "prompt": "Hello",
+  "max_tokens": 2,
+  "deployment": {
+    "max_model_len": 131072,
+    "max_num_seqs": 1,
+    "block_size": 128,
+    "sample_on_device_mode": "all",
+    "trace_mode": "all",
+    "mesh": [
+      4,
+      1
+    ]
+  },
+  "startup_seconds": 1420.671778346994,
+  "error": "EngineDeadError: EngineCore encountered an issue. See stack trace (above) for the root cause."
+}

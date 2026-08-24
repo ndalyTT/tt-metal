@@ -1894,6 +1894,70 @@ class OptimizedDecoder(FusedDecoder):
         )
         return self._hc_post(moe, residual, post, comb)
 
+    def prefill_forward_block(
+        self,
+        hidden_streams: ttnn.Tensor,
+        input_ids: ttnn.Tensor,
+        position_ids: ttnn.Tensor,
+        *,
+        block_start: int | None = None,
+    ) -> ttnn.Tensor:
+        """Bound prefill activation residency while preserving exact cache updates.
+
+        Hyper-connections and MoE retain the 128-token prefill shape. Attention
+        advances each position through the already-qualified decode cache
+        update/read path, so HCA and CSA compression state remains exact across
+        block boundaries without retaining a sequence-wide KV bank.
+        """
+
+        if self._batch_lanes:
+            raise TypeError("streaming prefill blocks require a fixed cache lane")
+        seq_len = int(input_ids.shape[-1])
+        expected = (1, seq_len, self.config.hc_mult, self.config.hidden_size)
+        if tuple(hidden_streams.shape) != expected:
+            raise ValueError(f"hidden_streams shape {tuple(hidden_streams.shape)} != {expected}")
+        if tuple(position_ids.shape) == (1, seq_len):
+            flat_position_ids = ttnn.reshape(position_ids, [seq_len])
+        elif tuple(position_ids.shape) == (seq_len,):
+            flat_position_ids = position_ids
+        else:
+            raise ValueError(f"position_ids shape {tuple(position_ids.shape)} must be {(1, seq_len)} or {(seq_len,)}")
+        if block_start is not None and block_start < 0:
+            raise ValueError(f"block_start must be non-negative, got {block_start}")
+
+        residual = hidden_streams
+        post, comb, collapsed = self._hc_pre(residual, self.hc_attn_fn, self.hc_attn_base, self.hc_attn_scale)
+        attention_input = self._optimized_rms_norm(
+            collapsed,
+            weight=self.attn_norm,
+            epsilon=self.config.rms_norm_eps,
+        )
+        attention_rows = []
+        for offset in range(seq_len):
+            row = ttnn.slice(
+                attention_input,
+                [0, 0, offset, 0],
+                [1, 1, offset + 1, self.config.hidden_size],
+            )
+            position = ttnn.slice(flat_position_ids, [offset], [offset + 1])
+            attention_rows.append(self._attention_decode(row, position))
+        attention = attention_rows[0] if len(attention_rows) == 1 else ttnn.concat(attention_rows, dim=2)
+        streams = self._hc_post(attention, residual, post, comb)
+        residual = streams
+        post, comb, collapsed = self._hc_pre(residual, self.hc_ffn_fn, self.hc_ffn_base, self.hc_ffn_scale)
+        moe = self._moe_forward(
+            self._optimized_rms_norm(
+                collapsed,
+                weight=self.ffn_norm,
+                epsilon=self.config.rms_norm_eps,
+                interleaved_memory=(
+                    ttnn.L1_MEMORY_CONFIG if self.optimization_policy.ffn_norm_l1 else ttnn.DRAM_MEMORY_CONFIG
+                ),
+            ),
+            input_ids,
+        )
+        return self._hc_post(moe, residual, post, comb)
+
     def decode_forward(
         self,
         hidden_streams: ttnn.Tensor,

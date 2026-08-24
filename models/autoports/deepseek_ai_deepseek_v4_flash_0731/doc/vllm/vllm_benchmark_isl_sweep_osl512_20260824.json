@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "status": "failed",
+  "checkpoint": "/home/ttuser/deepseekv4flash/model_assets/DeepSeek-V4-Flash-0731",
+  "isls": [
+    128,
+    1024,
+    4096,
+    8192,
+    16384,
+    32768,
+    65536,
+    130560
+  ],
+  "osl": 512,
+  "warmup_output_tokens": 2,
+  "methodology": {
+    "batch_size": 1,
+    "concurrency": 1,
+    "prefix_caching": false,
+    "exact_token_prompts": true,
+    "model_loads": 1,
+    "warmup": "one excluded request at each ISL",
+    "ttft": "vLLM RequestStateStats.first_token_latency",
+    "tpot": "(last_token_ts-first_token_ts)/(OSL-1)",
+    "e2el": "wall time around synchronous LLM.generate",
+    "tokens_per_second_per_user": "1000/tpot_ms",
+    "ttft_percent_of_e2el": "100*ttft_ms/e2el_ms"
+  },
+  "deployment": {
+    "max_model_len": 131072,
+    "max_num_seqs": 1,
+    "max_num_batched_tokens": 131072,
+    "block_size": 128,
+    "sample_on_device_mode": "all",
+    "trace_mode": "all",
+    "mesh": [
+      4,
+      1
+    ]
+  },
+  "results": [
+    {
+      "isl": 128,
+      "osl": 512,
+      "ttft_ms": 2629.4877529144287,
+      "tpot_ms": 140.4353142112271,
+      "e2el_ms": 74392.13649905287,
+      "tokens_per_second_per_user": 7.120716079261316,
+      "ttft_percent_of_e2el": 3.534631315431983,
+      "output_token_ids_sha256": "155741293a9799088806d529c1b0d1e30001e97cf72d706dc1cb2ae80e4d3882",
+      "first_output_token_id": 12529,
+      "last_output_token_id": 4063,
+      "finish_reason": "length",
+      "raw_vllm_metrics": {
+        "arrival_time": 1787535656.7714293,
+        "queued_ts": 626734.621096597,
+        "scheduled_ts": 626734.621104332,
+        "first_token_ts": 626737.24968935,
+        "last_token_ts": 626809.012134912,
+        "first_token_latency": 2.6294877529144287,
+        "num_generation_tokens": 512,
+        "is_corrupted": false
+      },
+      "warmup_wall_seconds": 17.700973849045113
+    }
+  ],
+  "startup_seconds": 1437.6290265229763,
+  "completed_isls": [
+    128
+  ],
+  "error": "EngineDeadError: EngineCore encountered an issue. See stack trace (above) for the root cause."
+}

@@ -244,8 +244,7 @@ Tensor create_tt_tensor_from_host_data(
     // typecast to bfloat4_b is expected to lose precision, see
     // https://github.com/tenstorrent/tt-metal/issues/35048
     // user can choose to use enable_bfloat_opt=True to get the best performance, but the precision will be lost.
-    const bool enable_device_typecast =
-        (dst_dtype == DataType::BFLOAT4_B or dst_dtype == DataType::BFLOAT8_B) ? enable_bfloat_opt : true;
+    const bool enable_device_typecast = is_block_float(dst_dtype) ? enable_bfloat_opt : true;
 
     using namespace tt::tt_metal;
     auto create_tensor_from_host_buffer = [&]<typename T>() -> Tensor {
@@ -327,7 +326,8 @@ Tensor create_tt_tensor_from_host_data(
 
     switch (src_dtype) {
         case DataType::BFLOAT8_B:
-        case DataType::BFLOAT4_B: return create_tensor_from_host_buffer.operator()<float>();
+        case DataType::BFLOAT4_B:
+        case DataType::BFLOAT2_B: return create_tensor_from_host_buffer.operator()<float>();
         case DataType::UINT32: return create_tensor_from_host_buffer.operator()<uint32_t>();
         case DataType::INT32: return create_tensor_from_host_buffer.operator()<int32_t>();
         case DataType::UINT8: return create_tensor_from_host_buffer.operator()<uint8_t>();
@@ -360,8 +360,7 @@ DataType compute_host_dtype(ttnn::PyDType src_dtype, const DataType& dst_dtype, 
         ttsl::unreachable();
     };
 
-    const DataType mapped_dst_type =
-        (dst_dtype == DataType::BFLOAT4_B or dst_dtype == DataType::BFLOAT8_B) ? DataType::BFLOAT16 : dst_dtype;
+    const DataType mapped_dst_type = is_block_float(dst_dtype) ? DataType::BFLOAT16 : dst_dtype;
 
     if (to_ttnn_dtype(src_dtype) == DataType::INVALID) {
         return mapped_dst_type;
@@ -395,8 +394,8 @@ Tensor convert_python_tensor_to_tt_tensor(
     bool col_tilize,
     bool enable_bfloat_opt) {
     ZoneScoped;
-    if (dst_dtype == DataType::BFLOAT8_B || dst_dtype == DataType::BFLOAT4_B) {
-        TT_FATAL(layout == Layout::TILE, "Layout must be Layout::TILE for bfloat8_b or bfloat4_b!");
+    if (is_block_float(dst_dtype)) {
+        TT_FATAL(layout == Layout::TILE, "Layout must be Layout::TILE for block-float dtypes!");
     }
     GraphTracker::instance().track_function_start(
         "ttnn::convert_python_tensor_to_tt_tensor",
@@ -422,9 +421,7 @@ Tensor convert_python_tensor_to_tt_tensor(
         // along columns instead of rows.
         auto rank = tensor_shape.rank();
         TT_FATAL(rank >= 2, "col_tilize requires tensor rank >= 2, got {}", rank);
-        TT_FATAL(
-            dst_dtype == DataType::BFLOAT8_B || dst_dtype == DataType::BFLOAT4_B,
-            "col_tilize requires BFP dtype (BFLOAT8_B or BFLOAT4_B)");
+        TT_FATAL(is_block_float(dst_dtype), "col_tilize requires a block-float dtype");
 
         const auto K = tensor_shape[-2];
         const auto N = tensor_shape[-1];

@@ -1,0 +1,179 @@
+{
+  "status": "passed",
+  "checkpoint": "/home/ttuser/deepseekv4flash/model_assets/DeepSeek-V4-Flash-0731",
+  "layers": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42
+  ],
+  "max_context": 131072,
+  "prompt_token_count": 5,
+  "prompt_rendered_prefix": "<\uff5cbegin\u2581of\u2581sentence\uff5c><\uff5cUser\uff5c>Every morning Aya goes for a $9$-kilometer-long walk and stops at a coffee shop afterwards. When she walks at a constant speed of $",
+  "trace_replays_requested": 2,
+  "deployment_mode": "quietbox2_mixed_bfp2",
+  "residency_only": false,
+  "runtime_fallback_audit": {
+    "throw_exception_on_fallback": true
+  },
+  "build_seconds": 1427.622998438077,
+  "dram_after_build": {
+    "num_banks": 8,
+    "total_bytes": 33910295552,
+    "allocated_bytes": 31040899072,
+    "free_bytes": 2869396480,
+    "largest_contiguous_free_bytes": 2866637824
+  },
+  "capacity_lower_bound": {
+    "usable_bytes_per_device": 33910295552,
+    "decoder_weight_bytes_per_device": 30149255680,
+    "kv_cache_bytes_per_device": 541220896,
+    "decode_constant_bytes_per_device": 45545632,
+    "terminal_weight_bytes_per_device": 531898368,
+    "required_bytes_per_device": 31267920576,
+    "over_budget_bytes_per_device": -2642374976,
+    "max_context": 131072,
+    "max_batch_size": 1,
+    "layer_count": 43,
+    "deployment_mode": "quietbox2_mixed_bfp2"
+  },
+  "resident_layer_count": 43,
+  "routed_gate_up_dtype": "DataType.BFLOAT2_B",
+  "routed_down_dtype": "DataType.BFLOAT4_B",
+  "shared_gate_up_dtype": "DataType.BFLOAT4_B",
+  "shared_rope_groups": {
+    "false": {
+      "layer_count": 2,
+      "unique_cos_objects": 1,
+      "unique_sin_objects": 1,
+      "unique_transform_objects": 1
+    },
+    "true": {
+      "layer_count": 41,
+      "unique_cos_objects": 1,
+      "unique_sin_objects": 1,
+      "unique_transform_objects": 1
+    }
+  },
+  "prefill_seconds": 3.818597045959905,
+  "prefill_host_greedy_token": 67,
+  "prefill_split_greedy_token": 67,
+  "prefill_split_greedy_exact": true,
+  "token_feedback_buffer_identity": 134807633909760,
+  "token_feedback_buffer_address": 2892639168,
+  "current_position_buffer_address": 2722885504,
+  "page_table_buffer_address": 6207168,
+  "page_table_shape": [
+    1,
+    4096
+  ],
+  "row_lut_shape": [
+    1,
+    131072
+  ],
+  "host_page_table_entries": 4096,
+  "expected_row_lut_rows": 131072,
+  "initial_page_table_tail": [
+    2,
+    3,
+    4,
+    0
+  ],
+  "partial_decode_tokens": [
+    67,
+    20366,
+    260
+  ],
+  "partial_decode_positions": [
+    5,
+    6,
+    7
+  ],
+  "partial_runtime_audit": {
+    "model_trace_replays": 2,
+    "sampler_trace_replays": 2,
+    "sampler_eager_steps": 1,
+    "sampler_state_initializations": 1,
+    "sampler_rng_advance_calls": 2,
+    "page_table_copy_events": 0,
+    "page_table_unchanged_replays": 2,
+    "host_logit_reads": 0,
+    "host_token_reads": 3,
+    "host_token_feedback_writes": 0,
+    "cache_resets": 0
+  },
+  "decode_tokens": [
+    67,
+    20366,
+    260
+  ],
+  "decode_positions": [
+    5,
+    6,
+    7
+  ],
+  "position_increments_exact": true,
+  "runtime_audit": {
+    "model_trace_replays": 2,
+    "sampler_trace_replays": 2,
+    "sampler_eager_steps": 1,
+    "sampler_state_initializations": 1,
+    "sampler_rng_advance_calls": 2,
+    "page_table_copy_events": 0,
+    "page_table_unchanged_replays": 2,
+    "host_logit_reads": 0,
+    "host_token_reads": 3,
+    "host_token_feedback_writes": 0,
+    "cache_resets": 0
+  },
+  "same_feedback_buffer_after_replay": true,
+  "same_feedback_address_after_replay": true,
+  "same_position_address_after_replay": true,
+  "same_page_table_address_after_update": true,
+  "final_page_table_tail": [
+    2,
+    3,
+    4,
+    0
+  ],
+  "page_table_tail_changed": false
+}
