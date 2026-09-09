@@ -1202,12 +1202,23 @@ class FusedDecoder(FunctionalDecoder):
         """Decode attention with every CSA shared-input projection fused."""
 
         c = self.config
-        _, q, kv, rope = self._project_q_kv(x, current_pos)
+        qr, q, kv, rope = self._project_q_kv(x, current_pos)
+        capture_boundary = getattr(self, "_capture_prefill_boundary", None)
+        if capture_boundary is not None:
+            capture_boundary("query_rank", qr)
+            capture_boundary("query_heads", q)
+            capture_boundary("kv_heads", kv)
         self._paged_update(self.cache.local, kv, current_pos)
         logical = ttnn.add(current_pos, self.decode_local_offsets)
         local_valid = ttnn.ge(logical, 0)
         logical = ttnn.maximum(logical, 0)
         local_kv = self._cache_rows(self.cache.local, logical)
+        decode_boundary_target = getattr(self, "_decode_boundary_capture", None)
+        if decode_boundary_target is not None:
+            local_tensors = ttnn.get_device_tensors(local_kv) or (local_kv,)
+            decode_boundary_target["local_kv_bank"] = (
+                ttnn.to_torch(local_tensors[0])[0].detach().float().cpu().clone()
+            )
         parts = [local_kv]
         masks = [ttnn.typecast(ttnn.where(local_valid, 0.0, ATTENTION_MASK_VALUE), ttnn.bfloat16)]
 
@@ -1308,7 +1319,11 @@ class FusedDecoder(FunctionalDecoder):
             indices,
             ttnn.reshape(mask, [1, 1, 1, -1]),
         )
+        if capture_boundary is not None:
+            capture_boundary("attention_heads", out)
         out = self._rope(out, *rope, inverse=True)
+        if capture_boundary is not None:
+            capture_boundary("attention_heads_inverse_rope", out)
         return self._grouped_output_projection(out, 1)
 
 

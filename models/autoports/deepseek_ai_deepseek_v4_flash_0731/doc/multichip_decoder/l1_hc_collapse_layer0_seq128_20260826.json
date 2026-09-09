@@ -1,0 +1,85 @@
+{
+  "advancing_decode_steps": 0,
+  "batch_size": 1,
+  "build_seconds": 14.906062552006915,
+  "checkpoint": "/home/ttuser/deepseekv4flash/model_assets/DeepSeek-V4-Flash-0731",
+  "command": [
+    "/home/ttuser/deepseekv4flash/tt-metal/python_env/bin/python",
+    "models/autoports/deepseek_ai_deepseek_v4_flash_0731/tools/run_real_layer_gate.py",
+    "--checkpoint",
+    "/home/ttuser/deepseekv4flash/model_assets/DeepSeek-V4-Flash-0731",
+    "--layer",
+    "0",
+    "--seq-len",
+    "128",
+    "--max-context",
+    "256",
+    "--streaming-block-start",
+    "0",
+    "--minimum-pcc",
+    "0.995",
+    "--artifact-json",
+    "models/autoports/deepseek_ai_deepseek_v4_flash_0731/doc/multichip_decoder/l1_hc_collapse_layer0_seq128_20260826.json"
+  ],
+  "decode_position": 128,
+  "decode_trace_replays": 0,
+  "device_zero_input": false,
+  "dram_after_build": {
+    "allocated_bytes": 7104049664,
+    "free_bytes": 26806245888,
+    "largest_contiguous_free_bytes": 26772261888,
+    "num_banks": 8,
+    "total_bytes": 33910295552
+  },
+  "error": "'FunctionalDecoder' object has no attribute 'prefill_forward_block'",
+  "error_type": "AttributeError",
+  "layer": 0,
+  "layer_kind": {
+    "attention": "sliding_window",
+    "router": "hash_moe"
+  },
+  "materialize_seconds": 21.501680298009887,
+  "max_context": 256,
+  "mesh_graph_descriptor": null,
+  "minimum_pcc": 0.995,
+  "page_tables": {
+    "compressed": null,
+    "compressor_history": "identity (internal exact logical-row history)",
+    "indexer_history": "identity (internal exact logical-row history)",
+    "local": {
+      "algorithm": "identity",
+      "first_pages": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "last_pages": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "non_identity": false,
+      "page_count": 8,
+      "sha256": "1eacc8c10d0cdd8e4fef3d60fc25e5f32b3e29675e63ec3cbe4d9f244d1bfb40"
+    }
+  },
+  "prefill_warmup_replays": 0,
+  "schema_version": 1,
+  "seed": 29,
+  "seq_len": 128,
+  "status": "failed",
+  "streaming_block_start": 0,
+  "timestamp_utc": "2026-08-26T14:28:24.713516+00:00",
+  "trace_region_size": 268435456,
+  "ttnn_config": "Config{cache_path=/home/ttuser/.cache/ttnn,model_cache_path=/home/ttuser/.cache/ttnn/models,tmp_dir=/tmp/ttnn,enable_model_cache=false,enable_fast_runtime_mode=true,validate_program_args=false,throw_exception_on_fallback=false,enable_logging=false,enable_graph_report=false,enable_graph_python_stack_traces=false,enable_detailed_buffer_report=false,enable_detailed_tensor_report=false,enable_comparison_mode=false,comparison_mode_should_raise_exception=false,comparison_mode_pcc=0.9999,root_report_path=generated/ttnn/reports,report_name=std::nullopt,std::nullopt}"
+}

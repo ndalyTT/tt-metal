@@ -16,12 +16,15 @@ from models.autoports.deepseek_ai_deepseek_v4_flash_0731.tt.multichip_decoder im
     INDEXER_SEQUENCE_AXIS,
     MULTICHIP_STRATEGY,
     QUIETBOX2_MIXED_BFP2_POLICY,
+    QUIETBOX2_SELECTIVE_BFP4_LAYERS,
+    QUIETBOX2_SELECTIVE_BFP4_POLICY,
     STOCK_PRECISION_POLICY,
     TARGET_MESH_SHAPE,
     TP_AXIS,
     TP_DEGREE,
     MultichipDecoder,
     MultichipDeepSeekSparseMoE,
+    _contiguous_page_runs,
     _cyclic_permutation,
     multichip_cache_bytes,
     multichip_cache_shapes,
@@ -45,6 +48,18 @@ def test_multichip_decoder_is_a_real_optimized_subclass() -> None:
     constructor = inspect.getsource(MultichipDecoder.__init__)
     assert 'profile != "optimized"' in constructor
     assert "weights_dtype != ttnn.bfloat16" in constructor
+
+
+def test_host_packed_attention_preserves_compressor_and_indexer_ranges() -> None:
+    upload = inspect.getsource(MultichipDecoder._upload_dense_weights)
+
+    assert "old_packed_width = int(old_packed.shape[-1])" in upload
+    assert 'attn.compressor.wkv.weight' in upload
+    assert 'attn.compressor.wgate.weight' in upload
+    assert 'attn.indexer.compressor.wkv.weight' in upload
+    assert 'attn.indexer.compressor.wgate.weight' in upload
+    assert 'attn.indexer.weights_proj.weight' in upload
+    assert "packed_host.shape[-1] != old_packed_width" in upload
 
 
 def test_only_complete_quietbox_mesh_strategy_is_exposed() -> None:
@@ -74,6 +89,7 @@ def test_quantized_precision_policy_changes_only_routed_gate_up(monkeypatch) -> 
     decoder = object.__new__(MultichipDecoder)
     decoder.mesh_device = object()
     decoder._prefix = "layers.0"
+    decoder.layer_idx = 0
     decoder.config = SimpleNamespace(
         hidden_size=4096,
         moe_intermediate_size=2048,
@@ -94,6 +110,12 @@ def test_quantized_precision_policy_changes_only_routed_gate_up(monkeypatch) -> 
     )
 
     decoder.deployment_precision = QUIETBOX2_MIXED_BFP2_POLICY
+    decoder.moe_compute_profile = "lofi"
+    decoder._build_moe(host)
+    decoder.deployment_precision = QUIETBOX2_SELECTIVE_BFP4_POLICY
+    decoder.layer_idx = min(QUIETBOX2_SELECTIVE_BFP4_LAYERS)
+    decoder._build_moe(host)
+    decoder.layer_idx = next(layer for layer in range(43) if layer not in QUIETBOX2_SELECTIVE_BFP4_LAYERS)
     decoder._build_moe(host)
     decoder.deployment_precision = STOCK_PRECISION_POLICY
     decoder._build_moe(host)
@@ -102,16 +124,23 @@ def test_quantized_precision_policy_changes_only_routed_gate_up(monkeypatch) -> 
     assert captured[0]["weights_dtype"] == ttnn.bfloat4_b
     assert captured[1]["routed_gate_up_dtype"] == ttnn.bfloat4_b
     assert captured[1]["weights_dtype"] == ttnn.bfloat4_b
+    assert captured[2]["routed_gate_up_dtype"] == ttnn.bfloat2_b
+    assert captured[2]["weights_dtype"] == ttnn.bfloat4_b
+    assert captured[3]["routed_gate_up_dtype"] == ttnn.bfloat4_b
+    assert captured[3]["weights_dtype"] == ttnn.bfloat4_b
 
 
 def test_shared_rope_and_precision_are_explicit_constructor_inputs() -> None:
     constructor = inspect.getsource(MultichipDecoder.__init__)
     build_moe = inspect.getsource(MultichipDecoder._build_moe)
+    hc_pre = inspect.getsource(MultichipDecoder._hc_pre)
     assert "shared_rope is None" in constructor
     assert "self.rope_cos, self.rope_sin, self.rope_trans = shared_rope" in constructor
     assert "deployment_precision not in SUPPORTED_PRECISION_POLICIES" in constructor
     assert "ttnn.bfloat2_b" in build_moe
     assert "routed_gate_up_dtype=routed_gate_up_dtype" in build_moe
+    assert 'self.hc_collapse_strategy = "streamwise_fp32"' in constructor
+    assert 'getattr(self, "hc_collapse_strategy", "reduce") == "streamwise_fp32"' in hc_pre
 
 
 def test_calculated_global_and_local_tensor_shapes() -> None:
@@ -208,12 +237,23 @@ def test_streaming_prefill_batches_attention_and_preserves_ring_boundaries() -> 
     assert "previous_count = min(block_start, c.sliding_window)" in attention
     assert "current_local = ttnn.typecast(current_local, previous_local.dtype)" in attention
     assert "ttnn.concat([previous_local, current_local], dim=2)" in attention
-    assert "_streaming_fill_page_aligned(self.cache.local, cached_kv, block_start)" in attention
+    assert "local_fill_rows = _round_up(valid_seq_len, c.page_size)" in attention
+    assert "_streaming_fill_page_aligned(self.cache.local, local_fill, block_start)" in attention
+    assert "_streaming_raw_plan(input_ids, position_ids, block_start, valid_seq_len)" in attention
+    assert "valid_seq_len >= self.kind.compress_ratio" in attention
     assert "self._streaming_fill_page_aligned(self.cache.compressed, compressed, entry_start)" in attention
     assert "self._streaming_fill_page_aligned(self.cache.indexer, index_entries, entry_start)" in attention
     assert "torch.arange(block_start - 4, block_start" in boundary
     assert "current = ttnn.typecast(current, previous.dtype)" in boundary
     assert "block_start // self.kind.compress_ratio" in boundary
+
+
+def test_streaming_cache_fill_splits_physical_ring_wraps() -> None:
+    assert _contiguous_page_runs(()) == ()
+    assert _contiguous_page_runs((0, 1, 2, 3)) == ((0, 4),)
+    assert _contiguous_page_runs((3, 4, 0, 1)) == ((0, 2), (2, 4))
+    assert _contiguous_page_runs((4, 0, 1, 2)) == ((0, 1), (1, 4))
+    assert _contiguous_page_runs((2, 1, 0, 4)) == ((0, 1), (1, 2), (2, 3), (3, 4))
 
 
 def test_moe_preserves_indexed_top6_active_expert_execution() -> None:
@@ -262,8 +302,11 @@ def test_grouped_o_a_candidate_splits_exact_rank_local_pairs() -> None:
     assert "shape=(32, self.config.grouped_attention_width // dram_cores)" in configure
     assert 'os.environ.get("DSV4_GROUPED_O_A_BLOCK", "16")' in configure
     assert "per_core_N=1" in configure
-    assert "self._grouped_o_a_split_weights and seq_len == 1" in project
-    assert "for local_group, weight in enumerate(self._grouped_o_a_split_weights)" in project
+    assert "if self._grouped_o_a_split_weights:" in project
+    assert "local_group * heads_per_group" in project
+    assert "zip(group_inputs, self._grouped_o_a_split_weights, strict=True)" in project
+    assert "ttnn.to_memory_config(weight, ttnn.DRAM_MEMORY_CONFIG)" in project
+    assert "ttnn.deallocate(interleaved_weight)" in project
     assert "ttnn.concat(outputs, dim=1)" in project
 
 

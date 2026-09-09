@@ -16,6 +16,11 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--checkpoint", type=Path, required=True)
     parser.add_argument("--artifact-json", type=Path, required=True)
     parser.add_argument("--prompt", default="Hello")
+    parser.add_argument(
+        "--prompt-artifact",
+        type=Path,
+        help="use prompt.rendered_text from a CPU-reference JSON artifact",
+    )
     parser.add_argument("--max-tokens", type=int, default=2)
     return parser.parse_args()
 
@@ -42,11 +47,19 @@ def _metric_fields(metrics: Any) -> dict[str, Any] | None:
 
 def main() -> None:
     args = parse_args()
+    prompt = args.prompt
+    if args.prompt_artifact is not None:
+        prompt_record = json.loads(args.prompt_artifact.read_text())
+        try:
+            prompt = prompt_record["prompt"]["rendered_text"]
+        except (KeyError, TypeError) as exc:
+            raise ValueError(f"{args.prompt_artifact} does not contain prompt.rendered_text") from exc
     args.artifact_json.parent.mkdir(parents=True, exist_ok=True)
     artifact: dict[str, Any] = {
         "status": "failed",
         "checkpoint": str(args.checkpoint.resolve()),
-        "prompt": args.prompt,
+        "prompt": prompt,
+        "prompt_artifact": None if args.prompt_artifact is None else str(args.prompt_artifact.resolve()),
         "max_tokens": args.max_tokens,
         "deployment": {
             "max_model_len": 131_072,
@@ -91,7 +104,7 @@ def main() -> None:
             ignore_eos=True,
         )
         request_start = time.perf_counter()
-        outputs = llm.generate([args.prompt], sampling, use_tqdm=False)
+        outputs = llm.generate([prompt], sampling, use_tqdm=False)
         artifact["request_wall_seconds"] = time.perf_counter() - request_start
         if len(outputs) != 1 or len(outputs[0].outputs) != 1:
             raise RuntimeError(f"expected one request/completion, got {len(outputs)} requests")

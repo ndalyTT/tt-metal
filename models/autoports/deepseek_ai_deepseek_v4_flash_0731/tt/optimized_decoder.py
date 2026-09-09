@@ -32,6 +32,37 @@ from .fused_decoder import (
 from .sparse_moe import DeepSeekSparseMoE
 
 
+def streamwise_hc_collapse(
+    streams: ttnn.Tensor,
+    pre: ttnn.Tensor,
+    *,
+    seq: int,
+    hc_mult: int,
+    hidden_size: int,
+) -> ttnn.Tensor:
+    """Collapse mHC lanes in FP32 without a tile-padded 64 MiB temporary."""
+
+    streams_by_lane = ttnn.permute(streams, (0, 2, 1, 3))
+    pre_by_lane = ttnn.permute(pre, (0, 3, 2, 1))
+    collapsed = None
+    for lane in range(hc_mult):
+        lane_streams = ttnn.slice(
+            streams_by_lane,
+            [0, lane, 0, 0],
+            [1, lane + 1, seq, hidden_size],
+        )
+        lane_pre = ttnn.slice(pre_by_lane, [0, lane, 0, 0], [1, lane + 1, seq, 1])
+        weighted = ttnn.mul(
+            ttnn.typecast(lane_streams, ttnn.float32),
+            lane_pre,
+            memory_config=ttnn.DRAM_MEMORY_CONFIG,
+        )
+        collapsed = weighted if collapsed is None else ttnn.add(collapsed, weighted)
+    if collapsed is None:
+        raise RuntimeError("mHC collapse requires at least one residual lane")
+    return collapsed
+
+
 @dataclass(frozen=True)
 class OptimizationPolicy:
     """Named cumulative runtime contract used by an optimized candidate."""
@@ -1600,6 +1631,7 @@ class OptimizedDecoder(FusedDecoder):
         core_cap: int | None = None,
         return_sharded: bool = False,
         interleaved_memory: ttnn.MemoryConfig = ttnn.DRAM_MEMORY_CONFIG,
+        compute_kernel_config: object | None = None,
     ) -> ttnn.Tensor:
         """Use a bounded width-sharded L1 norm for small decode-like rows."""
 
@@ -1611,7 +1643,10 @@ class OptimizedDecoder(FusedDecoder):
         padded_rows = math.ceil(rows / 32) * 32
         width_tiles = width // 32
         if width % 32 or padded_rows > 64:
-            return ttnn.rms_norm(x, weight=weight, epsilon=epsilon)
+            kwargs = {}
+            if compute_kernel_config is not None:
+                kwargs["compute_kernel_config"] = compute_kernel_config
+            return ttnn.rms_norm(x, weight=weight, epsilon=epsilon, **kwargs)
         max_norm_cores = min(64, core_cap or 64)
         cores = max(core_count for core_count in range(1, max_norm_cores + 1) if width_tiles % core_count == 0)
         grid_x = min(8, cores)
@@ -1638,12 +1673,16 @@ class OptimizedDecoder(FusedDecoder):
         )
         flat = x if shape[:-2] == (1, 1) else ttnn.reshape(x, [1, 1, rows, width])
         sharded = ttnn.to_memory_config(flat, memory_config)
+        norm_kwargs = {}
+        if compute_kernel_config is not None:
+            norm_kwargs["compute_kernel_config"] = compute_kernel_config
         normed = ttnn.rms_norm(
             sharded,
             weight=weight,
             epsilon=epsilon,
             program_config=program_config,
             memory_config=memory_config,
+            **norm_kwargs,
         )
         if return_sharded:
             return normed if tuple(normed.shape) == shape else ttnn.reshape(normed, shape)
@@ -1875,24 +1914,66 @@ class OptimizedDecoder(FusedDecoder):
             raise ValueError(f"hidden_streams shape {tuple(hidden_streams.shape)} != {expected}")
         residual = hidden_streams
         post, comb, collapsed = self._hc_pre(residual, self.hc_attn_fn, self.hc_attn_base, self.hc_attn_scale)
-        attention = self._attention_prefill(
-            self._optimized_rms_norm(collapsed, weight=self.attn_norm, epsilon=self.config.rms_norm_eps), plan
+        self._capture_prefill_boundary("attention_post", post)
+        self._capture_prefill_boundary("attention_comb", ttnn.permute(comb, (0, 2, 1, 3)))
+        self._capture_prefill_boundary("attention_collapsed", collapsed)
+        attention_input = self._optimized_rms_norm(
+            collapsed,
+            weight=self.attn_norm,
+            epsilon=self.config.rms_norm_eps,
         )
+        self._capture_prefill_boundary("attention_input", attention_input)
+        attention = self._attention_prefill(attention_input, plan)
+        self._capture_prefill_boundary("attention_output", attention)
         streams = self._hc_post(attention, residual, post, comb)
+        self._capture_prefill_boundary("attention_streams", ttnn.permute(streams, (0, 2, 1, 3)))
         residual = streams
         post, comb, collapsed = self._hc_pre(residual, self.hc_ffn_fn, self.hc_ffn_base, self.hc_ffn_scale)
-        moe = self._moe_forward(
-            self._optimized_rms_norm(
-                collapsed,
-                weight=self.ffn_norm,
-                epsilon=self.config.rms_norm_eps,
-                interleaved_memory=(
-                    ttnn.L1_MEMORY_CONFIG if self.optimization_policy.ffn_norm_l1 else ttnn.DRAM_MEMORY_CONFIG
-                ),
+        self._capture_prefill_boundary("ffn_post", post)
+        self._capture_prefill_boundary("ffn_comb", ttnn.permute(comb, (0, 2, 1, 3)))
+        self._capture_prefill_boundary("ffn_collapsed", collapsed)
+        ffn_input = self._optimized_rms_norm(
+            collapsed,
+            weight=self.ffn_norm,
+            epsilon=self.config.rms_norm_eps,
+            interleaved_memory=(
+                ttnn.L1_MEMORY_CONFIG if self.optimization_policy.ffn_norm_l1 else ttnn.DRAM_MEMORY_CONFIG
             ),
+        )
+        self._capture_prefill_boundary("ffn_input", ffn_input)
+        moe = self._moe_forward(
+            ffn_input,
             plan.input_ids,
         )
-        return self._hc_post(moe, residual, post, comb)
+        self._capture_prefill_boundary("ffn_output", moe)
+        streams = self._hc_post(moe, residual, post, comb)
+        self._capture_prefill_boundary("layer_output", ttnn.permute(streams, (0, 2, 1, 3)))
+        return streams
+
+    def _capture_prefill_boundary(self, name: str, value: ttnn.Tensor) -> None:
+        """Copy one reduced-probe last-token boundary without retaining device buffers."""
+
+        target = getattr(self, "_decode_boundary_capture", None)
+        if target is None:
+            target = getattr(self, "_prefill_boundary_capture", None)
+        if target is None:
+            return
+        if len(value.shape) != 4 or value.shape[0] != 1:
+            raise ValueError(f"diagnostic boundary {name} has unsupported shape {tuple(value.shape)}")
+        seq_len = int(value.shape[2])
+        last_token = ttnn.slice(
+            value,
+            [0, 0, seq_len - 1, 0],
+            [1, value.shape[1], seq_len, value.shape[3]],
+        )
+        local_tensors = ttnn.get_device_tensors(last_token) or (last_token,)
+        host = ttnn.to_torch(local_tensors[0])
+        target[name] = host[0, :, -1].detach().float().cpu().clone()
+        # A full-range one-token slice may alias ``value`` instead of owning a
+        # distinct buffer.  Deallocating that diagnostic view invalidates the
+        # live decode tensor consumed by the next boundary.
+        if seq_len > 1:
+            ttnn.deallocate(last_token)
 
     def prefill_forward_block(
         self,
@@ -1974,25 +2055,41 @@ class OptimizedDecoder(FusedDecoder):
             raise ValueError(f"hidden_streams shape {tuple(hidden_streams.shape)} != {expected}")
         residual = hidden_streams
         post, comb, collapsed = self._hc_pre(residual, self.hc_attn_fn, self.hc_attn_base, self.hc_attn_scale)
-        attention = self._attention_decode(
-            self._optimized_rms_norm(collapsed, weight=self.attn_norm, epsilon=self.config.rms_norm_eps),
-            current_pos,
+        self._capture_prefill_boundary("attention_post", post)
+        self._capture_prefill_boundary("attention_comb", ttnn.permute(comb, (0, 2, 1, 3)))
+        self._capture_prefill_boundary("attention_collapsed", collapsed)
+        attention_input = self._optimized_rms_norm(
+            collapsed,
+            weight=self.attn_norm,
+            epsilon=self.config.rms_norm_eps,
         )
+        self._capture_prefill_boundary("attention_input", attention_input)
+        attention = self._attention_decode(attention_input, current_pos)
+        self._capture_prefill_boundary("attention_output", attention)
         streams = self._hc_post(attention, residual, post, comb)
+        self._capture_prefill_boundary("attention_streams", ttnn.permute(streams, (0, 2, 1, 3)))
         residual = streams
         post, comb, collapsed = self._hc_pre(residual, self.hc_ffn_fn, self.hc_ffn_base, self.hc_ffn_scale)
-        moe = self._moe_forward(
-            self._optimized_rms_norm(
-                collapsed,
-                weight=self.ffn_norm,
-                epsilon=self.config.rms_norm_eps,
-                interleaved_memory=(
-                    ttnn.L1_MEMORY_CONFIG if self.optimization_policy.ffn_norm_l1 else ttnn.DRAM_MEMORY_CONFIG
-                ),
+        self._capture_prefill_boundary("ffn_post", post)
+        self._capture_prefill_boundary("ffn_comb", ttnn.permute(comb, (0, 2, 1, 3)))
+        self._capture_prefill_boundary("ffn_collapsed", collapsed)
+        ffn_input = self._optimized_rms_norm(
+            collapsed,
+            weight=self.ffn_norm,
+            epsilon=self.config.rms_norm_eps,
+            interleaved_memory=(
+                ttnn.L1_MEMORY_CONFIG if self.optimization_policy.ffn_norm_l1 else ttnn.DRAM_MEMORY_CONFIG
             ),
+        )
+        self._capture_prefill_boundary("ffn_input", ffn_input)
+        moe = self._moe_forward(
+            ffn_input,
             input_ids,
         )
-        return self._hc_post(moe, residual, post, comb)
+        self._capture_prefill_boundary("ffn_output", moe)
+        streams = self._hc_post(moe, residual, post, comb)
+        self._capture_prefill_boundary("layer_output", ttnn.permute(streams, (0, 2, 1, 3)))
+        return streams
 
     def _hc_pre(
         self,
@@ -2012,6 +2109,10 @@ class OptimizedDecoder(FusedDecoder):
             interleaved_memory=(
                 ttnn.L1_MEMORY_CONFIG if self.optimization_policy.hc_norm_l1 else ttnn.DRAM_MEMORY_CONFIG
             ),
+            # mHC normalizes a four-stream FP32 row.  Blackhole's default and
+            # BF16-destination RMSNorm paths under-scale this boundary by about
+            # 20%; use the decoder's exact FP32 accumulation only here.
+            compute_kernel_config=self.compute_kernel_config,
         )
         raw = ttnn.linear(
             normed,
@@ -2046,11 +2147,20 @@ class OptimizedDecoder(FusedDecoder):
         for _ in range(self._sinkhorn_iters - 1):
             comb = ttnn.div(comb, ttnn.add(ttnn.sum(comb, dim=-1, keepdim=True), c.hc_eps))
             comb = ttnn.div(comb, ttnn.add(ttnn.sum(comb, dim=-2, keepdim=True), c.hc_eps))
-        streams_fp32 = ttnn.typecast(streams, ttnn.float32)
-        collapsed = ttnn.sum(
-            ttnn.mul(streams_fp32, ttnn.reshape(pre, [1, seq, c.hc_mult, 1])),
-            dim=2,
-        )
+        if getattr(self, "hc_collapse_strategy", "reduce") == "streamwise_fp32":
+            collapsed = streamwise_hc_collapse(
+                streams,
+                pre,
+                seq=seq,
+                hc_mult=c.hc_mult,
+                hidden_size=c.hidden_size,
+            )
+        else:
+            streams_fp32 = ttnn.typecast(streams, ttnn.float32)
+            collapsed = ttnn.sum(
+                ttnn.mul(streams_fp32, ttnn.reshape(pre, [1, seq, c.hc_mult, 1])),
+                dim=2,
+            )
         collapsed = ttnn.typecast(collapsed, ttnn.bfloat16)
         return (
             ttnn.typecast(post, ttnn.bfloat16),
@@ -2068,6 +2178,7 @@ __all__ = [
     "OptimizationPolicy",
     "OptimizedDecoder",
     "PagedTensor",
+    "streamwise_hc_collapse",
     "PrefillChunk",
     "PrefillPlan",
     "optimization_policy",

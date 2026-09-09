@@ -62,8 +62,54 @@ compile warmup. Prefix caching is off and every row is checkpointed atomically.
 - t/s/u = `1000 / TPOT ms` for batch/concurrency one.
 - TTFT % E2EL = `100 * TTFT ms / E2EL ms`.
 
-The adapter/benchmark host suite currently passes 13/13. The vLLM 0.25 runner
+The adapter/benchmark host suite currently passes 18/18. The vLLM 0.25 runner
 supplies one start position per request, so an uncached batch-one prefill is
 `tensor([0])`. A nonzero value is accepted only when it equals the adapter's
 active decode position and the scheduled slice is exactly one token; all other
 prefix/chunk offsets remain fail-closed.
+
+## Post-qualification valid-tail and server-mode update (2026-08-27)
+
+Terminal-Bench exposed a prompt-length-specific corruption that the original
+exact-multiple-of-128 benchmark did not cover. A 415-token prompt executes as
+four fixed 128-token blocks. The old cache path persisted 97 synthetic padding
+rows from the final block and evicted 96 real rows from the five-page local KV
+ring. The retained repair passes `valid_seq_len` through fixed-shape streaming
+prefill and persists only page-rounded prefixes containing real tokens into
+KV, bounded compressor state, and CSA boundary state.
+
+Post-repair gates include 62 focused host tests, bit-exact layer-0 cache state,
+attention-head PCC 0.99948394, full layer-0 output PCC 0.9982314, a passing
+43-layer eager token discriminator, and minimum CPU-versus-TT layer-state PCC
+0.937118 with no layer below 0.90. The real vLLM path generated 32 coherent
+tokens with TTFT 12,842.96 ms, TPOT 201.10 ms, E2EL 19,077.22 ms, 4.97275
+tokens/s/user, and TTFT at 67.3209% of E2EL. Evidence is in
+`terminal_native_write_compressor_fixedshape_validtail_vllm_32_20260826.json`.
+
+`../../tools/run_vllm_server_benchmark.py` measures the required eight ISLs
+against an already resident OpenAI server. It sends exact token-ID prompts,
+uses streaming token arrival timestamps for TTFT/TPOT/E2EL, and atomically
+checkpoints each row. The request selects deterministic device sampling with
+`temperature=0`, `top_p=1`, `top_k=1`, and `seed=0`.
+
+`vllm-tt-plugin` classifies `min_tokens`, structured output, and active
+host-only logits processors as host-sampling requests. This bridge deliberately
+fails closed when such a request reaches its on-device-only model path. The
+resident-server benchmark enforces exact OSL with `max_tokens` plus
+`ignore_eos`, without `min_tokens`. The adapter and both benchmark clients now
+pass 18 focused host tests; Harbor's DeepSeek encoder/parser/Terminus suite
+passes 73 tests.
+
+The final selective policy's first resident-server sweep passed the first six
+ISLs through 32,768. Its excluded 65,536 warmup then crossed into previously
+unseen HCA/CSA workspace shapes and exhausted the remaining DRAM with
+unbounded TTNN program residency. Streaming prefill now synchronizes, releases
+block-local tensors, and clears the program cache only at nonterminal 64-block
+(8,192-token) epoch boundaries. This preserves all eight selected BFP4
+gate/up layers while bounding context-specific programs. The replacement
+resident-server sweep passed all eight required ISLs through 130,560 with OSL
+512. Its final row measured TTFT 3,160,809.93 ms, TPOT 150.898 ms, E2EL
+3,237,918.75 ms, 6.6270 tokens/s/user, and TTFT at 97.6186% of E2EL. The
+atomic artifact is
+`vllm_server_benchmark_selective_bfp4_salience8_validtail_bounded_cache_required_sweep_osl512_20260827.json`
+(SHA256 `599915a3ef7cd9ee19b21e34c391455112470769a3b1af3f48d36163f958f249`).

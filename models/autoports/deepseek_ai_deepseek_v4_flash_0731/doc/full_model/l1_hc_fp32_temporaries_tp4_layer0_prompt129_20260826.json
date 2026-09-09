@@ -1,0 +1,56 @@
+{
+  "status": "failed",
+  "checkpoint": "/home/ttuser/deepseekv4flash/model_assets/DeepSeek-V4-Flash-0731",
+  "layers": [
+    0
+  ],
+  "max_context": 256,
+  "prompt_token_count": 129,
+  "prompt_rendered_prefix": "<\uff5cbegin\u2581of\u2581sentence\uff5c><\uff5cUser\uff5c>Every morning Aya goes for a $9$-kilometer-long walk and stops at a coffee shop afterwards. When she walks at a constant speed of $",
+  "trace_replays_requested": 2,
+  "deployment_mode": "stock",
+  "residency_only": false,
+  "runtime_fallback_audit": {
+    "throw_exception_on_fallback": true
+  },
+  "build_seconds": 46.02109308401123,
+  "dram_after_build": {
+    "num_banks": 8,
+    "total_bytes": 33910295552,
+    "allocated_bytes": 963503616,
+    "free_bytes": 32946791936,
+    "largest_contiguous_free_bytes": 32945015808
+  },
+  "capacity_lower_bound": {
+    "usable_bytes_per_device": 33910295552,
+    "decoder_weight_bytes_per_device": 53167682048,
+    "kv_cache_bytes_per_device": 12340160,
+    "decode_constant_bytes_per_device": 45545632,
+    "terminal_weight_bytes_per_device": 531898368,
+    "required_bytes_per_device": 53757466208,
+    "over_budget_bytes_per_device": 19847170656,
+    "max_context": 256,
+    "max_batch_size": 1,
+    "layer_count": 43,
+    "deployment_mode": "stock"
+  },
+  "resident_layer_count": 1,
+  "routed_gate_up_dtype": "DataType.BFLOAT4_B",
+  "routed_down_dtype": "DataType.BFLOAT4_B",
+  "shared_gate_up_dtype": "DataType.BFLOAT4_B",
+  "shared_rope_groups": {
+    "false": {
+      "layer_count": 1,
+      "unique_cos_objects": 1,
+      "unique_sin_objects": 1,
+      "unique_transform_objects": 1
+    },
+    "true": {
+      "layer_count": 0,
+      "unique_cos_objects": 0,
+      "unique_sin_objects": 0,
+      "unique_transform_objects": 0
+    }
+  },
+  "error": "RuntimeError: TT_FATAL @ /home/ttuser/deepseekv4flash/tt-metal/tt_metal/impl/allocator/bank_manager.cpp:462: false\ninfo:\nOut of Memory: Not enough space to allocate 67108864 B L1 buffer across 110 banks, where each bank needs to store 610304 B, but bank size is 1459200 B (allocated: 1222912 B, free: 236288 B, largest free block: 236288 B)\nbacktrace:\n --- /home/ttuser/deepseekv4flash/tt-metal/build_Release/tt_metal/libtt_metal.so(+0x9ba231) [0x7af2681ba231]\n --- tt::tt_metal::BankManager::allocate_buffer(unsigned long, unsigned long, bool, tt::tt_metal::CoreRangeSet const&, std::optional<unsigned int>, ttsl::StrongType<unsigned int, tt::tt_metal::AllocatorIDTag>, std::vector<std::pair<unsigned long, unsigned long>, std::allocator<std::pair<unsigned long, unsigned long> > > const&)\n --- tt::tt_metal::AllocatorImpl::allocate_buffer(tt::tt_metal::Buffer*)\n --- tt::tt_metal::Buffer::allocate_impl()\n --- tt::tt_metal::Buffer::create(tt::tt_metal::IDevice*, unsigned long, unsigned long, tt::tt_metal::BufferType, tt::tt_metal::BufferShardingArgs const&, std::optional<bool>, std::optional<ttsl::StrongType<unsigned char, tt::tt_metal::SubDeviceIdTag> >)\n --- tt::tt_metal::distributed::MeshBuffer::create(std::variant<tt::tt_metal::distributed::ReplicatedBufferConfig, tt::tt_metal::distributed::ShardedBufferConfig> const&, tt::tt_metal::distributed::DeviceLocalBufferConfig const&, tt::tt_metal::distributed::MeshDevice*, std::optional<unsigned long>)\n --- tt::tt_metal::tensor_impl::allocate_device_buffer(tt::tt_metal::distributed::MeshDevice*, tt::tt_metal::TensorSpec const&)\n --- tt::tt_metal::allocate_mesh_tensor_on_device_with_topology(tt::tt_metal::distributed::MeshDevice&, tt::tt_metal::TensorSpec, tt::tt_metal::TensorTopology)\n --- ttnn::create_device_tensor(tt::tt_metal::TensorSpec const&, tt::tt_metal::distributed::MeshDevice*, std::optional<tt::tt_metal::TensorTopology>)\n --- ttnn::prim::ReduceDeviceOperation::create_output_tensors(ttnn::prim::ReduceParams const&, ttnn::Tensor const&)\n --- /home/ttuser/deepseekv4flash/tt-metal/build_Release/ttnn/_ttnncpp.so(_ZN4ttnn16device_operation6detail6launchITkNS0_22DeviceOperationConceptENS_4prim21ReduceDeviceOperationEEENT_21tensor_return_value_tERKNS5_22operation_attributes_tERKNS5_13tensor_args_tE+0x10a) [0x7af26a0aca5a]\n --- ttnn::prim::reduce(ttnn::Tensor const&, tt::tt_metal::ReduceOpMath, tt::tt_metal::ReduceOpDim, float, tt::tt_metal::MemoryConfig const&, std::optional<tt::tt_metal::DataType> const&, ttnn::ComputeKernelConfig const&, std::optional<tt::tt_metal::CoreRangeSet> const&, bool, float, bool, bool, bool, unsigned int, tt::tt_metal::Layout)\n --- ttnn::operations::reduction::generic::detail::reduce(ttnn::Tensor const&, tt::tt_metal::ReduceOpMath, tt::tt_metal::ReduceOpDim, float, tt::tt_metal::MemoryConfig const&, std::optional<tt::tt_metal::DataType> const&, std::optional<ttnn::ComputeKernelConfig> const&, std::optional<tt::tt_metal::CoreRangeSet> const&, bool, bool, std::optional<tt::tt_metal::Layout> const&)\n --- /home/ttuser/deepseekv4flash/tt-metal/build_Release/ttnn/_ttnncpp.so(+0x127af4c) [0x7af26a07af4c]\n --- /home/ttuser/deepseekv4flash/tt-metal/build_Release/ttnn/_ttnncpp.so(_ZN4ttnn10operations9reduction6reduceILN16reduction_common10ReduceTypeE0EEENS_6TensorERKS5_RKSt8optionalISt7variantIJilN4ttsl11SmallVectorIiLm8EEEEEEbRKS8_IN2tt8tt_metal12MemoryConfigEERKS8_INS_19ComputeKernelConfigEEfbRKS8_INSI_12CoreRangeSetEEbRKS8_INSI_6LayoutEE+0x775) [0x7af26a080bc5]\n --- ttnn::sum(ttnn::Tensor const&, std::optional<std::variant<int, long, ttsl::SmallVector<int, 8ul> > > const&, bool, std::optional<tt::tt_metal::MemoryConfig> const&, std::optional<ttnn::ComputeKernelConfig> const&, float, bool, std::optional<tt::tt_metal::CoreRangeSet> const&, std::optional<tt::tt_metal::Layout> const&)\n --- /home/ttuser/deepseekv4flash/tt-metal/ttnn/ttnn/_ttnn.so(+0x74cb9e) [0x7af26bd4cb9e]\n --- /home/ttuser/deepseekv4flash/tt-metal/ttnn/ttnn/_ttnn.so(+0x74d397) [0x7af26bd4d397]\n --- /home/ttuser/deepseekv4flash/tt-metal/ttnn/ttnn/_ttnn.so(+0x366f44) [0x7af26b966f44]\n --- python_env/bin/python() [0x1ab4762]\n --- python_env/bin/python() [0x18a1ef2]\n --- python_env/bin/python(_PyEval_EvalFrameDefault+0xa992) [0x181e052]\n --- python_env/bin/python() [0x1ab4762]\n --- python_env/bin/python() [0x18a1ef2]\n --- python_env/bin/python(_PyEval_EvalFrameDefault+0x1a8c) [0x181514c]\n --- python_env/bin/python(PyEval_EvalCode+0xde) [0x189efa0]\n --- python_env/bin/python() [0x18af2c9]\n --- python_env/bin/python() [0x19f7ec5]\n --- python_env/bin/python(_PyRun_SimpleFileObject+0x106) [0x19f7906]\n --- python_env/bin/python(_PyRun_AnyFileObject+0x4a) [0x19f768a]\n --- python_env/bin/python() [0x19f7610]\n --- python_env/bin/python() [0x19f751d]\n --- python_env/bin/python() [0x1ad74a3]\n --- python_env/bin/python() [0x198135f]\n --- python_env/bin/python() [0x198116c]\n --- /lib/x86_64-linux-gnu/libc.so.6(+0x2a1ca) [0x7af2fa02a1ca]\n --- /lib/x86_64-linux-gnu/libc.so.6(__libc_start_main+0x8b) [0x7af2fa02a28b]\n --- python_env/bin/python(_start+0x29) [0x19aaa29]\n"
+}

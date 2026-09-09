@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "status": "complete",
+  "reference": "/home/ttuser/deepseekv4flash/tt-metal/models/autoports/deepseek_ai_deepseek_v4_flash_0731/doc/datatype_sweep/aime24_tt_bfp4_hc11_layer0_boundaries_cpu_prompt128.pt",
+  "candidate": "/home/ttuser/deepseekv4flash/tt-metal/models/autoports/deepseek_ai_deepseek_v4_flash_0731/doc/full_model/stock_bfp4_layer0_boundaries_prompt128_20260826.pt",
+  "prompt_tokens": 128,
+  "records": [
+    {
+      "boundary": "attention_input",
+      "layer": 0,
+      "shape": [
+        1,
+        4096
+      ],
+      "pcc": 0.9999940991401672,
+      "cosine": 0.9999948143959045,
+      "nmse": 0.0017981553683057427,
+      "mae": 0.0009971500840038061,
+      "max_abs_error": 0.00439453125,
+      "reference_rms": 0.029731858521699905,
+      "candidate_rms": 0.028475197032094002,
+      "stream_pcc": []
+    },
+    {
+      "boundary": "attention_output",
+      "layer": 0,
+      "shape": [
+        1,
+        4096
+      ],
+      "pcc": 0.9853255748748779,
+      "cosine": 0.9853266477584839,
+      "nmse": 0.029199255630373955,
+      "mae": 0.20284080505371094,
+      "max_abs_error": 1.2109375,
+      "reference_rms": 1.4942070245742798,
+      "candidate_rms": 1.460111379623413,
+      "stream_pcc": []
+    },
+    {
+      "boundary": "ffn_input",
+      "layer": 0,
+      "shape": [
+        1,
+        4096
+      ],
+      "pcc": 0.9828670024871826,
+      "cosine": 0.9828861355781555,
+      "nmse": 0.03479142114520073,
+      "mae": 0.03315865620970726,
+      "max_abs_error": 0.609375,
+      "reference_rms": 0.22946879267692566,
+      "candidate_rms": 0.21883253753185272,
+      "stream_pcc": []
+    },
+    {
+      "boundary": "ffn_output",
+      "layer": 0,
+      "shape": [
+        1,
+        4096
+      ],
+      "pcc": 0.9904702305793762,
+      "cosine": 0.9904700517654419,
+      "nmse": 0.021558279171586037,
+      "mae": 0.04210616648197174,
+      "max_abs_error": 0.20458984375,
+      "reference_rms": 0.3593567907810211,
+      "candidate_rms": 0.33765071630477905,
+      "stream_pcc": []
+    }
+  ],
+  "first_below_pcc": {
+    "0.999": 0,
+    "0.99": 0,
+    "0.95": null,
+    "0.9": null,
+    "0.5": null
+  },
+  "minimum_pcc": 0.9828670024871826,
+  "maximum_nmse": 0.03479142114520073
+}

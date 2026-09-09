@@ -1349,6 +1349,11 @@ class FunctionalDecoder(LightweightModule):
     ) -> ttnn.Tensor:
         c = self.config
         qr, q, kv, rope = self._project_q_kv(x, current_pos)
+        capture_boundary = getattr(self, "_capture_prefill_boundary", None)
+        if capture_boundary is not None:
+            capture_boundary("query_rank", qr)
+            capture_boundary("query_heads", q)
+            capture_boundary("kv_heads", kv)
         self._paged_update(self.cache.local, kv, current_pos)
         logical = ttnn.add(current_pos, self.decode_local_offsets)
         local_valid = ttnn.ge(logical, 0)
@@ -1455,7 +1460,11 @@ class FunctionalDecoder(LightweightModule):
         out = self._gathered_attention(
             q, ttnn.reshape(bank, [bank.shape[1], c.head_dim]), indices, ttnn.reshape(mask, [1, 1, 1, -1])
         )
+        if capture_boundary is not None:
+            capture_boundary("attention_heads", out)
         out = self._rope(out, *rope, inverse=True)
+        if capture_boundary is not None:
+            capture_boundary("attention_heads_inverse_rope", out)
         return self._grouped_output_projection(out, 1)
 
     def decode_forward(

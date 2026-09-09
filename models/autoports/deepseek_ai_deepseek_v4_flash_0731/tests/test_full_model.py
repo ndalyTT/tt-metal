@@ -23,22 +23,29 @@ from models.autoports.deepseek_ai_deepseek_v4_flash_0731.tt.generator import (
     _page_table_version_changed,
     build_generator,
 )
+from models.autoports.deepseek_ai_deepseek_v4_flash_0731.tt import model as model_module
 from models.autoports.deepseek_ai_deepseek_v4_flash_0731.tt.model import (
     FULL_DECODER_WEIGHT_BYTES_PER_DEVICE,
     FULL_LAYER_INDICES,
     QUIETBOX2_CONTEXT,
     QUIETBOX2_QUANTIZED_DECODER_WEIGHT_BYTES_PER_DEVICE,
+    QUIETBOX2_SELECTIVE_BFP4_DECODER_WEIGHT_BYTES_PER_DEVICE,
     STREAMING_PREFILL_BLOCK_SIZE,
+    STREAMING_PREFILL_PROGRAM_CACHE_BLOCKS,
     TERMINAL_WEIGHT_BYTES_PER_DEVICE,
     USABLE_P300C_DRAM_BYTES_PER_DEVICE,
     DeepSeekV4FlashModel,
     FullModelCapacityError,
+    _prefill_execution_length,
+    _should_clear_streaming_program_cache,
     estimate_full_model_capacity,
     require_locked_deployment_policy,
     require_selected_decoder_policy,
 )
 from models.autoports.deepseek_ai_deepseek_v4_flash_0731.tt.multichip_decoder import (
     QUIETBOX2_MIXED_BFP2_POLICY,
+    QUIETBOX2_SELECTIVE_BFP4_LAYERS,
+    QUIETBOX2_SELECTIVE_BFP4_POLICY,
     STOCK_PRECISION_POLICY,
 )
 from models.common.sampling import SamplingParams
@@ -92,6 +99,20 @@ def test_quantized_quietbox2_capacity_matches_exact_selected_layout() -> None:
     assert estimate.fits
 
 
+def test_selective_bfp4_quietbox2_capacity_matches_exact_selected_layout() -> None:
+    estimate = estimate_full_model_capacity(deployment_mode=QUIETBOX2_SELECTIVE_BFP4_POLICY)
+    assert estimate.deployment_mode == QUIETBOX2_SELECTIVE_BFP4_POLICY
+    assert estimate.max_context == QUIETBOX2_CONTEXT == 131_072
+    assert estimate.max_batch_size == 1
+    assert QUIETBOX2_SELECTIVE_BFP4_LAYERS == frozenset({2, 27, 29, 32, 34, 36, 41, 42})
+    assert estimate.decoder_weight_bytes_per_device == QUIETBOX2_SELECTIVE_BFP4_DECODER_WEIGHT_BYTES_PER_DEVICE
+    assert estimate.decoder_weight_bytes_per_device == 32_296_739_328
+    assert estimate.kv_cache_bytes_per_device == 541_220_896
+    assert estimate.required_bytes_per_device == 33_415_404_224
+    assert estimate.over_budget_bytes_per_device == -494_891_328
+    assert estimate.fits
+
+
 def test_quantized_quietbox2_admission_is_exact_and_fails_closed(expect_error) -> None:
     with expect_error(ValueError, "qualified only for all 43 layers"):
         DeepSeekV4FlashModel.from_checkpoint(
@@ -106,6 +127,65 @@ def test_quantized_quietbox2_admission_is_exact_and_fails_closed(expect_error) -
             object(),
             deployment_mode=QUIETBOX2_MIXED_BFP2_POLICY,
             max_batch_size=2,
+        )
+    with expect_error(ValueError, "qualified only for all 43 layers"):
+        DeepSeekV4FlashModel.from_checkpoint(
+            "/path/that/must/not/be/read",
+            object(),
+            deployment_mode=QUIETBOX2_SELECTIVE_BFP4_POLICY,
+            max_context=QUIETBOX2_CONTEXT - 1,
+        )
+
+
+def test_quantized_reduced_probe_requires_explicit_admission(monkeypatch, expect_error) -> None:
+    class FakeLayerCheckpoint:
+        def __init__(self, *_args, **_kwargs) -> None:
+            pass
+
+        def materialize(self):
+            return {}, None, None, None
+
+    class FakeDecoder:
+        def __init__(self, *_args, **kwargs) -> None:
+            self.rope_cos = object()
+            self.rope_sin = object()
+            self.rope_trans = object()
+            self.moe_compute_profile = kwargs.get("moe_compute_profile", "lofi")
+            self.dense_compute_profile = kwargs.get("dense_compute_profile", "lofi")
+
+    def fake_model_init(self, **kwargs) -> None:
+        self.__dict__.update(kwargs)
+
+    sentinel = object()
+    monkeypatch.setattr(model_module, "load_terminal_weights", lambda *_args, **_kwargs: sentinel)
+    monkeypatch.setattr(model_module, "LayerCheckpoint", FakeLayerCheckpoint)
+    monkeypatch.setattr(model_module, "MultichipDecoder", FakeDecoder)
+    monkeypatch.setattr(DeepSeekV4FlashModel, "__init__", fake_model_init)
+
+    model = DeepSeekV4FlashModel.from_checkpoint(
+        "/path/that/must/not/be/read",
+        object(),
+        deployment_mode=QUIETBOX2_SELECTIVE_BFP4_POLICY,
+        layer_indices=(0,),
+        max_context=128,
+        allow_reduced_probe=True,
+        moe_compute_profile="lofi_fp32",
+        dense_compute_profile="hifi2",
+    )
+
+    assert model.reduced_probe
+    assert model.layer_indices == (0,)
+    assert model.max_context == 128
+    assert model.deployment_mode == QUIETBOX2_SELECTIVE_BFP4_POLICY
+    assert model.moe_compute_profile == "lofi_fp32"
+    assert model.dense_compute_profile == "hifi2"
+
+    with expect_error(ValueError, "explicit reduced probes"):
+        DeepSeekV4FlashModel.from_checkpoint(
+            "/path/that/must/not/be/read",
+            object(),
+            deployment_mode=QUIETBOX2_SELECTIVE_BFP4_POLICY,
+            moe_compute_profile="lofi_fp32",
         )
 
 
@@ -132,6 +212,8 @@ def test_direct_model_policy_validation_rejects_stale_or_changed_decoder_policy(
         attention_ccl_placement="post_matmul_allreduce",
         moe=SimpleNamespace(projection_experiment="packed"),
         deployment_precision=STOCK_PRECISION_POLICY,
+        moe_compute_profile="lofi",
+        dense_compute_profile="lofi",
     )
     require_selected_decoder_policy([layer])
     layer.ccl_dtype = "bfp8"
@@ -144,6 +226,13 @@ def test_direct_model_policy_validation_rejects_stale_or_changed_decoder_policy(
     layer.experimental_policy_overrides = ()
     with expect_error(RuntimeError, "deployment_precision.*stock"):
         require_selected_decoder_policy([layer], deployment_mode=QUIETBOX2_MIXED_BFP2_POLICY)
+    layer.deployment_precision = QUIETBOX2_MIXED_BFP2_POLICY
+    with expect_error(RuntimeError, "moe_compute_profile.*lofi"):
+        require_selected_decoder_policy(
+            [layer],
+            deployment_mode=QUIETBOX2_MIXED_BFP2_POLICY,
+            moe_compute_profile="lofi_fp32",
+        )
 
 
 def test_prefill_sampling_admission_places_slot_state_and_resets_request() -> None:
@@ -240,11 +329,26 @@ def test_long_prefill_is_bounded_to_hca_aligned_blocks() -> None:
     prepare = inspect.getsource(DeepSeekV4FlashModel.prepare_prefill)
     forward = inspect.getsource(DeepSeekV4FlashModel.prefill_forward)
     assert STREAMING_PREFILL_BLOCK_SIZE == 128
+    assert _prefill_execution_length(128) == 128
+    assert _prefill_execution_length(129) == 256
+    assert _prefill_execution_length(232) == 256
+    assert _prefill_execution_length(130_560) == 130_560
+    assert STREAMING_PREFILL_PROGRAM_CACHE_BLOCKS == 64
+    assert not _should_clear_streaming_program_cache(63, 1020)
+    assert _should_clear_streaming_program_cache(64, 1020)
+    assert _should_clear_streaming_program_cache(960, 1020)
+    assert not _should_clear_streaming_program_cache(1020, 1020)
     assert "length > STREAMING_PREFILL_BLOCK_SIZE" in prepare
-    assert "self._upload_position_ids(length)" in prepare
-    assert "range(0, lane.prompt_length, STREAMING_PREFILL_BLOCK_SIZE)" in forward
+    assert "self._upload_position_ids(execution_length)" in prepare
+    assert "valid_seq_len=valid_seq_len" in forward
+    assert "range(0, execution_length, STREAMING_PREFILL_BLOCK_SIZE)" in forward
+    assert "terminal_offset = (lane.prompt_length - 1) % STREAMING_PREFILL_BLOCK_SIZE" in forward
     assert ".prefill_forward_block(" in forward
     assert "ttnn.deallocate(previous)" in forward
+    assert "ttnn.deallocate(position_ids)" in forward
+    assert "self.mesh_device.clear_program_cache()" in forward
+    assert "ttnn.synchronize_device(self.mesh_device)" in forward
+    assert "streamwise_hc_collapse(" in inspect.getsource(DeepSeekV4FlashModel._hyper_head)
 
 
 def test_explicit_cache_page_table_and_reset_contracts() -> None:

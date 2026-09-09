@@ -1,0 +1,66 @@
+{
+  "status": "failed",
+  "checkpoint": "/home/ttuser/deepseekv4flash/model_assets/DeepSeek-V4-Flash-0731",
+  "layers": [
+    0
+  ],
+  "max_context": 131072,
+  "prompt_token_count": 415,
+  "prompt_rendered_prefix": "<\uff5cbegin\u2581of\u2581sentence\uff5c>Solve the task in the Linux terminal. Use bash_command for one concrete action at a time. Do not repeat a successful command.\n\n## Tools\n\nYo",
+  "prompt_artifact": "/home/ttuser/deepseekv4flash/tt-metal/models/autoports/deepseek_ai_deepseek_v4_flash_0731/doc/datatype_sweep/terminal_native_write_compressor_selective_bfp4_salience8_free_run_cpu_32.json",
+  "trace_replays_requested": 0,
+  "deployment_mode": "quietbox2_selective_bfp4",
+  "moe_compute_profile": "lofi",
+  "dense_compute_profile": "lofi",
+  "residency_only": false,
+  "runtime_fallback_audit": {
+    "throw_exception_on_fallback": true
+  },
+  "build_seconds": 44.45696505298838,
+  "dram_after_build": {
+    "num_banks": 8,
+    "total_bytes": 33910295552,
+    "allocated_bytes": 1262502912,
+    "free_bytes": 32647792640,
+    "largest_contiguous_free_bytes": 32579619840
+  },
+  "capacity_lower_bound": {
+    "usable_bytes_per_device": 33910295552,
+    "decoder_weight_bytes_per_device": 32296739328,
+    "kv_cache_bytes_per_device": 541220896,
+    "decode_constant_bytes_per_device": 45545632,
+    "terminal_weight_bytes_per_device": 531898368,
+    "required_bytes_per_device": 33415404224,
+    "over_budget_bytes_per_device": -494891328,
+    "max_context": 131072,
+    "max_batch_size": 1,
+    "layer_count": 43,
+    "deployment_mode": "quietbox2_selective_bfp4"
+  },
+  "resident_layer_count": 1,
+  "routed_gate_up_dtype": "DataType.BFLOAT2_B",
+  "routed_down_dtype": "DataType.BFLOAT4_B",
+  "shared_gate_up_dtype": "DataType.BFLOAT4_B",
+  "effective_moe_compute_profile": "lofi",
+  "effective_dense_compute_profile": "lofi",
+  "shared_rope_groups": {
+    "false": {
+      "layer_count": 1,
+      "unique_cos_objects": 1,
+      "unique_sin_objects": 1,
+      "unique_transform_objects": 1
+    },
+    "true": {
+      "layer_count": 0,
+      "unique_cos_objects": 0,
+      "unique_sin_objects": 0,
+      "unique_transform_objects": 0
+    }
+  },
+  "prefill_seconds": 1.120638016029261,
+  "streaming_kv_block_capture": "/home/ttuser/deepseekv4flash/tt-metal/models/autoports/deepseek_ai_deepseek_v4_flash_0731/doc/full_model/terminal_native_complete_hostpack_layer0_validtail_kv_phase_snapshots_block256_ctx131072_20260826.pt",
+  "prefill_host_greedy_token": 83484,
+  "prefill_split_greedy_token": 83484,
+  "prefill_split_greedy_exact": true,
+  "error": "RuntimeError: TT_FATAL @ /home/ttuser/deepseekv4flash/tt-metal/tt_metal/impl/allocator/bank_manager.cpp:462: false\ninfo:\nOut of Memory: Not enough space to allocate 1760 B L1_SMALL buffer across 110 banks, where each bank needs to store 16 B, but bank size is 2048 B (allocated: 2048 B, free: 0 B, largest free block: 0 B)\nbacktrace:\n --- /home/ttuser/deepseekv4flash/tt-metal/build_Release/tt_metal/libtt_metal.so(+0x9ba231) [0x786ca23ba231]\n --- tt::tt_metal::BankManager::allocate_buffer(unsigned long, unsigned long, bool, tt::tt_metal::CoreRangeSet const&, std::optional<unsigned int>, ttsl::StrongType<unsigned int, tt::tt_metal::AllocatorIDTag>, std::vector<std::pair<unsigned long, unsigned long>, std::allocator<std::pair<unsigned long, unsigned long> > > const&)\n --- tt::tt_metal::AllocatorImpl::allocate_buffer(tt::tt_metal::Buffer*)\n --- tt::tt_metal::Buffer::allocate_impl()\n --- tt::tt_metal::Buffer::create(tt::tt_metal::IDevice*, unsigned long, unsigned long, tt::tt_metal::BufferType, tt::tt_metal::BufferShardingArgs const&, std::optional<bool>, std::optional<ttsl::StrongType<unsigned char, tt::tt_metal::SubDeviceIdTag> >)\n --- tt::tt_metal::distributed::MeshBuffer::create(std::variant<tt::tt_metal::distributed::ReplicatedBufferConfig, tt::tt_metal::distributed::ShardedBufferConfig> const&, tt::tt_metal::distributed::DeviceLocalBufferConfig const&, tt::tt_metal::distributed::MeshDevice*, std::optional<unsigned long>)\n --- tt::tt_metal::distributed::AnyBuffer::create(tt::tt_metal::ShardedBufferConfig const&, std::optional<unsigned long>)\n --- tt::tt_metal::GlobalSemaphoreImpl::setup_buffer(std::optional<unsigned int>, tt::tt_metal::BufferType, std::optional<unsigned long>)\n --- tt::tt_metal::GlobalSemaphoreImpl::GlobalSemaphoreImpl(tt::tt_metal::IDevice*, tt::tt_metal::CoreRangeSet&&, std::optional<unsigned int>, tt::tt_metal::BufferType)\n --- tt::tt_metal::GlobalSemaphore::GlobalSemaphore(tt::tt_metal::distributed::MeshDevice&, tt::tt_metal::CoreRangeSet, unsigned int, tt::tt_metal::BufferType)\n --- ttnn::global_semaphore::create_global_semaphore(tt::tt_metal::distributed::MeshDevice*, tt::tt_metal::CoreRangeSet const&, unsigned int, tt::tt_metal::BufferType)\n --- /home/ttuser/deepseekv4flash/tt-metal/build_Release/ttnn/_ttnncpp.so(_ZN4ttnn12experimental4prim40ReduceScatterMinimalDirectProgramFactory26create_workload_descriptorERKNS1_32ReduceScatterMinimalDirectParamsERKNS1_32ReduceScatterMinimalDirectInputsERSt6vectorINS_6TensorESaISA_EERKN2tt8tt_metal11distributed22MeshCoordinateRangeSetE+0x36f) [0x786ca458dbff]\n --- /home/ttuser/deepseekv4flash/tt-metal/build_Release/ttnn/_ttnncpp.so(+0x15a5b0b) [0x786ca45a5b0b]\n --- /home/ttuser/deepseekv4flash/tt-metal/build_Release/ttnn/_ttnncpp.so(+0x15a52a9) [0x786ca45a52a9]\n --- /home/ttuser/deepseekv4flash/tt-metal/build_Release/ttnn/_ttnncpp.so(_ZN4ttnn16device_operation6detail29launch_operation_with_adapterITkNS0_36DeviceOperationWithMeshDeviceAdapterENS0_26MeshDeviceOperationAdapterINS_12experimental4prim41ReduceScatterMinimalDirectDeviceOperationEEEEEvRKNT_22operation_attributes_tERKNS8_13tensor_args_tERNS8_21tensor_return_value_tEPN2tt8tt_metal11distributed10MeshDeviceE+0x22e) [0x786ca459e59e]\n --- /home/ttuser/deepseekv4flash/tt-metal/build_Release/ttnn/_ttnncpp.so(_ZN4ttnn16device_operation6detail6launchITkNS0_22DeviceOperationConceptENS_12experimental4prim41ReduceScatterMinimalDirectDeviceOperationEEENT_21tensor_return_value_tERKNS6_22operation_attributes_tERKNS6_13tensor_args_tE+0x3ae) [0x786ca4598a6e]\n --- ttnn::prim::reduce_scatter_minimal_direct(ttnn::Tensor const&, int, tt::tt_metal::MemoryConfig const&, std::optional<unsigned int>, std::optional<unsigned int>, std::optional<ttnn::Tensor> const&, std::optional<ttnn::Tensor> const&, std::optional<ttsl::StrongType<unsigned char, tt::tt_metal::SubDeviceIdTag> >, std::optional<tt::tt_metal::CoreRangeSet> const&)\n --- ttnn::reduce_scatter(ttnn::Tensor const&, int, std::optional<unsigned int>, std::optional<ttsl::StrongType<unsigned char, tt::tt_metal::SubDeviceIdTag> > const&, std::optional<tt::tt_metal::MemoryConfig> const&, std::optional<tt::tt_metal::MemoryConfig> const&, std::optional<ttnn::Tensor> const&, std::optional<unsigned int>, std::optional<tt::tt_fabric::Topology>, std::optional<unsigned int>, std::optional<unsigned int>, std::optional<unsigned int>, std::optional<ttnn::ComputeKernelConfig> const&, bool)\n --- /home/ttuser/deepseekv4flash/tt-metal/build_Release/ttnn/_ttnncpp.so(_ZN4ttnn12experimental16all_reduce_asyncERKNS_6TensorESt8optionalIjERN2tt8tt_metal11distributed10MeshDeviceERKS4_ISt6vectorINS7_15GlobalSemaphoreESaISC_EEESH_SH_N16reduction_common10ReduceTypeERKS4_INS7_12MemoryConfigEES4_INS6_9tt_fabric8TopologyEES4_ImES4_IN4ttsl10StrongTypeIhNS7_14SubDeviceIdTagEEEE+0x537) [0x786ca4631017]\n --- ttnn::all_reduce(ttnn::Tensor const&, std::optional<unsigned int>, std::optional<ttsl::StrongType<unsigned char, tt::tt_metal::SubDeviceIdTag> > const&, std::optional<tt::tt_metal::MemoryConfig> const&, std::optional<unsigned int>, std::optional<tt::tt_fabric::Topology>)\n --- /home/ttuser/deepseekv4flash/tt-metal/ttnn/ttnn/_ttnn.so(+0x7c51fd) [0x786ca5fc51fd]\n --- /home/ttuser/deepseekv4flash/tt-metal/ttnn/ttnn/_ttnn.so(+0x366f44) [0x786ca5b66f44]\n --- python_env/bin/python() [0x1ab4762]\n --- python_env/bin/python() [0x18a1ef2]\n --- python_env/bin/python(_PyEval_EvalFrameDefault+0xa992) [0x181e052]\n --- python_env/bin/python() [0x1ab4762]\n --- python_env/bin/python() [0x18a1ef2]\n --- python_env/bin/python(_PyEval_EvalFrameDefault+0x1a8c) [0x181514c]\n --- python_env/bin/python(PyEval_EvalCode+0xde) [0x189efa0]\n --- python_env/bin/python() [0x18af2c9]\n --- python_env/bin/python() [0x19f7ec5]\n --- python_env/bin/python(_PyRun_SimpleFileObject+0x106) [0x19f7906]\n --- python_env/bin/python(_PyRun_AnyFileObject+0x4a) [0x19f768a]\n --- python_env/bin/python() [0x19f7610]\n --- python_env/bin/python() [0x19f751d]\n --- python_env/bin/python() [0x1ad74a3]\n --- python_env/bin/python() [0x198135f]\n --- python_env/bin/python() [0x198116c]\n --- /lib/x86_64-linux-gnu/libc.so.6(+0x2a1ca) [0x786d3402a1ca]\n --- /lib/x86_64-linux-gnu/libc.so.6(__libc_start_main+0x8b) [0x786d3402a28b]\n --- python_env/bin/python(_start+0x29) [0x19aaa29]\n"
+}

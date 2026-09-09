@@ -48,7 +48,15 @@ INDEXER_SEQUENCE_AXIS = 1
 CACHE_BFP8_TILE_BYTES = 1088
 STOCK_PRECISION_POLICY = "stock"
 QUIETBOX2_MIXED_BFP2_POLICY = "quietbox2_mixed_bfp2"
-SUPPORTED_PRECISION_POLICIES = (STOCK_PRECISION_POLICY, QUIETBOX2_MIXED_BFP2_POLICY)
+QUIETBOX2_SELECTIVE_BFP4_POLICY = "quietbox2_selective_bfp4"
+QUIETBOX2_SELECTIVE_BFP4_LAYERS = frozenset({2, 27, 29, 32, 34, 36, 41, 42})
+SUPPORTED_PRECISION_POLICIES = (
+    STOCK_PRECISION_POLICY,
+    QUIETBOX2_MIXED_BFP2_POLICY,
+    QUIETBOX2_SELECTIVE_BFP4_POLICY,
+)
+MOE_COMPUTE_PROFILES = ("lofi", "lofi_fp32", "hifi2", "hifi2_fp32")
+DENSE_COMPUTE_PROFILES = ("lofi", "hifi2", "hifi4")
 
 
 @dataclass(frozen=True)
@@ -222,6 +230,22 @@ def _cyclic_permutation(
     ):
         raise ValueError("logical cache permutation is not representable by the bounded physical page ring")
     return cycle
+
+
+def _contiguous_page_runs(physical_pages: Sequence[int]) -> tuple[tuple[int, int], ...]:
+    """Return half-open runs that never cross a physical page discontinuity."""
+
+    pages = tuple(int(page) for page in physical_pages)
+    if not pages:
+        return ()
+    runs = []
+    start = 0
+    for index in range(1, len(pages)):
+        if pages[index] != pages[index - 1] + 1:
+            runs.append((start, index))
+            start = index
+    runs.append((start, len(pages)))
+    return tuple(runs)
 
 
 def _flat_shard_mapper(mesh_device: ttnn.MeshDevice, dim: int):
@@ -422,6 +446,7 @@ class MultichipDeepSeekSparseMoE:
         limit: float,
         weights_dtype: ttnn.DataType = ttnn.bfloat4_b,
         routed_gate_up_dtype: ttnn.DataType | None = None,
+        compute_profile: str = "lofi",
     ) -> None:
         if intermediate_size % TP_DEGREE:
             raise ValueError(f"expert width {intermediate_size} must be divisible by TP={TP_DEGREE}")
@@ -441,6 +466,9 @@ class MultichipDeepSeekSparseMoE:
         self.limit = limit
         self.weights_dtype = weights_dtype
         self.routed_gate_up_dtype = weights_dtype if routed_gate_up_dtype is None else routed_gate_up_dtype
+        if compute_profile not in MOE_COMPUTE_PROFILES:
+            raise ValueError(f"unknown multichip MoE compute profile {compute_profile!r}")
+        self.compute_profile = compute_profile
         if self.weights_dtype != ttnn.bfloat4_b:
             raise ValueError(f"routed down and shared experts require BFLOAT4_B, got {self.weights_dtype}")
         if self.routed_gate_up_dtype not in {ttnn.bfloat2_b, ttnn.bfloat4_b}:
@@ -452,9 +480,14 @@ class MultichipDeepSeekSparseMoE:
             raise ValueError(f"unknown multichip MoE projection experiment {self.projection_experiment!r}")
         self.compute_kernel_config = ttnn.init_device_compute_kernel_config(
             mesh_device.arch(),
-            math_fidelity=ttnn.MathFidelity.LoFi,
+            math_fidelity={
+                "lofi": ttnn.MathFidelity.LoFi,
+                "lofi_fp32": ttnn.MathFidelity.LoFi,
+                "hifi2": ttnn.MathFidelity.HiFi2,
+                "hifi2_fp32": ttnn.MathFidelity.HiFi2,
+            }[compute_profile],
             math_approx_mode=False,
-            fp32_dest_acc_en=False,
+            fp32_dest_acc_en=compute_profile.endswith("_fp32"),
             packer_l1_acc=True,
         )
 
@@ -786,6 +819,8 @@ class MultichipDecoder(OptimizedDecoder):
         max_batch_size: int = 1,
         optimization_profile: str | None = None,
         deployment_precision: str = STOCK_PRECISION_POLICY,
+        moe_compute_profile: str = "lofi",
+        dense_compute_profile: str = "lofi",
         shared_rope: tuple[ttnn.Tensor, ttnn.Tensor, ttnn.Tensor] | None = None,
     ) -> None:
         self.experimental_policy_overrides = tuple(sorted(name for name in os.environ if name.startswith("DSV4_")))
@@ -802,8 +837,18 @@ class MultichipDecoder(OptimizedDecoder):
                 f"expected one of {SUPPORTED_PRECISION_POLICIES}"
             )
         self.deployment_precision = deployment_precision
+        if moe_compute_profile not in MOE_COMPUTE_PROFILES:
+            raise ValueError(f"unknown multichip MoE compute profile {moe_compute_profile!r}")
+        self.moe_compute_profile = moe_compute_profile
+        if dense_compute_profile not in DENSE_COMPUTE_PROFILES:
+            raise ValueError(f"unknown multichip dense compute profile {dense_compute_profile!r}")
+        self.dense_compute_profile = dense_compute_profile
         self.optimization_policy = optimization_policy(profile)
         self._sinkhorn_iters = self.optimization_policy.sinkhorn_iters
+        # A direct reduction of [1, S, 4, H] creates a 64 MiB tile-padded FP32
+        # temporary at S=128.  Collapse the four lanes separately so repeated
+        # prefills do not require a contiguous 8 MiB block in every DRAM bank.
+        self.hc_collapse_strategy = "streamwise_fp32"
 
         # FunctionalDecoder's constructor intentionally gates on a 1x1 mesh.
         # Reproduce its stable initialization contract here and call the same
@@ -904,7 +949,11 @@ class MultichipDecoder(OptimizedDecoder):
 
         self.dense_compute_kernel_config = ttnn.init_device_compute_kernel_config(
             mesh_device.arch(),
-            math_fidelity=ttnn.MathFidelity.LoFi,
+            math_fidelity={
+                "lofi": ttnn.MathFidelity.LoFi,
+                "hifi2": ttnn.MathFidelity.HiFi2,
+                "hifi4": ttnn.MathFidelity.HiFi4,
+            }[dense_compute_profile],
             math_approx_mode=False,
             fp32_dest_acc_en=False,
             packer_l1_acc=True,
@@ -999,6 +1048,50 @@ class MultichipDecoder(OptimizedDecoder):
         super()._upload_dense_weights(state)
         p = self._prefix
         dense_dtype = ttnn.bfloat4_b
+
+        if self._packed_attention_projection is not None:
+            # The generic optimized path first uploads Q-A/KV as BF16 and then
+            # device-typecasts those TILE tensors to BFP4 before concatenating
+            # them.  Blackhole's device conversion truncates this format and is
+            # observably different from the round-to-nearest host BFP packer
+            # used by every material TP weight below.  Upload the complete
+            # logical [K,N] row directly from host so Q-A/KV use the same
+            # source-faithful conversion without changing bytes or topology.
+            # Compressed layers append compressor and indexer projections to
+            # this row, so retaining only the Q-A/KV prefix would leave their
+            # precomputed slice ranges pointing beyond the replacement tensor.
+            old_packed = self._packed_attention_projection
+            old_packed_width = int(old_packed.shape[-1])
+            self._forget_optimized_weight(old_packed)
+            packed_host_projections = [
+                state[f"{p}.attn.wq_a.weight"].transpose(0, 1),
+                state[f"{p}.attn.wkv.weight"].transpose(0, 1),
+            ]
+            if self.kind.compress_ratio:
+                packed_host_projections.extend(
+                    (
+                        state[f"{p}.attn.compressor.wkv.weight"].transpose(0, 1),
+                        state[f"{p}.attn.compressor.wgate.weight"].transpose(0, 1),
+                    )
+                )
+            if self.kind.attention is AttentionKind.CSA:
+                index_scale = self.config.index_head_dim**-0.5 * self.config.index_n_heads**-0.5
+                packed_host_projections.extend(
+                    (
+                        state[f"{p}.attn.indexer.compressor.wkv.weight"].transpose(0, 1),
+                        state[f"{p}.attn.indexer.compressor.wgate.weight"].transpose(0, 1),
+                        (
+                            state[f"{p}.attn.indexer.weights_proj.weight"].float() * index_scale
+                        ).transpose(0, 1),
+                    )
+                )
+            packed_host = torch.cat(packed_host_projections, dim=-1)
+            if packed_host.shape[-1] != old_packed_width:
+                raise RuntimeError(
+                    f"host-packed attention width {packed_host.shape[-1]} != optimized width {old_packed_width}"
+                )
+            self._packed_attention_projection = self._to_tt(packed_host, dtype=dense_dtype)
+            self._optimized_dense_weight_ids.add(id(self._packed_attention_projection))
 
         # CSA's optimized single-chip path packs Q-B and index-Q.  Q-B is
         # head-parallel here while the independent indexer stays replicated,
@@ -1143,9 +1236,11 @@ class MultichipDecoder(OptimizedDecoder):
 
     def _build_moe(self, host: HostLayerWeights) -> MultichipDeepSeekSparseMoE:
         p = self._prefix
-        routed_gate_up_dtype = (
-            ttnn.bfloat2_b if self.deployment_precision == QUIETBOX2_MIXED_BFP2_POLICY else ttnn.bfloat4_b
+        use_bfp2_gate_up = self.deployment_precision == QUIETBOX2_MIXED_BFP2_POLICY or (
+            self.deployment_precision == QUIETBOX2_SELECTIVE_BFP4_POLICY
+            and self.layer_idx not in QUIETBOX2_SELECTIVE_BFP4_LAYERS
         )
+        routed_gate_up_dtype = ttnn.bfloat2_b if use_bfp2_gate_up else ttnn.bfloat4_b
         return MultichipDeepSeekSparseMoE(
             self.mesh_device,
             host.expert_w1,
@@ -1161,6 +1256,7 @@ class MultichipDecoder(OptimizedDecoder):
             limit=self.config.swiglu_limit,
             weights_dtype=ttnn.bfloat4_b,
             routed_gate_up_dtype=routed_gate_up_dtype,
+            compute_profile=self.moe_compute_profile,
         )
 
     def _allocate_cache(
@@ -1452,6 +1548,8 @@ class MultichipDecoder(OptimizedDecoder):
         q = self._optimized_rms_norm(q, epsilon=c.rms_norm_eps)
         q = self._rope(q, cos, sin)
         kv = self._optimized_rms_norm(kv_projected, weight=self.kv_norm, epsilon=c.rms_norm_eps)
+        if getattr(self, "_decode_boundary_capture", None) is not None:
+            self._capture_prefill_boundary("kv_rank", kv)
         kv = self._rope(ttnn.reshape(kv, [1, 1, x.shape[2], c.head_dim]), cos, sin)
         return qr, q, kv, (cos, sin)
 
@@ -1582,6 +1680,9 @@ class MultichipDecoder(OptimizedDecoder):
 
         c = self.config
         qr, q, kv, rope = self._project_q_kv(x, plan.position_ids)
+        self._capture_prefill_boundary("query_rank", qr)
+        self._capture_prefill_boundary("query_heads", q)
+        self._capture_prefill_boundary("kv_heads", kv)
         compressed = index_entries = index_bank = None
         if self.kind.compress_ratio and plan.seq_len >= self.kind.compress_ratio:
             compressed = self._compress_prefill(
@@ -1681,7 +1782,9 @@ class MultichipDecoder(OptimizedDecoder):
                 mask = ttnn.concat([mask, topk_mask], dim=-1)
             outputs.append(self._gathered_attention(q_chunk, bank, indices, mask))
         attention = outputs[0] if len(outputs) == 1 else ttnn.concat(outputs, dim=2)
+        self._capture_prefill_boundary("attention_heads", attention)
         attention = self._rope(attention, *rope, inverse=True)
+        self._capture_prefill_boundary("attention_heads_inverse_rope", attention)
         return self._grouped_output_projection(attention, plan.seq_len)
 
     def _streaming_fill_page_aligned(
@@ -1698,28 +1801,45 @@ class MultichipDecoder(OptimizedDecoder):
             raise ValueError(f"streaming cache fill must be page aligned, got start={logical_start}, rows={row_count}")
         first_page = logical_start // page_size
         page_count = row_count // page_size
-        page_table = ttnn.slice(
-            cache.page_table,
-            [0, first_page],
-            [1, first_page + page_count],
-        )
-        self._paged_fill_cache(cache, value, page_table)
+        physical_pages = cache.host_page_table[first_page : first_page + page_count]
+        # Blackhole paged_fill_cache silently leaves stale pages when one call
+        # crosses a cyclic physical wrap (for example [3, 4, 0, 1]).  Keep
+        # each call monotonically contiguous while retaining page-sized bulk
+        # fills and the exact logical page table.
+        for run_start, run_end in _contiguous_page_runs(physical_pages):
+            page_table = ttnn.slice(
+                cache.page_table,
+                [0, first_page + run_start],
+                [1, first_page + run_end],
+            )
+            run_value = (
+                value
+                if run_start == 0 and run_end == page_count
+                else ttnn.slice(
+                    value,
+                    [0, 0, run_start * page_size, 0],
+                    [value.shape[0], value.shape[1], run_end * page_size, value.shape[3]],
+                )
+            )
+            self._paged_fill_cache(cache, run_value, page_table)
+            if run_value is not value:
+                ttnn.deallocate(run_value)
 
     def _streaming_raw_plan(
         self,
         input_ids: ttnn.Tensor,
         position_ids: ttnn.Tensor,
         block_start: int,
+        valid_seq_len: int,
     ) -> PrefillPlan:
-        """Describe only the bounded raw-compressor tail of one 128-token block."""
+        """Describe the page containing the final real raw-compressor rows."""
 
         seq_len = int(input_ids.shape[-1])
+        if not 1 <= valid_seq_len <= seq_len:
+            raise ValueError(f"valid streaming length {valid_seq_len} outside [1, {seq_len}]")
         page_size = self.config.page_size
-        raw_rows = (
-            2 * self.kind.compress_ratio if self.kind.attention is AttentionKind.CSA else self.kind.compress_ratio
-        )
-        fill_length = min(seq_len, _round_up(raw_rows, page_size))
-        fill_start = seq_len - fill_length
+        fill_length = page_size
+        fill_start = ((valid_seq_len - 1) // page_size) * page_size
         logical_start = block_start + fill_start
         if logical_start % page_size:
             raise ValueError(f"raw compressor fill start {logical_start} is not page aligned")
@@ -1736,7 +1856,7 @@ class MultichipDecoder(OptimizedDecoder):
             [1, (block_start + seq_len) // page_size],
         )
         return PrefillPlan(
-            seq_len,
+            valid_seq_len,
             position_ids,
             input_ids,
             (),
@@ -1901,12 +2021,25 @@ class MultichipDecoder(OptimizedDecoder):
         input_ids: ttnn.Tensor,
         position_ids: ttnn.Tensor,
         block_start: int,
+        valid_seq_len: int,
     ) -> ttnn.Tensor:
         """Run an exact 128-token block with bounded, cache-backed KV banks."""
 
         c = self.config
         seq_len = int(input_ids.shape[-1])
+        if not 1 <= valid_seq_len <= seq_len:
+            raise ValueError(f"valid streaming length {valid_seq_len} outside [1, {seq_len}]")
         _, q, kv, rope = self._project_q_kv(x, position_ids)
+        streaming_capture = getattr(self, "_streaming_kv_capture", None)
+
+        def capture_streaming_rows(name: str, value: ttnn.Tensor) -> None:
+            if streaming_capture is None or block_start != streaming_capture[0]:
+                return
+            local_tensors = ttnn.get_device_tensors(value) or (value,)
+            host = ttnn.to_torch(local_tensors[0])
+            streaming_capture[1][name] = host.reshape(-1, c.head_dim).detach().float().cpu().clone()
+
+        capture_streaming_rows("projected_bf16", kv)
         compressed = index_entries = None
         if self.kind.compress_ratio:
             compressed = self._compress_prefill(
@@ -1949,13 +2082,36 @@ class MultichipDecoder(OptimizedDecoder):
         cached_kv = (
             kv if kv.dtype == self.cache.local.tensor.dtype else ttnn.typecast(kv, self.cache.local.tensor.dtype)
         )
+        capture_streaming_rows("cache_dtype", cached_kv)
         current_local = cached_kv
         if previous_local is not None and current_local.dtype != previous_local.dtype:
             current_local = ttnn.typecast(current_local, previous_local.dtype)
         local_bank = current_local if previous_local is None else ttnn.concat([previous_local, current_local], dim=2)
         local_bank = ttnn.reshape(local_bank, [previous_count + seq_len, c.head_dim])
         local_bank_start = block_start - previous_count
-        self._streaming_fill_page_aligned(self.cache.local, cached_kv, block_start)
+        local_fill_rows = _round_up(valid_seq_len, c.page_size)
+        local_fill = ttnn.slice(
+            cached_kv,
+            [0, 0, 0, 0],
+            [cached_kv.shape[0], cached_kv.shape[1], valid_seq_len, cached_kv.shape[3]],
+        )
+        if local_fill_rows != valid_seq_len:
+            local_fill = ttnn.pad(
+                local_fill,
+                [(0, 0), (0, 0), (0, local_fill_rows - valid_seq_len), (0, 0)],
+                0.0,
+            )
+        self._streaming_fill_page_aligned(self.cache.local, local_fill, block_start)
+        if streaming_capture is not None and block_start == streaming_capture[0]:
+            capture_positions = self._to_tt(
+                torch.arange(block_start, block_start + seq_len, dtype=torch.int32).reshape(1, -1),
+                dtype=ttnn.int32,
+                layout=ttnn.ROW_MAJOR_LAYOUT,
+            )
+            readback = self._cache_rows(self.cache.local, capture_positions)
+            capture_streaming_rows("readback", readback)
+            ttnn.deallocate(readback)
+            ttnn.deallocate(capture_positions)
         if self.kind.attention is AttentionKind.HCA:
             entry = self._to_tt(
                 torch.tensor([block_start // self.kind.compress_ratio], dtype=torch.int32),
@@ -1969,7 +2125,7 @@ class MultichipDecoder(OptimizedDecoder):
             self._streaming_fill_page_aligned(self.cache.indexer, index_entries, entry_start)
 
         if self.kind.compress_ratio:
-            raw_plan = self._streaming_raw_plan(input_ids, position_ids, block_start)
+            raw_plan = self._streaming_raw_plan(input_ids, position_ids, block_start, valid_seq_len)
             self._fill_raw_prefill_state(
                 x,
                 position_ids,
@@ -1991,7 +2147,7 @@ class MultichipDecoder(OptimizedDecoder):
                     self.cache.indexer_compressor_score,
                     raw_plan,
                 )
-        if boundary_entries is not None:
+        if boundary_entries is not None and valid_seq_len >= self.kind.compress_ratio:
             attention_entry, index_entry, entry = boundary_entries
             self._paged_update(self.cache.compressed, attention_entry, entry)
             self._paged_update(self.cache.indexer, index_entry, entry)
@@ -2161,10 +2317,14 @@ class MultichipDecoder(OptimizedDecoder):
         position_ids: ttnn.Tensor,
         *,
         block_start: int | None = None,
+        valid_seq_len: int | None = None,
     ) -> ttnn.Tensor:
         """Batch exact cache-backed attention for aligned 128-token prompt blocks."""
 
         seq_len = int(input_ids.shape[-1])
+        valid_seq_len = seq_len if valid_seq_len is None else int(valid_seq_len)
+        if not 1 <= valid_seq_len <= seq_len:
+            raise ValueError(f"valid streaming length {valid_seq_len} outside [1, {seq_len}]")
         if (
             block_start is None
             or block_start < 0
@@ -2198,6 +2358,7 @@ class MultichipDecoder(OptimizedDecoder):
             input_ids,
             position_ids,
             block_start,
+            valid_seq_len,
         )
         streams = self._hc_post(attention, residual, post, comb)
         residual = streams
@@ -2220,31 +2381,67 @@ class MultichipDecoder(OptimizedDecoder):
 
         c = self.config
         local_groups = c.o_groups // TP_DEGREE
-        grouped = ttnn.permute(attention, (0, 2, 1, 3))
-        grouped = ttnn.reshape(grouped, [1, seq_len, local_groups, c.grouped_attention_width])
-        grouped = ttnn.permute(grouped, (0, 2, 1, 3))
-        if self._grouped_o_a_split_weights and seq_len == 1:
-            assert self._grouped_o_a_split_input_memory is not None
-            assert self._grouped_o_a_split_program is not None
+        if self._grouped_o_a_split_weights:
+            if seq_len == 1:
+                grouped = ttnn.permute(attention, (0, 2, 1, 3))
+                grouped = ttnn.reshape(grouped, [1, seq_len, local_groups, c.grouped_attention_width])
+                grouped = ttnn.permute(grouped, (0, 2, 1, 3))
+                assert self._grouped_o_a_split_input_memory is not None
+                assert self._grouped_o_a_split_program is not None
+                input_memory = self._grouped_o_a_split_input_memory
+                program = self._grouped_o_a_split_program
+                group_inputs = [
+                    ttnn.slice(
+                        grouped,
+                        [0, local_group, 0, 0],
+                        [1, local_group + 1, seq_len, c.grouped_attention_width],
+                    )
+                    for local_group in range(local_groups)
+                ]
+            else:
+                local_heads = c.num_attention_heads // TP_DEGREE
+                heads_per_group = local_heads // local_groups
+                input_memory = None
+                program = None
+                group_inputs = []
+                for local_group in range(local_groups):
+                    group = ttnn.slice(
+                        attention,
+                        [0, local_group * heads_per_group, 0, 0],
+                        [1, (local_group + 1) * heads_per_group, seq_len, c.head_dim],
+                    )
+                    group = ttnn.permute(group, (0, 2, 1, 3))
+                    group_inputs.append(ttnn.reshape(group, [1, 1, seq_len, c.grouped_attention_width]))
             outputs = []
-            for local_group, weight in enumerate(self._grouped_o_a_split_weights):
-                group = ttnn.slice(
-                    grouped,
-                    [0, local_group, 0, 0],
-                    [1, local_group + 1, seq_len, c.grouped_attention_width],
-                )
-                group = ttnn.to_memory_config(group, self._grouped_o_a_split_input_memory)
-                output = ttnn.matmul(
-                    group,
-                    weight,
-                    program_config=self._grouped_o_a_split_program,
-                    memory_config=ttnn.L1_WIDTH_SHARDED_MEMORY_CONFIG,
-                    dtype=ttnn.bfloat16,
-                    compute_kernel_config=self.dense_compute_kernel_config,
-                )
-                outputs.append(ttnn.sharded_to_interleaved(output, ttnn.L1_MEMORY_CONFIG))
+            for group, weight in zip(group_inputs, self._grouped_o_a_split_weights, strict=True):
+                if seq_len == 1:
+                    assert input_memory is not None and program is not None
+                    group = ttnn.to_memory_config(group, input_memory)
+                    output = ttnn.matmul(
+                        group,
+                        weight,
+                        program_config=program,
+                        memory_config=ttnn.L1_WIDTH_SHARDED_MEMORY_CONFIG,
+                        dtype=ttnn.bfloat16,
+                        compute_kernel_config=self.dense_compute_kernel_config,
+                    )
+                    outputs.append(ttnn.sharded_to_interleaved(output, ttnn.L1_MEMORY_CONFIG))
+                else:
+                    interleaved_weight = ttnn.to_memory_config(weight, ttnn.DRAM_MEMORY_CONFIG)
+                    outputs.append(
+                        ttnn.matmul(
+                            group,
+                            interleaved_weight,
+                            dtype=ttnn.bfloat16,
+                            compute_kernel_config=self.dense_compute_kernel_config,
+                        )
+                    )
+                    ttnn.deallocate(interleaved_weight)
             projected = ttnn.concat(outputs, dim=1)
         else:
+            grouped = ttnn.permute(attention, (0, 2, 1, 3))
+            grouped = ttnn.reshape(grouped, [1, seq_len, local_groups, c.grouped_attention_width])
+            grouped = ttnn.permute(grouped, (0, 2, 1, 3))
             projected = ttnn.matmul(
                 grouped,
                 self.o_a,
@@ -2253,6 +2450,7 @@ class MultichipDecoder(OptimizedDecoder):
             )
         projected = ttnn.permute(projected, (0, 2, 1, 3))
         projected = ttnn.reshape(projected, [1, 1, seq_len, local_groups * c.o_lora_rank])
+        self._capture_prefill_boundary("output_lora", projected)
         if self._attention_fused_mmrs is not None and seq_len == 1:
             return self._attention_fused_mmrs(
                 projected,
@@ -2272,13 +2470,17 @@ __all__ = [
     "CACHE_BFP8_TILE_BYTES",
     "CCL_NUM_LINKS",
     "DecodeTrace",
+    "DENSE_COMPUTE_PROFILES",
     "INDEXER_SEQUENCE_AXIS",
     "MULTICHIP_STRATEGY",
+    "MOE_COMPUTE_PROFILES",
     "MultichipDecoder",
     "MultichipDeepSeekSparseMoE",
     "MultichipStrategy",
     "PagedTensor",
     "QUIETBOX2_MIXED_BFP2_POLICY",
+    "QUIETBOX2_SELECTIVE_BFP4_LAYERS",
+    "QUIETBOX2_SELECTIVE_BFP4_POLICY",
     "STOCK_PRECISION_POLICY",
     "SUPPORTED_PRECISION_POLICIES",
     "TARGET_MESH_SHAPE",

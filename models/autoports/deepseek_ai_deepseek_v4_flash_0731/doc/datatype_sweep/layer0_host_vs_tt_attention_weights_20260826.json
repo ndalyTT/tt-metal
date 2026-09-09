@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "records": {
+    "packed_q_a_kv": {
+      "source_vs_tt": {
+        "shape": [
+          4096,
+          1536
+        ],
+        "pcc": 0.9841417670249939,
+        "cosine": 0.9846096634864807,
+        "nmse": 0.03955734521150589,
+        "mae": 0.003800472943112254,
+        "max_abs_error": 0.029296875,
+        "reference_rms": 0.025019647553563118,
+        "candidate_rms": 0.022461332380771637,
+        "stream_pcc": []
+      },
+      "emulated_bfp4_vs_tt": {
+        "shape": [
+          4096,
+          1536
+        ],
+        "pcc": 0.971907913684845,
+        "cosine": 0.972014307975769,
+        "nmse": 0.06076228618621826,
+        "mae": 0.00354559812694788,
+        "max_abs_error": 0.03125,
+        "reference_rms": 0.024994557723402977,
+        "candidate_rms": 0.022461332380771637,
+        "stream_pcc": []
+      },
+      "exact_equal": false
+    },
+    "q_b": {
+      "source_vs_tt": {
+        "shape": [
+          1024,
+          8192
+        ],
+        "pcc": 0.9928195476531982,
+        "cosine": 0.9931896328926086,
+        "nmse": 0.015159087255597115,
+        "mae": 0.0024978495202958584,
+        "max_abs_error": 0.015625,
+        "reference_rms": 0.026657670736312866,
+        "candidate_rms": 0.026662321761250496,
+        "stream_pcc": []
+      },
+      "emulated_bfp4_vs_tt": {
+        "shape": [
+          1024,
+          8192
+        ],
+        "pcc": 1.0002532005310059,
+        "cosine": 1.0005333423614502,
+        "nmse": 0.0,
+        "mae": 0.0,
+        "max_abs_error": 0.0,
+        "reference_rms": 0.026662321761250496,
+        "candidate_rms": 0.026662321761250496,
+        "stream_pcc": []
+      },
+      "exact_equal": true
+    },
+    "o_b": {
+      "source_vs_tt": {
+        "shape": [
+          2048,
+          4096
+        ],
+        "pcc": 0.992744505405426,
+        "cosine": 0.993051290512085,
+        "nmse": 0.015185881406068802,
+        "mae": 0.0025383925531059504,
+        "max_abs_error": 0.015625,
+        "reference_rms": 0.026331352069973946,
+        "candidate_rms": 0.026305586099624634,
+        "stream_pcc": []
+      },
+      "emulated_bfp4_vs_tt": {
+        "shape": [
+          2048,
+          4096
+        ],
+        "pcc": 1.0000160932540894,
+        "cosine": 1.0000498294830322,
+        "nmse": 0.0,
+        "mae": 0.0,
+        "max_abs_error": 0.0,
+        "reference_rms": 0.026305586099624634,
+        "candidate_rms": 0.026305586099624634,
+        "stream_pcc": []
+      },
+      "exact_equal": true
+    }
+  }
+}

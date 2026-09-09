@@ -8,12 +8,13 @@ single-device, replicated-weight, or host-compute fallback in this module.
 
 The stock-precision, 1M-context model cannot physically fit this target.
 :func:`estimate_full_model_capacity` records that exact lower bound and
-``from_checkpoint`` fails before loading stock weights.  The only alternative
-production admission is the explicitly qualified ``quietbox2_mixed_bfp2``
-policy: all 43 layers, batch one, exact 131,072-token benchmark context, routed
-gate/up in BFP2_B, routed down/shared experts in BFP4_B, and two shared RoPE
-variants.  Reduced-layer construction remains probe-only and is rejected by
-the production generator.
+``from_checkpoint`` fails before loading stock weights.  QuietBox2 production
+admission preserves all 43 layers, batch one, the exact 131,072-token benchmark
+context, routed down/shared experts in BFP4_B, and two shared RoPE variants.
+The vLLM-selected policy retains routed gate/up in BFP4_B for eight
+sensitivity-selected layers and uses BFP2_B for the other 35.  The older
+all-BFP2 policy remains explicit for reproducibility.  Reduced-layer
+construction remains probe-only and is rejected by the production generator.
 """
 
 from __future__ import annotations
@@ -24,6 +25,7 @@ from pathlib import Path
 from typing import Mapping, Sequence
 
 import torch
+from loguru import logger
 
 import ttnn
 from models.common.lightweightmodule import LightweightModule
@@ -37,6 +39,8 @@ from .functional_decoder import BatchedPrefillPlan, PagedTensor, PrefillPlan
 from .multichip_decoder import (
     CCL_NUM_LINKS,
     QUIETBOX2_MIXED_BFP2_POLICY,
+    QUIETBOX2_SELECTIVE_BFP4_LAYERS,
+    QUIETBOX2_SELECTIVE_BFP4_POLICY,
     STOCK_PRECISION_POLICY,
     TARGET_MESH_SHAPE,
     TP_AXIS,
@@ -44,6 +48,7 @@ from .multichip_decoder import (
     MultichipDecoder,
     multichip_cache_bytes,
 )
+from .optimized_decoder import streamwise_hc_collapse
 
 # These are the selected-layout figures audited in
 # doc/multichip_decoder/capacity_weights.csv.  They include the current
@@ -52,10 +57,21 @@ USABLE_P300C_DRAM_BYTES_PER_DEVICE = 33_910_295_552
 FULL_DECODER_WEIGHT_BYTES_PER_DEVICE = 53_167_682_048
 QUIETBOX2_CONTEXT = 131_072
 STREAMING_PREFILL_BLOCK_SIZE = 128
+# HCA and CSA workspaces change shape as the logical context grows. TTNN's
+# program cache therefore gains context-specific entries even though the input
+# block itself stays fixed at 128 tokens. Bound those entries before they can
+# consume the selected policy's runtime DRAM margin. Clearing every 64 blocks
+# limits one cache epoch to 8,192 prompt tokens.
+STREAMING_PREFILL_PROGRAM_CACHE_BLOCKS = 64
 QUIETBOX2_QUANTIZED_WEIGHTS_EXCLUDING_ROPE_PER_DEVICE = 30_082_144_768
 QUIETBOX2_SHARED_ROPE_BYTES_PER_DEVICE = 67_110_912
 QUIETBOX2_QUANTIZED_DECODER_WEIGHT_BYTES_PER_DEVICE = (
     QUIETBOX2_QUANTIZED_WEIGHTS_EXCLUDING_ROPE_PER_DEVICE + QUIETBOX2_SHARED_ROPE_BYTES_PER_DEVICE
+)
+QUIETBOX2_BFP4_UPGRADE_BYTES_PER_LAYER_PER_DEVICE = 268_435_456
+QUIETBOX2_SELECTIVE_BFP4_DECODER_WEIGHT_BYTES_PER_DEVICE = (
+    QUIETBOX2_QUANTIZED_DECODER_WEIGHT_BYTES_PER_DEVICE
+    + len(QUIETBOX2_SELECTIVE_BFP4_LAYERS) * QUIETBOX2_BFP4_UPGRADE_BYTES_PER_LAYER_PER_DEVICE
 )
 FULL_DECODE_CONSTANT_BYTES_PER_DEVICE = 45_545_632
 EMBEDDING_BYTES_PER_DEVICE = 264_765_440
@@ -70,6 +86,31 @@ FULL_LAYER_INDICES = tuple(range(DeepSeekV4FlashConfig().num_hidden_layers))
 REPRESENTATIVE_LAYER_INDICES = (0, 2, 3, 4)
 LM_HEAD_LOCAL_SPLIT_COLUMNS = 8192
 EXPERIMENTAL_POLICY_ENV_PREFIX = "DSV4_"
+
+
+def _prefill_execution_length(prompt_length: int) -> int:
+    """Round long prompts to the fixed streaming-block shape."""
+
+    if not 1 <= prompt_length <= QUIETBOX2_CONTEXT:
+        raise ValueError(f"prompt length {prompt_length} outside deployment context")
+    if prompt_length <= STREAMING_PREFILL_BLOCK_SIZE:
+        return prompt_length
+    return (
+        (prompt_length + STREAMING_PREFILL_BLOCK_SIZE - 1)
+        // STREAMING_PREFILL_BLOCK_SIZE
+        * STREAMING_PREFILL_BLOCK_SIZE
+    )
+
+
+def _should_clear_streaming_program_cache(completed_blocks: int, total_blocks: int) -> bool:
+    """Return whether a nonterminal streaming-prefill cache epoch is complete."""
+
+    if not 1 <= completed_blocks <= total_blocks:
+        raise ValueError(f"completed blocks {completed_blocks} outside [1, {total_blocks}]")
+    return (
+        completed_blocks < total_blocks
+        and completed_blocks % STREAMING_PREFILL_PROGRAM_CACHE_BLOCKS == 0
+    )
 
 
 def active_experimental_policy_overrides() -> tuple[str, ...]:
@@ -90,7 +131,11 @@ def require_locked_deployment_policy() -> None:
 
 
 def require_selected_decoder_policy(
-    layers: Sequence[MultichipDecoder], *, deployment_mode: str = STOCK_PRECISION_POLICY
+    layers: Sequence[MultichipDecoder],
+    *,
+    deployment_mode: str = STOCK_PRECISION_POLICY,
+    moe_compute_profile: str = "lofi",
+    dense_compute_profile: str = "lofi",
 ) -> None:
     """Validate immutable layer provenance before accepting a direct model build."""
 
@@ -103,6 +148,8 @@ def require_selected_decoder_policy(
         "attention_ccl_placement": "post_matmul_allreduce",
         "moe_projection": "packed",
         "deployment_precision": deployment_mode,
+        "moe_compute_profile": moe_compute_profile,
+        "dense_compute_profile": dense_compute_profile,
     }
     failures = []
     for position, layer in enumerate(layers):
@@ -116,6 +163,8 @@ def require_selected_decoder_policy(
             "attention_ccl_placement": getattr(layer, "attention_ccl_placement", None),
             "moe_projection": getattr(getattr(layer, "moe", None), "projection_experiment", None),
             "deployment_precision": getattr(layer, "deployment_precision", None),
+            "moe_compute_profile": getattr(layer, "moe_compute_profile", None),
+            "dense_compute_profile": getattr(layer, "dense_compute_profile", None),
         }
         if overrides or actual != expected:
             failures.append(f"layer[{position}] overrides={overrides} policy={actual}")
@@ -169,9 +218,13 @@ def estimate_full_model_capacity(
 
     c = DeepSeekV4FlashConfig() if config is None else config
     c.validate()
-    if deployment_mode not in {STOCK_PRECISION_POLICY, QUIETBOX2_MIXED_BFP2_POLICY}:
+    quietbox_policies = {
+        QUIETBOX2_MIXED_BFP2_POLICY,
+        QUIETBOX2_SELECTIVE_BFP4_POLICY,
+    }
+    if deployment_mode not in {STOCK_PRECISION_POLICY, *quietbox_policies}:
         raise ValueError(f"unknown deployment mode {deployment_mode!r}")
-    default_context = QUIETBOX2_CONTEXT if deployment_mode == QUIETBOX2_MIXED_BFP2_POLICY else c.max_position_embeddings
+    default_context = QUIETBOX2_CONTEXT if deployment_mode in quietbox_policies else c.max_position_embeddings
     context = default_context if max_context is None else int(max_context)
     if not 1 <= context <= c.max_position_embeddings:
         raise ValueError(f"max_context must be in [1, {c.max_position_embeddings}], got {context}")
@@ -179,11 +232,12 @@ def estimate_full_model_capacity(
         raise ValueError(f"max_batch_size must be positive, got {max_batch_size}")
     cache = sum(multichip_cache_bytes(c, layer_idx, context) for layer_idx in FULL_LAYER_INDICES)
     cache *= max_batch_size
-    decoder_weights = (
-        QUIETBOX2_QUANTIZED_DECODER_WEIGHT_BYTES_PER_DEVICE
-        if deployment_mode == QUIETBOX2_MIXED_BFP2_POLICY
-        else FULL_DECODER_WEIGHT_BYTES_PER_DEVICE
-    )
+    if deployment_mode == QUIETBOX2_MIXED_BFP2_POLICY:
+        decoder_weights = QUIETBOX2_QUANTIZED_DECODER_WEIGHT_BYTES_PER_DEVICE
+    elif deployment_mode == QUIETBOX2_SELECTIVE_BFP4_POLICY:
+        decoder_weights = QUIETBOX2_SELECTIVE_BFP4_DECODER_WEIGHT_BYTES_PER_DEVICE
+    else:
+        decoder_weights = FULL_DECODER_WEIGHT_BYTES_PER_DEVICE
     required = decoder_weights + cache + FULL_DECODE_CONSTANT_BYTES_PER_DEVICE + TERMINAL_WEIGHT_BYTES_PER_DEVICE
     return FullModelCapacity(
         usable_bytes_per_device=USABLE_P300C_DRAM_BYTES_PER_DEVICE,
@@ -243,7 +297,7 @@ def load_terminal_weights(checkpoint_root: str | Path, config: DeepSeekV4FlashCo
 
 @dataclass(frozen=True)
 class PrefillLaneState:
-    """Exact, unpadded prompt state for one fixed cache slot."""
+    """Prompt state for one slot; long uploads are padded but execution is exact."""
 
     slot: int
     prompt_length: int
@@ -340,10 +394,19 @@ class DeepSeekV4FlashModel(LightweightModule):
         max_batch_size: int,
         reduced_probe: bool,
         deployment_mode: str = STOCK_PRECISION_POLICY,
+        moe_compute_profile: str = "lofi",
+        dense_compute_profile: str = "lofi",
     ) -> None:
         super().__init__()
         require_locked_deployment_policy()
-        require_selected_decoder_policy(layers, deployment_mode=deployment_mode)
+        if (moe_compute_profile != "lofi" or dense_compute_profile != "lofi") and not reduced_probe:
+            raise ValueError("non-default compute profiles are admitted only for explicit reduced probes")
+        require_selected_decoder_policy(
+            layers,
+            deployment_mode=deployment_mode,
+            moe_compute_profile=moe_compute_profile,
+            dense_compute_profile=dense_compute_profile,
+        )
         if tuple(mesh_device.shape) != TARGET_MESH_SHAPE or mesh_device.get_num_devices() != TP_DEGREE:
             raise ValueError(
                 f"full model requires the selected {TARGET_MESH_SHAPE} mesh, got "
@@ -357,6 +420,8 @@ class DeepSeekV4FlashModel(LightweightModule):
         self.max_batch_size = int(max_batch_size)
         self.reduced_probe = bool(reduced_probe)
         self.deployment_mode = deployment_mode
+        self.moe_compute_profile = moe_compute_profile
+        self.dense_compute_profile = dense_compute_profile
         self.vocab_size = config.vocab_size
         self.padded_vocab_size = config.vocab_size
         self.num_devices = TP_DEGREE
@@ -449,6 +514,8 @@ class DeepSeekV4FlashModel(LightweightModule):
         layer_indices: Sequence[int] | None = None,
         allow_reduced_probe: bool = False,
         deployment_mode: str = STOCK_PRECISION_POLICY,
+        moe_compute_profile: str = "lofi",
+        dense_compute_profile: str = "lofi",
     ) -> "DeepSeekV4FlashModel":
         """Construct the all-resident model or an explicitly scoped probe.
 
@@ -461,24 +528,30 @@ class DeepSeekV4FlashModel(LightweightModule):
         require_locked_deployment_policy()
         c = DeepSeekV4FlashConfig() if config is None else config
         c.validate()
-        if deployment_mode not in {STOCK_PRECISION_POLICY, QUIETBOX2_MIXED_BFP2_POLICY}:
+        quietbox_policies = {
+            QUIETBOX2_MIXED_BFP2_POLICY,
+            QUIETBOX2_SELECTIVE_BFP4_POLICY,
+        }
+        if deployment_mode not in {STOCK_PRECISION_POLICY, *quietbox_policies}:
             raise ValueError(f"unknown deployment mode {deployment_mode!r}")
-        default_context = (
-            QUIETBOX2_CONTEXT if deployment_mode == QUIETBOX2_MIXED_BFP2_POLICY else c.max_position_embeddings
-        )
+        default_context = QUIETBOX2_CONTEXT if deployment_mode in quietbox_policies else c.max_position_embeddings
         context = default_context if max_context is None else int(max_context)
         indices = FULL_LAYER_INDICES if layer_indices is None else tuple(int(i) for i in layer_indices)
         if not indices or len(set(indices)) != len(indices) or any(i not in FULL_LAYER_INDICES for i in indices):
             raise ValueError(f"invalid layer_indices {indices}")
-        if deployment_mode == QUIETBOX2_MIXED_BFP2_POLICY:
-            if indices != FULL_LAYER_INDICES or context != QUIETBOX2_CONTEXT or max_batch_size != 1:
+        if deployment_mode in quietbox_policies:
+            reduced = indices != FULL_LAYER_INDICES or context != QUIETBOX2_CONTEXT or max_batch_size != 1
+            if reduced and not allow_reduced_probe:
                 raise ValueError(
-                    "quietbox2_mixed_bfp2 is qualified only for all 43 layers, "
+                    f"{deployment_mode} is qualified only for all 43 layers, "
                     f"context={QUIETBOX2_CONTEXT}, and max_batch_size=1"
                 )
-            reduced = False
         else:
             reduced = indices != FULL_LAYER_INDICES or context != c.max_position_embeddings
+        if (moe_compute_profile != "lofi" or dense_compute_profile != "lofi") and not (
+            reduced and allow_reduced_probe
+        ):
+            raise ValueError("non-default compute profiles are admitted only for explicit reduced probes")
         if deployment_mode == STOCK_PRECISION_POLICY and reduced and not allow_reduced_probe:
             raise ValueError(
                 "reduced layers/context are permitted only for explicit representative-layer probes; "
@@ -519,6 +592,8 @@ class DeepSeekV4FlashModel(LightweightModule):
                 weights_dtype=ttnn.bfloat16,
                 optimization_profile="optimized",
                 deployment_precision=deployment_mode,
+                moe_compute_profile=moe_compute_profile,
+                dense_compute_profile=dense_compute_profile,
                 shared_rope=shared_rope.get(rope_kind),
             )
             layers.append(layer)
@@ -534,6 +609,8 @@ class DeepSeekV4FlashModel(LightweightModule):
             max_batch_size=max_batch_size,
             reduced_probe=reduced,
             deployment_mode=deployment_mode,
+            moe_compute_profile=moe_compute_profile,
+            dense_compute_profile=dense_compute_profile,
         )
 
     def _decoder_lane(self, layer: MultichipDecoder, slot: int) -> MultichipDecoder:
@@ -605,7 +682,9 @@ class DeepSeekV4FlashModel(LightweightModule):
             if not 1 <= length <= token_ids.shape[1] or length > self.max_context:
                 raise ValueError(f"prompt length {length} outside supplied/allocated bounds")
             exact = token_ids[row, :length].contiguous()
-            uploaded_ids = self._upload_token_ids(exact)
+            execution_length = _prefill_execution_length(length)
+            execution_tokens = torch.nn.functional.pad(exact, (0, execution_length - length))
+            uploaded_ids = self._upload_token_ids(execution_tokens)
             if length > STREAMING_PREFILL_BLOCK_SIZE:
                 # A full-context PrefillPlan owns O(layers * sequence) device
                 # index tensors and the decoder's one-shot graph owns
@@ -618,7 +697,7 @@ class DeepSeekV4FlashModel(LightweightModule):
                         length,
                         uploaded_ids,
                         (),
-                        self._upload_position_ids(length),
+                        self._upload_position_ids(execution_length),
                     )
                 )
                 continue
@@ -652,9 +731,12 @@ class DeepSeekV4FlashModel(LightweightModule):
             c.hc_eps,
             input_tensor_a_activations=[ttnn.UnaryOpType.SIGMOID],
         )
-        collapsed = ttnn.sum(
-            ttnn.mul(ttnn.typecast(streams, ttnn.float32), ttnn.reshape(pre, [1, seq_len, c.hc_mult, 1])),
-            dim=2,
+        collapsed = streamwise_hc_collapse(
+            streams,
+            pre,
+            seq=seq_len,
+            hc_mult=c.hc_mult,
+            hidden_size=c.hidden_size,
         )
         return ttnn.reshape(ttnn.typecast(collapsed, ttnn.bfloat16), [1, 1, seq_len, c.hidden_size])
 
@@ -666,17 +748,50 @@ class DeepSeekV4FlashModel(LightweightModule):
         hidden = ttnn.rms_norm(hidden, weight=self.final_norm, epsilon=self.config.rms_norm_eps)
         return self.lm_head.forward(hidden)
 
-    def prefill_forward(self, state: FullModelPrefillState, *, return_all_logits: bool = False) -> ttnn.Tensor:
+    def prefill_forward(
+        self,
+        state: FullModelPrefillState,
+        *,
+        return_all_logits: bool = False,
+        capture_last_token_by_layer: dict[int, torch.Tensor] | None = None,
+    ) -> ttnn.Tensor:
         """Run exact unpadded prompts and return vocab-sharded logits by active slot."""
+
+        if capture_last_token_by_layer is not None and len(state.lanes) != 1:
+            raise ValueError("diagnostic layer capture requires exactly one prefill lane")
+
+        def capture(key: int, hidden: ttnn.Tensor) -> None:
+            if capture_last_token_by_layer is None:
+                return
+            seq_len = hidden.shape[1]
+            last_token = ttnn.slice(
+                hidden,
+                [0, seq_len - 1, 0, 0],
+                [1, seq_len, hidden.shape[2], hidden.shape[3]],
+            )
+            local_tensors = ttnn.get_device_tensors(last_token) or (last_token,)
+            host = ttnn.to_torch(local_tensors[0])
+            capture_last_token_by_layer[key] = host[:, -1].detach().float().cpu().clone()
+            ttnn.deallocate(last_token)
 
         logits_by_slot = {}
         for lane in state.lanes:
             if lane.uses_streaming_blocks:
+                if capture_last_token_by_layer is not None:
+                    raise ValueError("diagnostic layer capture requires a prompt of at most 128 tokens")
                 if return_all_logits:
                     raise ValueError("streaming prefill retains only the terminal prompt block")
                 hidden = None
-                for start in range(0, lane.prompt_length, STREAMING_PREFILL_BLOCK_SIZE):
-                    end = min(lane.prompt_length, start + STREAMING_PREFILL_BLOCK_SIZE)
+                execution_length = int(lane.token_ids.shape[-1])
+                total_blocks = execution_length // STREAMING_PREFILL_BLOCK_SIZE
+                for start in range(0, execution_length, STREAMING_PREFILL_BLOCK_SIZE):
+                    end = min(execution_length, start + STREAMING_PREFILL_BLOCK_SIZE)
+                    valid_seq_len = min(
+                        end - start,
+                        max(0, lane.prompt_length - start),
+                    )
+                    if valid_seq_len <= 0:
+                        raise RuntimeError("streaming prefill produced an empty padded block")
                     token_block = ttnn.slice(
                         lane.token_ids,
                         [0, 0, 0, start],
@@ -692,18 +807,52 @@ class DeepSeekV4FlashModel(LightweightModule):
                             input_ids,
                             position_ids,
                             block_start=start,
+                            valid_seq_len=valid_seq_len,
                         )
                         ttnn.deallocate(previous)
+                    ttnn.deallocate(position_ids)
+                    ttnn.deallocate(input_ids)
                     ttnn.deallocate(token_block)
-                    if end != lane.prompt_length:
+                    if end != execution_length:
                         ttnn.deallocate(hidden)
                         hidden = None
+                    completed_blocks = end // STREAMING_PREFILL_BLOCK_SIZE
+                    if _should_clear_streaming_program_cache(completed_blocks, total_blocks):
+                        # Every live request tensor from this block has been
+                        # released, and decode capture has not started yet.
+                        # Synchronize before invalidating cached programs so
+                        # no queued command still references their resources.
+                        ttnn.synchronize_device(self.mesh_device)
+                        before = ttnn.get_memory_view(self.mesh_device, ttnn.BufferType.DRAM)
+                        entries_before = self.mesh_device.num_program_cache_entries()
+                        self.mesh_device.clear_program_cache()
+                        after = ttnn.get_memory_view(self.mesh_device, ttnn.BufferType.DRAM)
+                        logger.info(
+                            "DeepSeek streaming prefill bounded program cache at {} tokens: "
+                            "entries {} -> {}, DRAM free {:.3f} -> {:.3f} GiB",
+                            end,
+                            entries_before,
+                            self.mesh_device.num_program_cache_entries(),
+                            before.total_bytes_free_per_bank * before.num_banks / 2**30,
+                            after.total_bytes_free_per_bank * after.num_banks / 2**30,
+                        )
                 if hidden is None:
                     raise RuntimeError("streaming prefill produced no terminal block")
+                if lane.prompt_length != execution_length:
+                    terminal_offset = (lane.prompt_length - 1) % STREAMING_PREFILL_BLOCK_SIZE
+                    terminal_hidden = ttnn.slice(
+                        hidden,
+                        [0, terminal_offset, 0, 0],
+                        [1, terminal_offset + 1, self.config.hc_mult, self.config.hidden_size],
+                    )
+                    ttnn.deallocate(hidden)
+                    hidden = terminal_hidden
             else:
                 hidden = self.embed_tokens(lane.token_ids)
-                for layer, plan in zip(self.layers, lane.layer_plans):
+                capture(-1, hidden)
+                for layer_idx, layer, plan in zip(self.layer_indices, self.layers, lane.layer_plans, strict=True):
                     hidden = self._decoder_lane(layer, lane.slot).prefill_forward(hidden, plan)
+                    capture(layer_idx, hidden)
             logits_by_slot[lane.slot] = self.terminal_logits(hidden, last_token_only=not return_all_logits)
         if not logits_by_slot:
             raise ValueError("prefill has no active lanes")
@@ -727,8 +876,16 @@ class DeepSeekV4FlashModel(LightweightModule):
         *,
         slot: int = 0,
         increment_position: bool = True,
+        capture_last_token_by_layer: dict[int, torch.Tensor] | None = None,
     ) -> ttnn.Tensor:
         """One low-level decode step with explicit token, position, and cache slot."""
+
+        def capture(key: int, hidden: ttnn.Tensor) -> None:
+            if capture_last_token_by_layer is None:
+                return
+            local_tensors = ttnn.get_device_tensors(hidden) or (hidden,)
+            host = ttnn.to_torch(local_tensors[0])
+            capture_last_token_by_layer[key] = host[:, -1].detach().float().cpu().clone()
 
         # The common sampler's persistent output contract is [1, 1, 1, 32]
         # with fixed batch slots on the last axis.  Slice exactly one slot
@@ -740,9 +897,11 @@ class DeepSeekV4FlashModel(LightweightModule):
             raise ValueError("a scalar decode token input can address only slot zero")
         decoder_token_ids = ttnn.reshape(token_ids, [1, 1])
         hidden = self.embed_tokens(token_ids)
-        for layer in self.layers:
+        capture(-1, hidden)
+        for layer_idx, layer in zip(self.layer_indices, self.layers, strict=True):
             decoder = self._decoder_lane(layer, slot)
             hidden = decoder.decode_forward(hidden, decoder_token_ids, current_pos)
+            capture(layer_idx, hidden)
         logits = self.terminal_logits(hidden, last_token_only=True)
         if logits.shape[-2] != 1:
             raise RuntimeError(f"decode terminal path must produce one logical row, got {logits.shape[-2]}")
@@ -880,6 +1039,7 @@ __all__ = [
     "FullModelDecodeTrace",
     "FullModelPrefillState",
     "QUIETBOX2_CONTEXT",
+    "QUIETBOX2_SELECTIVE_BFP4_DECODER_WEIGHT_BYTES_PER_DEVICE",
     "QUIETBOX2_QUANTIZED_DECODER_WEIGHT_BYTES_PER_DEVICE",
     "REPRESENTATIVE_LAYER_INDICES",
     "estimate_full_model_capacity",

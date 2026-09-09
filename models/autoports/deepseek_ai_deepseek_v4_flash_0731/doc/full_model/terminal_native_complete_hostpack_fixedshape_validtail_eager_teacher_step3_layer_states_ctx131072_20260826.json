@@ -1,0 +1,122 @@
+{
+  "status": "passed",
+  "checkpoint": "/home/ttuser/deepseekv4flash/model_assets/DeepSeek-V4-Flash-0731",
+  "layers": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42
+  ],
+  "max_context": 131072,
+  "prompt_token_count": 415,
+  "prompt_rendered_prefix": "<\uff5cbegin\u2581of\u2581sentence\uff5c>Solve the task in the Linux terminal. Use bash_command for one concrete action at a time. Do not repeat a successful command.\n\n## Tools\n\nYo",
+  "prompt_artifact": "/home/ttuser/deepseekv4flash/tt-metal/models/autoports/deepseek_ai_deepseek_v4_flash_0731/doc/datatype_sweep/terminal_native_write_compressor_selective_bfp4_salience8_free_run_cpu_32.json",
+  "trace_replays_requested": 0,
+  "deployment_mode": "quietbox2_selective_bfp4",
+  "moe_compute_profile": "lofi",
+  "dense_compute_profile": "lofi",
+  "residency_only": false,
+  "runtime_fallback_audit": {
+    "throw_exception_on_fallback": true
+  },
+  "build_seconds": 1373.9138602239545,
+  "dram_after_build": {
+    "num_banks": 8,
+    "total_bytes": 33910295552,
+    "allocated_bytes": 33389479936,
+    "free_bytes": 520815616,
+    "largest_contiguous_free_bytes": 439356416
+  },
+  "capacity_lower_bound": {
+    "usable_bytes_per_device": 33910295552,
+    "decoder_weight_bytes_per_device": 32296739328,
+    "kv_cache_bytes_per_device": 541220896,
+    "decode_constant_bytes_per_device": 45545632,
+    "terminal_weight_bytes_per_device": 531898368,
+    "required_bytes_per_device": 33415404224,
+    "over_budget_bytes_per_device": -494891328,
+    "max_context": 131072,
+    "max_batch_size": 1,
+    "layer_count": 43,
+    "deployment_mode": "quietbox2_selective_bfp4"
+  },
+  "resident_layer_count": 43,
+  "routed_gate_up_dtype": "DataType.BFLOAT2_B",
+  "routed_down_dtype": "DataType.BFLOAT4_B",
+  "shared_gate_up_dtype": "DataType.BFLOAT4_B",
+  "effective_moe_compute_profile": "lofi",
+  "effective_dense_compute_profile": "lofi",
+  "shared_rope_groups": {
+    "false": {
+      "layer_count": 2,
+      "unique_cos_objects": 1,
+      "unique_sin_objects": 1,
+      "unique_transform_objects": 1
+    },
+    "true": {
+      "layer_count": 41,
+      "unique_cos_objects": 1,
+      "unique_sin_objects": 1,
+      "unique_transform_objects": 1
+    }
+  },
+  "prefill_seconds": 11.80694457294885,
+  "prefill_host_greedy_token": 43,
+  "prefill_split_greedy_token": 43,
+  "prefill_split_greedy_exact": true,
+  "eager_teacher_token_ids": [
+    43,
+    1309,
+    304
+  ],
+  "eager_decode_positions": [
+    415,
+    416,
+    417
+  ],
+  "eager_decode_output_tokens": [
+    1309,
+    304,
+    9487
+  ],
+  "eager_decode_layer_state_capture": "/home/ttuser/deepseekv4flash/tt-metal/models/autoports/deepseek_ai_deepseek_v4_flash_0731/doc/full_model/terminal_native_complete_hostpack_fixedshape_validtail_eager_teacher_step3_layer_states_ctx131072_20260826.pt"
+}

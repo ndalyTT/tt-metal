@@ -1,0 +1,137 @@
+{
+  "status": "passed",
+  "checkpoint": "/home/ttuser/deepseekv4flash/model_assets/DeepSeek-V4-Flash-0731",
+  "layers": [
+    0
+  ],
+  "max_context": 256,
+  "prompt_token_count": 129,
+  "prompt_rendered_prefix": "<\uff5cbegin\u2581of\u2581sentence\uff5c><\uff5cUser\uff5c>Every morning Aya goes for a $9$-kilometer-long walk and stops at a coffee shop afterwards. When she walks at a constant speed of $",
+  "trace_replays_requested": 2,
+  "deployment_mode": "stock",
+  "residency_only": false,
+  "runtime_fallback_audit": {
+    "throw_exception_on_fallback": true
+  },
+  "build_seconds": 44.12430656107608,
+  "dram_after_build": {
+    "num_banks": 8,
+    "total_bytes": 33910295552,
+    "allocated_bytes": 963503616,
+    "free_bytes": 32946791936,
+    "largest_contiguous_free_bytes": 32945015808
+  },
+  "capacity_lower_bound": {
+    "usable_bytes_per_device": 33910295552,
+    "decoder_weight_bytes_per_device": 53167682048,
+    "kv_cache_bytes_per_device": 12340160,
+    "decode_constant_bytes_per_device": 45545632,
+    "terminal_weight_bytes_per_device": 531898368,
+    "required_bytes_per_device": 53757466208,
+    "over_budget_bytes_per_device": 19847170656,
+    "max_context": 256,
+    "max_batch_size": 1,
+    "layer_count": 43,
+    "deployment_mode": "stock"
+  },
+  "resident_layer_count": 1,
+  "routed_gate_up_dtype": "DataType.BFLOAT4_B",
+  "routed_down_dtype": "DataType.BFLOAT4_B",
+  "shared_gate_up_dtype": "DataType.BFLOAT4_B",
+  "shared_rope_groups": {
+    "false": {
+      "layer_count": 1,
+      "unique_cos_objects": 1,
+      "unique_sin_objects": 1,
+      "unique_transform_objects": 1
+    },
+    "true": {
+      "layer_count": 0,
+      "unique_cos_objects": 0,
+      "unique_sin_objects": 0,
+      "unique_transform_objects": 0
+    }
+  },
+  "prefill_seconds": 2.5693861020263284,
+  "prefill_host_greedy_token": 117465,
+  "prefill_split_greedy_token": 117465,
+  "prefill_split_greedy_exact": true,
+  "token_feedback_buffer_identity": 127757345969120,
+  "token_feedback_buffer_address": 6222976,
+  "current_position_buffer_address": 6223104,
+  "page_table_buffer_address": 5848704,
+  "page_table_shape": [
+    1,
+    8
+  ],
+  "row_lut_shape": [
+    1,
+    256
+  ],
+  "host_page_table_entries": 8,
+  "expected_row_lut_rows": 256,
+  "initial_page_table_tail": [
+    4,
+    0,
+    1,
+    2
+  ],
+  "partial_decode_tokens": [
+    117465,
+    25920,
+    480
+  ],
+  "partial_decode_positions": [
+    129,
+    130,
+    131
+  ],
+  "partial_runtime_audit": {
+    "model_trace_replays": 2,
+    "sampler_trace_replays": 2,
+    "sampler_eager_steps": 1,
+    "sampler_state_initializations": 1,
+    "sampler_rng_advance_calls": 2,
+    "page_table_copy_events": 0,
+    "page_table_unchanged_replays": 2,
+    "host_logit_reads": 0,
+    "host_token_reads": 3,
+    "host_token_feedback_writes": 0,
+    "cache_resets": 0
+  },
+  "decode_tokens": [
+    117465,
+    25920,
+    480
+  ],
+  "decode_positions": [
+    129,
+    130,
+    131
+  ],
+  "position_increments_exact": true,
+  "runtime_audit": {
+    "model_trace_replays": 2,
+    "sampler_trace_replays": 2,
+    "sampler_eager_steps": 1,
+    "sampler_state_initializations": 1,
+    "sampler_rng_advance_calls": 2,
+    "page_table_copy_events": 0,
+    "page_table_unchanged_replays": 2,
+    "host_logit_reads": 0,
+    "host_token_reads": 3,
+    "host_token_feedback_writes": 0,
+    "cache_resets": 0
+  },
+  "same_feedback_buffer_after_replay": true,
+  "same_feedback_address_after_replay": true,
+  "same_position_address_after_replay": true,
+  "same_page_table_address_after_update": true,
+  "final_page_table_tail": [
+    4,
+    0,
+    1,
+    2
+  ],
+  "page_table_tail_changed": false
+}

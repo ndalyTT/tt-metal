@@ -25,15 +25,17 @@ from models.autoports.deepseek_ai_deepseek_v4_flash_0731.tt.generator import Gen
 from models.autoports.deepseek_ai_deepseek_v4_flash_0731.tt.model import (
     FULL_LAYER_INDICES,
     QUIETBOX2_CONTEXT,
+    STREAMING_PREFILL_BLOCK_SIZE,
     DeepSeekV4FlashModel,
 )
 from models.autoports.deepseek_ai_deepseek_v4_flash_0731.tt.multichip_decoder import (
-    QUIETBOX2_MIXED_BFP2_POLICY,
+    QUIETBOX2_SELECTIVE_BFP4_POLICY,
     TARGET_MESH_SHAPE,
 )
 
 CHECKPOINT_ENV = "DEEPSEEK_V4_FLASH_HF_MODEL"
 SUPPORTED_OPTIMIZATIONS = (None, "performance", "accuracy")
+PROGRAM_CACHE_PROMPT_SHAPES = 1
 
 
 def _single_value(value: Any, *, name: str) -> int:
@@ -78,6 +80,7 @@ class DeepseekV4ForCausalLM:
         self._active_position: int | None = None
         self._has_request = False
         self._kv_cache_contract: dict[str, Any] | None = None
+        self._program_cache_prompt_lengths: set[int] = set()
 
     @classmethod
     def get_max_tokens_all_users(
@@ -155,7 +158,7 @@ class DeepseekV4ForCausalLM:
             max_context=QUIETBOX2_CONTEXT,
             max_batch_size=1,
             layer_indices=FULL_LAYER_INDICES,
-            deployment_mode=QUIETBOX2_MIXED_BFP2_POLICY,
+            deployment_mode=QUIETBOX2_SELECTIVE_BFP4_POLICY,
         )
         return cls(model)
 
@@ -197,8 +200,8 @@ class DeepseekV4ForCausalLM:
     def _require_device_sampling(sampling_params: Any) -> None:
         if sampling_params is None:
             raise ValueError(
-                "DeepSeek-V4-Flash vLLM bridge requires "
-                '--additional-config \'{"tt":{"sample_on_device_mode":"all"}}\''
+                "DeepSeek-V4-Flash vLLM bridge requires a device-sampling-compatible request; "
+                "structured output, min_tokens, and host-only logits processors are unsupported"
             )
 
     @staticmethod
@@ -208,6 +211,38 @@ class DeepseekV4ForCausalLM:
         values = torch.as_tensor(values).reshape(-1)
         if values.numel() != 1 or int(values[0].item()) != 0:
             raise ValueError(f"{name} must identify the only qualified slot 0")
+
+    def _reset_for_new_request(self) -> None:
+        """Release request-local traces without zeroing the model-owned cache.
+
+        A fresh prefill overwrites every KV position that the new request can
+        read, so zeroing the full 131K cache here only adds request-boundary
+        latency. Program-cache lifetime is managed separately because its
+        all-gather semaphores have a different, bounded resource contract.
+        """
+
+        self.generator.release_decode_trace()
+        self._token_buffer = None
+        self._active_position = None
+        self._has_request = False
+
+    def _reserve_program_cache_for_prompt(self, prompt_len: int) -> None:
+        """Bound shape-specific all-gather semaphores without long-prompt clears.
+
+        Each distinct exact prefill length retains one 2 KiB-aligned global
+        semaphore allocation while its program remains cached. Long prompts
+        execute only fixed 128-token blocks, so all qualified benchmark and
+        Terminal-Bench requests reuse shape 128 in the server's working 2 KiB
+        L1_SMALL region. Exact short prompts clear only when switching shapes.
+        """
+
+        prefill_shape = min(prompt_len, STREAMING_PREFILL_BLOCK_SIZE)
+        if prefill_shape in self._program_cache_prompt_lengths:
+            return
+        if len(self._program_cache_prompt_lengths) >= PROGRAM_CACHE_PROMPT_SHAPES:
+            self.model.mesh_device.clear_program_cache()
+            self._program_cache_prompt_lengths.clear()
+        self._program_cache_prompt_lengths.add(prefill_shape)
 
     def prefill_forward(
         self,
@@ -241,7 +276,7 @@ class DeepseekV4ForCausalLM:
                 raise ValueError("nonzero prefill start requires an active request")
             if prefill_start != self._active_position:
                 raise ValueError(
-                    f"non-sequential prefill continuation {prefill_start}; " f"expected {self._active_position}"
+                    f"non-sequential prefill continuation {prefill_start}; expected {self._active_position}"
                 )
             if prompt_len != prefill_start + 1:
                 raise ValueError(
@@ -255,7 +290,8 @@ class DeepseekV4ForCausalLM:
             )
 
         if self._has_request:
-            self.generator.reset()
+            self._reset_for_new_request()
+        self._reserve_program_cache_for_prompt(prompt_len)
         self.generator.set_sampling_params(sampling_params)
         prompt = tokens[0, :prompt_len].to(torch.int64)
         state = self.generator.prepare_prefill(

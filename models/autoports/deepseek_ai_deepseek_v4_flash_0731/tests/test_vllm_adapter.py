@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import importlib.util
+import inspect
 import json
 from pathlib import Path
 from types import SimpleNamespace
@@ -10,6 +11,7 @@ import torch
 
 BUNDLE = Path(__file__).parents[1] / "vllm_models" / "deepseek_v4_flash_0731"
 BENCHMARK = Path(__file__).parents[1] / "tools" / "run_vllm_benchmark.py"
+SERVER_BENCHMARK = Path(__file__).parents[1] / "tools" / "run_vllm_server_benchmark.py"
 
 
 def _adapter_module():
@@ -34,6 +36,17 @@ def _benchmark_module():
     return module
 
 
+def _server_benchmark_module():
+    spec = importlib.util.spec_from_file_location(
+        "deepseek_v4_flash_vllm_server_benchmark",
+        SERVER_BENCHMARK,
+    )
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
 def test_vllm_bundle_metadata_matches_official_hf_architecture():
     metadata = json.loads((BUNDLE / "vllm_metadata.json").read_text())
     assert metadata == {
@@ -49,6 +62,12 @@ def test_vllm_adapter_advertises_only_qualified_capabilities():
         "supports_async_decode": False,
         "supports_sample_on_device": True,
     }
+
+
+def test_vllm_adapter_selects_activation_screened_precision_policy():
+    adapter = _adapter_module()
+    source = inspect.getsource(adapter.DeepseekV4ForCausalLM.initialize_vllm_model)
+    assert "deployment_mode=QUIETBOX2_SELECTIVE_BFP4_POLICY" in source
 
 
 @pytest.mark.parametrize(
@@ -100,6 +119,55 @@ def test_vllm_adapter_prefill_start_is_one_batch_position(expect_error):
     assert adapter._prefill_start_position(torch.tensor([7])) == 7
     with expect_error(ValueError, "one active request"):
         adapter._prefill_start_position(torch.tensor([0, 1]))
+
+
+def test_vllm_adapter_requires_device_sampling_compatible_request(expect_error):
+    adapter = _adapter_module()
+    with expect_error(ValueError, "device-sampling-compatible"):
+        adapter.DeepseekV4ForCausalLM._require_device_sampling(None)
+    assert adapter.DeepseekV4ForCausalLM._require_device_sampling(object()) is None
+
+
+def test_vllm_adapter_releases_request_trace_without_zeroing_full_cache():
+    adapter = _adapter_module()
+    calls = []
+    bridge = object.__new__(adapter.DeepseekV4ForCausalLM)
+    bridge.generator = SimpleNamespace(release_decode_trace=lambda: calls.append("release_trace"))
+    bridge._token_buffer = object()
+    bridge._active_position = 17
+    bridge._has_request = True
+
+    bridge._reset_for_new_request()
+
+    assert calls == ["release_trace"]
+    assert bridge._token_buffer is None
+    assert bridge._active_position is None
+    assert bridge._has_request is False
+
+
+def test_vllm_adapter_bounds_distinct_prompt_programs_without_per_request_clear():
+    adapter = _adapter_module()
+    calls = []
+    bridge = object.__new__(adapter.DeepseekV4ForCausalLM)
+    bridge.model = SimpleNamespace(mesh_device=SimpleNamespace(clear_program_cache=lambda: calls.append("clear")))
+    bridge._program_cache_prompt_lengths = set()
+
+    bridge._reserve_program_cache_for_prompt(232)
+    bridge._reserve_program_cache_for_prompt(511)
+    bridge._reserve_program_cache_for_prompt(1024)
+
+    assert calls == []
+    assert len(bridge._program_cache_prompt_lengths) == adapter.PROGRAM_CACHE_PROMPT_SHAPES
+    assert bridge._program_cache_prompt_lengths == {128}
+
+    bridge._reserve_program_cache_for_prompt(64)
+
+    assert calls == ["clear"]
+    assert bridge._program_cache_prompt_lengths == {64}
+
+    bridge._reserve_program_cache_for_prompt(64)
+
+    assert calls == ["clear"]
 
 
 def test_vllm_adapter_routes_only_sequential_one_token_prefill_continuation_to_decode(expect_error):
@@ -204,6 +272,34 @@ def test_vllm_benchmark_derives_requested_metrics():
         metrics=metrics,
     )
     result = benchmark._measurement(request, 3.0, 128, 512)
+    assert result["ttft_ms"] == 250.0
+    assert result["tpot_ms"] == pytest.approx(2_000.0 / 511)
+    assert result["e2el_ms"] == 3_000.0
+    assert result["tokens_per_second_per_user"] == pytest.approx(511.0 / 2.0)
+    assert result["ttft_percent_of_e2el"] == pytest.approx(100.0 / 12.0)
+    assert len(result["output_token_ids_sha256"]) == 64
+
+
+def test_vllm_server_benchmark_builds_exact_prompt_and_client_metrics():
+    benchmark = _server_benchmark_module()
+    assert benchmark._exact_prompt_tokens([11, 12, 13], 8) == [11, 12, 13, 11, 12, 13, 11, 12]
+    payload = benchmark._completion_payload("model", [11, 12], 512)
+    assert payload["max_tokens"] == 512
+    assert payload["ignore_eos"] is True
+    assert payload["temperature"] == 0.0
+    assert payload["top_k"] == 1
+    assert "min_tokens" not in payload
+    request = {
+        "first_token_seconds": 0.25,
+        "last_token_seconds": 2.25,
+        "wall_seconds": 3.0,
+        "output_token_ids": [7] * 512,
+        "finish_reason": "length",
+        "usage": {"prompt_tokens": 128, "completion_tokens": 512},
+        "stream_events": 513,
+        "max_tokens_per_event": 1,
+    }
+    result = benchmark._measurement(request, 128, 512)
     assert result["ttft_ms"] == 250.0
     assert result["tpot_ms"] == pytest.approx(2_000.0 / 511)
     assert result["e2el_ms"] == 3_000.0

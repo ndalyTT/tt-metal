@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "status": "complete",
+  "reference": "/home/ttuser/deepseekv4flash/tt-metal/models/autoports/deepseek_ai_deepseek_v4_flash_0731/doc/datatype_sweep/aime24_bfp4_layer0_capture_cpu_prompt127.pt",
+  "candidate": "/home/ttuser/deepseekv4flash/tt-metal/models/autoports/deepseek_ai_deepseek_v4_flash_0731/doc/full_model/stock_bfp4_layer0_capture_prompt127_20260826.pt",
+  "prompt_tokens": 127,
+  "records": [
+    {
+      "boundary": "embedding",
+      "layer": -1,
+      "shape": [
+        1,
+        4,
+        4096
+      ],
+      "pcc": 1.0000003576278687,
+      "cosine": 1.0000040531158447,
+      "nmse": 0.0,
+      "mae": 0.0,
+      "max_abs_error": 0.0,
+      "reference_rms": 0.058603864163160324,
+      "candidate_rms": 0.058603864163160324,
+      "stream_pcc": [
+        1.0000001192092896,
+        1.0000001192092896,
+        1.0000001192092896,
+        1.0000001192092896
+      ]
+    },
+    {
+      "boundary": "decoder",
+      "layer": 0,
+      "shape": [
+        1,
+        4,
+        4096
+      ],
+      "pcc": 0.9569668173789978,
+      "cosine": 0.9569663405418396,
+      "nmse": 0.14209382236003876,
+      "mae": 0.02051594853401184,
+      "max_abs_error": 0.3359375,
+      "reference_rms": 0.11853695660829544,
+      "candidate_rms": 0.08491892367601395,
+      "stream_pcc": [
+        0.9707533121109009,
+        0.9999995231628418,
+        0.9999998211860657,
+        0.9707854390144348
+      ]
+    }
+  ],
+  "first_below_pcc": {
+    "0.999": 0,
+    "0.99": 0,
+    "0.95": null,
+    "0.9": null,
+    "0.5": null
+  },
+  "minimum_pcc": 0.9569668173789978,
+  "maximum_nmse": 0.14209382236003876
+}
